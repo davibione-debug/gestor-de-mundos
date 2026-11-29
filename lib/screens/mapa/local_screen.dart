@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../geradores/progressao.dart';
 import '../../models/evento.dart';
+import '../../models/ponto_interesse.dart';
 import '../../models/local.dart';
 import '../../models/npc.dart';
 import '../../models/periodo_dia.dart';
@@ -175,7 +176,7 @@ class _LocalScreenState extends State<LocalScreen> {
   Future<void> _abrirPontoInteresse(
     dynamic ponto,
   ) async {
-    final alterado = await Navigator.push<bool>(
+    final alterado = await Navigator.push<dynamic>(
       context,
       MaterialPageRoute(
         builder: (_) => PontoInteresseScreen(
@@ -186,13 +187,37 @@ class _LocalScreenState extends State<LocalScreen> {
       ),
     );
 
+    // O PontoInteresseScreen retorna o ponto alterado ou true (para recarregar)
     if (alterado == true) {
       await _recarregarLocal();
+    } else if (alterado is PontoInteresse) {
+      // Atualiza o ponto na memória e persiste no repositório
+      final mapa = _local.toMap();
+      final lista = List<dynamic>.from(mapa['pontosInteresse'] as List? ?? []);
+      final indice = lista.indexWhere(
+        (item) => item is Map && item['id']?.toString() == alterado.id,
+      );
+
+      if (indice >= 0) {
+        lista[indice] = alterado.toMap();
+      } else {
+        lista.add(alterado.toMap());
+      }
+
+      mapa['pontosInteresse'] = lista;
+      final localAtualizado = Local.fromMap(mapa);
+
+      await _repository.salvar(localAtualizado);
+
+      if (!mounted) return;
+      setState(() {
+        _localAtual = localAtualizado;
+      });
     }
   }
 
-  void _abrirEvento(Evento evento) {
-    Navigator.push(
+  Future<void> _abrirEvento(Evento evento) async {
+    final alterado = await Navigator.push<Evento>(
       context,
       MaterialPageRoute(
         builder: (_) => EventoScreen(
@@ -200,6 +225,32 @@ class _LocalScreenState extends State<LocalScreen> {
         ),
       ),
     );
+
+    if (alterado == null || !mounted) return;
+
+    // O EventoScreen já salvou o evento no repositório de cadastros.
+    // Agora precisamos atualizar a cópia do evento dentro do Local.
+    final mapa = _local.toMap();
+    final lista = List<dynamic>.from(mapa['eventos'] as List? ?? []);
+    final indice = lista.indexWhere(
+      (item) => item is Map && item['id']?.toString() == alterado.id,
+    );
+
+    if (indice >= 0) {
+      lista[indice] = alterado.toMap();
+    } else {
+      lista.add(alterado.toMap());
+    }
+
+    mapa['eventos'] = lista;
+    final localAtualizado = Local.fromMap(mapa);
+
+    await _repository.salvar(localAtualizado);
+
+    if (!mounted) return;
+    setState(() {
+      _localAtual = localAtualizado;
+    });
   }
 
   PeriodoDia _periodoSelecionado() {

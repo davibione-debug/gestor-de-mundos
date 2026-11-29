@@ -6,6 +6,7 @@ import '../../models/evento.dart';
 import '../../models/local.dart';
 import '../../models/ponto_interesse.dart';
 import '../../repositories/locais_repository.dart';
+import '../../repositories/cadastros_repository.dart';
 import 'local_screen.dart';
 import 'ponto_interesse_screen.dart';
 import '../itens/item_detalhe_screen.dart';
@@ -555,6 +556,11 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                       ),
                     );
                     if (!mounted || alterado == null) return;
+
+                    // Salva o evento alterado no repositório de cadastros
+                    await CadastrosRepository().salvarEvento(alterado);
+
+                    if (!mounted) return;
                     setState(() {
                       _eventoAtual = alterado;
                     });
@@ -649,7 +655,7 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                     Expanded(
                       child: _campo(
                         icone: Icons.timelapse,
-                        titulo: 'DURAÇÁO',
+                        titulo: 'DURAÇÃO',
                         valor: _eventoAtual.duracao,
                         cor: _verde,
                       ),

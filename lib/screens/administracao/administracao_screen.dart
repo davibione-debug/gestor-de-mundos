@@ -1095,6 +1095,8 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
         backgroundColorHex: ExcelColor.fromHexString('#173E73'),
         fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
         bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        verticalAlign: VerticalAlign.Center,
         leftBorder: Border(borderStyle: BorderStyle.Thin),
         rightBorder: Border(borderStyle: BorderStyle.Thin),
         topBorder: Border(borderStyle: BorderStyle.Thin),
@@ -1102,12 +1104,16 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
       );
       final estiloLinhaPar = CellStyle(
         backgroundColorHex: ExcelColor.fromHexString('#F8F9FC'),
+        horizontalAlign: HorizontalAlign.Center,
+        verticalAlign: VerticalAlign.Center,
         leftBorder: Border(borderStyle: BorderStyle.Thin),
         rightBorder: Border(borderStyle: BorderStyle.Thin),
         topBorder: Border(borderStyle: BorderStyle.Thin),
         bottomBorder: Border(borderStyle: BorderStyle.Thin),
       );
       final estiloLinhaImpar = CellStyle(
+        horizontalAlign: HorizontalAlign.Center,
+        verticalAlign: VerticalAlign.Center,
         leftBorder: Border(borderStyle: BorderStyle.Thin),
         rightBorder: Border(borderStyle: BorderStyle.Thin),
         topBorder: Border(borderStyle: BorderStyle.Thin),
