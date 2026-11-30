@@ -1536,14 +1536,14 @@ class _SelecionarItemDialogState extends State<_SelecionarItemDialog> {
               value: _tipoSelecionado,
               isExpanded: true,
               decoration: const InputDecoration(
-                labelText: 'Filtrar por tipo',
+                labelText: 'Tipo',
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
               items: [
                 const DropdownMenuItem<String>(
                   value: _todosTipos,
-                  child: Text('Todos os tipos'),
+                  child: Text('Todos'),
                 ),
                 ..._tipos.map(
                   (tipo) => DropdownMenuItem<String>(

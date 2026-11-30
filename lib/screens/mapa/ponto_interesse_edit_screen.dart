@@ -1196,16 +1196,26 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
 class _SelecionarItemDialog extends StatefulWidget {
   final List<Item> itens;
 
-  const _SelecionarItemDialog({
-    required this.itens,
-  });
+  const _SelecionarItemDialog({required this.itens});
 
   @override
   State<_SelecionarItemDialog> createState() => _SelecionarItemDialogState();
 }
 
 class _SelecionarItemDialogState extends State<_SelecionarItemDialog> {
+  static const String _todosTipos = '*';
+
   final TextEditingController _busca = TextEditingController();
+
+  late final List<String> _tipos;
+  String _tipoSelecionado = _todosTipos;
+
+  @override
+  void initState() {
+    super.initState();
+    _tipos = widget.itens.map((item) => item.tipo.trim()).toSet().toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  }
 
   @override
   void dispose() {
@@ -1213,66 +1223,116 @@ class _SelecionarItemDialogState extends State<_SelecionarItemDialog> {
     super.dispose();
   }
 
+  List<Item> get _itensFiltrados {
+    final termo = _busca.text.trim().toLowerCase();
+    final temFiltro = termo.isNotEmpty || _tipoSelecionado != _todosTipos;
+
+    if (!temFiltro) return [];
+
+    return widget.itens.where((item) {
+      final correspondeNome =
+          termo.isEmpty || item.nome.toLowerCase().contains(termo);
+      final correspondeTipo = _tipoSelecionado == _todosTipos ||
+          item.tipo.trim() == _tipoSelecionado;
+      return correspondeNome && correspondeTipo;
+    }).toList()
+      ..sort((a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final termo = _busca.text.trim().toLowerCase();
-
-    final itens = widget.itens
-        .where(
-          (item) => item.nome.toLowerCase().contains(termo),
-        )
-        .toList()
-      ..sort(
-        (a, b) => a.nome.toLowerCase().compareTo(
-              b.nome.toLowerCase(),
-            ),
-      );
+    final temFiltro =
+        _busca.text.trim().isNotEmpty || _tipoSelecionado != _todosTipos;
+    final resultados = _itensFiltrados;
+    final quantidadeVisivel = resultados.length > 3 ? 3 : resultados.length;
 
     return AlertDialog(
       title: const Text('Selecionar item'),
       content: SizedBox(
         width: 520,
-        height: 460,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: _busca,
               onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
-                labelText: 'Buscar item',
+                labelText: 'Buscar por nome',
                 prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+                isDense: true,
               ),
             ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: ListView.separated(
-                itemCount: itens.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
-                itemBuilder: (context, index) {
-                  final item = itens[index];
-
-                  return ListTile(
-                    leading: const Icon(
-                      Icons.inventory_2_outlined,
-                    ),
-                    title: Text(item.nome),
-                    subtitle: Text(
-                      [
-                        if (item.tipo.isNotEmpty) item.tipo,
-                        if (item.efeito.isNotEmpty) item.efeito,
-                      ].join(' – '),
-                    ),
-                    onTap: () => Navigator.pop(
-                      context,
-                      item,
-                    ),
-                  );
-                },
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              value: _tipoSelecionado,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Tipo',
+                border: OutlineInputBorder(),
+                isDense: true,
               ),
+              items: [
+                const DropdownMenuItem<String>(
+                  value: _todosTipos,
+                  child: Text('Todos'),
+                ),
+                ..._tipos.map(
+                  (tipo) => DropdownMenuItem<String>(
+                    value: tipo,
+                    child: Text(tipo.isEmpty ? 'Sem tipo' : tipo),
+                  ),
+                ),
+              ],
+              onChanged: (valor) {
+                if (valor == null) return;
+                setState(() {
+                  _tipoSelecionado = valor;
+                });
+              },
             ),
+            if (temFiltro) ...[
+              const SizedBox(height: 10),
+              if (resultados.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text('Nenhum item encontrado.'),
+                )
+              else
+                SizedBox(
+                  height: quantidadeVisivel * 68.0,
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: resultados.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (context, indice) {
+                      final item = resultados[indice];
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.inventory_2_outlined),
+                        title: Text(
+                          item.nome,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        subtitle: Text(
+                          item.tipo.isEmpty ? item.descricao : item.tipo,
+                        ),
+                        onTap: () => Navigator.pop(context, item),
+                      );
+                    },
+                  ),
+                ),
+            ],
           ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+      ],
     );
   }
 }

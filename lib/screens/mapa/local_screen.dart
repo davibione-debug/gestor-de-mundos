@@ -217,7 +217,7 @@ class _LocalScreenState extends State<LocalScreen> {
   }
 
   Future<void> _abrirEvento(Evento evento) async {
-    final alterado = await Navigator.push<Evento>(
+    final resultado = await Navigator.push<Object?>(
       context,
       MaterialPageRoute(
         builder: (_) => EventoScreen(
@@ -226,28 +226,37 @@ class _LocalScreenState extends State<LocalScreen> {
       ),
     );
 
-    if (alterado == null || !mounted) return;
+    if (resultado == null || !mounted) return;
 
-    // O EventoScreen já salvou o evento no repositório de cadastros.
-    // Agora precisamos atualizar a cópia do evento dentro do Local.
     final mapa = _local.toMap();
     final lista = List<dynamic>.from(mapa['eventos'] as List? ?? []);
-    final indice = lista.indexWhere(
-      (item) => item is Map && item['id']?.toString() == alterado.id,
-    );
 
-    if (indice >= 0) {
-      lista[indice] = alterado.toMap();
+    if (resultado is EventoExcluido) {
+      lista.removeWhere(
+        (item) => item is Map && item['id']?.toString() == evento.id,
+      );
+    } else if (resultado is Evento) {
+      final indice = lista.indexWhere(
+        (item) => item is Map && item['id']?.toString() == resultado.id,
+      );
+
+      if (indice >= 0) {
+        lista[indice] = resultado.toMap();
+      } else {
+        lista.add(resultado.toMap());
+      }
     } else {
-      lista.add(alterado.toMap());
+      return;
     }
 
     mapa['eventos'] = lista;
+
     final localAtualizado = Local.fromMap(mapa);
 
     await _repository.salvar(localAtualizado);
 
     if (!mounted) return;
+
     setState(() {
       _localAtual = localAtualizado;
     });
@@ -1219,8 +1228,11 @@ class _LocalScreenState extends State<LocalScreen> {
       Local? localDestino;
       var destino = 'Destino não encontrado';
 
-      debugPrint('[DEBUG CONEXAO] Procurando em ${_locaisConexaoCache.length} locais:');
-      for (final l in _locaisConexaoCache) { debugPrint('[DEBUG CONEXAO]   local.id=${l.id} nome=${l.nome}'); }
+      debugPrint(
+          '[DEBUG CONEXAO] Procurando em ${_locaisConexaoCache.length} locais:');
+      for (final l in _locaisConexaoCache) {
+        debugPrint('[DEBUG CONEXAO]   local.id=${l.id} nome=${l.nome}');
+      }
       for (final local in _locaisConexaoCache) {
         if (local.id.toString() == localId.toString()) {
           localDestino = local;

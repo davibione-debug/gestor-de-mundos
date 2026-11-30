@@ -926,7 +926,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
     }
 
     return _secao(
-      'NPCs',
+      _menuAliados,
       Icons.people_outline,
       _verde,
       [
@@ -1152,6 +1152,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
                   ),
                 ),
               ),
+            _buildNPCs(),
             _buildItens(),
             _buildEventos(),
             if (!possuiInformacoes)

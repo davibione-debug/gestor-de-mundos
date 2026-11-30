@@ -50,6 +50,15 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
     return valor.toString().trim();
   }
 
+  dynamic _jsonCelula(String valor) {
+    if (valor.trim().isEmpty) return null;
+    try {
+      return jsonDecode(valor);
+    } catch (_) {
+      return null;
+    }
+  }
+
   String _normalizar(String texto) {
     return texto
         .trim()
@@ -801,6 +810,28 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
           try {
             final nome = _celula(linha, cab, 'Nome');
             if (nome.isEmpty) throw Exception('Nome vazio.');
+            final nomeCriaturaEvento = _celula(linha, cab, 'Criatura');
+            Criatura? criaturaEvento;
+            for (final candidata in criaturas.values) {
+              if (_normalizar(candidata.nome) ==
+                  _normalizar(_nomeSemRestricao(nomeCriaturaEvento))) {
+                criaturaEvento = candidata;
+                break;
+              }
+            }
+            final gruposImportados = Evento.fromMap({
+              'id': _idInterno('EVENTO', nome),
+              'nome': nome,
+              'descricao': _celula(linha, cab, 'Descrição'),
+              'encontrosCriaturas':
+                  _jsonCelula(_celula(linha, cab, 'Encontros Criaturas')),
+              'encontrosAliados':
+                  _jsonCelula(_celula(linha, cab, 'Encontros Aliados')),
+              'encontrosInimigos':
+                  _jsonCelula(_celula(linha, cab, 'Encontros Inimigos')),
+              'nivelMinCriatura': _celula(linha, cab, 'Nível Mínimo'),
+              'nivelMaxCriatura': _celula(linha, cab, 'Nível Máximo'),
+            });
             final evento = Evento(
               id: _idInterno('EVENTO', nome),
               nome: nome,
@@ -813,13 +844,18 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
                   ? _celula(linha, cab, 'Aliado')
                   : _celula(linha, cab, 'NPC')),
               inimigos: _lista(_celula(linha, cab, 'Inimigo')),
-              criatura: null,
-              nivelCriatura: '',
+              criatura: criaturaEvento,
+              nivelCriatura: _celula(linha, cab, 'Faixa de Nível'),
               itens: [
                 for (final ref in _lista(_celula(linha, cab, 'Item')))
                   if (itens[_normalizar(_nomeSemRestricao(ref))] != null)
                     itens[_normalizar(_nomeSemRestricao(ref))]!
               ],
+              nivelMinCriatura: gruposImportados.nivelMinCriatura,
+              nivelMaxCriatura: gruposImportados.nivelMaxCriatura,
+              encontrosCriaturas: gruposImportados.encontrosCriaturas,
+              encontrosAliados: gruposImportados.encontrosAliados,
+              encontrosInimigos: gruposImportados.encontrosInimigos,
             );
             eventosPorNome[_normalizar(nome)] = evento;
             qtdEvento++;
@@ -1409,27 +1445,37 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
       eventoSheet.appendRow([
         TextCellValue('Nome'),
         TextCellValue('Descrição'),
+        TextCellValue('Localização'),
         TextCellValue('Efeito'),
         TextCellValue('Início'),
-        TextCellValue('Fim'),
+        TextCellValue('Duração'),
         TextCellValue('Aliado'),
         TextCellValue('Inimigo'),
         TextCellValue('Criatura'),
-        TextCellValue('Faixa de Nível'),
-        TextCellValue('Item')
+        TextCellValue('Item'),
+        TextCellValue('Nível Mínimo'),
+        TextCellValue('Nível Máximo'),
+        TextCellValue('Encontros Criaturas'),
+        TextCellValue('Encontros Aliados'),
+        TextCellValue('Encontros Inimigos')
       ]);
       for (final e in eventos) {
         eventoSheet.appendRow([
           TextCellValue(e.nome),
           TextCellValue(e.descricao),
+          TextCellValue(e.localizacao),
           TextCellValue(e.efeito),
           TextCellValue(e.inicio),
           TextCellValue(e.duracao),
           TextCellValue(e.aliados.join(', ')),
           TextCellValue(e.inimigos.join(', ')),
           TextCellValue(e.criatura?.nome ?? ''),
-          TextCellValue(e.nivelCriatura),
-          TextCellValue(e.itens.map((i) => i.nome).join(', '))
+          TextCellValue(e.itens.map((i) => i.nome).join(', ')),
+          TextCellValue(e.nivelMinCriatura.toString()),
+          TextCellValue(e.nivelMaxCriatura.toString()),
+          TextCellValue(jsonEncode(e.toMap()['encontrosCriaturas'])),
+          TextCellValue(jsonEncode(e.toMap()['encontrosAliados'])),
+          TextCellValue(jsonEncode(e.toMap()['encontrosInimigos']))
         ]);
       }
 
