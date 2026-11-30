@@ -11,6 +11,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/evento.dart';
 import '../../models/item.dart';
 import '../../models/criatura.dart';
+import '../../models/encontro.dart';
+import '../../models/encontro_npc.dart';
+import '../../models/grupo.dart';
+import '../../models/grupo_npc.dart';
+import '../../models/periodo_dia.dart';
 import '../../repositories/itens_repository.dart';
 import '../../repositories/criaturas_repository.dart';
 
@@ -31,6 +36,8 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
   late final TextEditingController _inicio;
   late final TextEditingController _duracao;
   late final TextEditingController _efeitos;
+  late final TextEditingController _nivelMin;
+  late final TextEditingController _nivelMax;
 
   Criatura? _criatura;
   String _nivelCriatura = '';
@@ -42,6 +49,10 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
   List<String> _inimigos = [];
   List<NPC> _personagensDisponiveis = [];
   List<Item> _itens = [];
+  Grupo _encontrosCriaturas = const Grupo(
+      id: '', nome: '', diurno: [], noturno: [], pesca: [], surfe: []);
+  GrupoNPC _encontrosAliados = const GrupoNPC();
+  GrupoNPC _encontrosInimigos = const GrupoNPC();
 
   @override
   void initState() {
@@ -53,14 +64,22 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
     _inicio = TextEditingController(text: evento?.inicio ?? '');
     _duracao = TextEditingController(text: evento?.duracao ?? '');
     _efeitos = TextEditingController(text: evento?.efeito ?? '');
+    _nivelMin =
+        TextEditingController(text: evento?.nivelMinCriatura.toString() ?? '0');
+    _nivelMax =
+        TextEditingController(text: evento?.nivelMaxCriatura.toString() ?? '0');
 
     _criatura = evento?.criatura;
     _nivelCriatura = evento?.nivelCriatura ?? '';
     _aliados = List<String>.from(evento?.aliados ?? const []);
     _inimigos = List<String>.from(evento?.inimigos ?? const []);
     _itens = List<Item>.from(evento?.itens ?? const []);
+    _encontrosCriaturas = evento?.encontrosCriaturas ?? _encontrosCriaturas;
+    _encontrosAliados = evento?.encontrosAliados ?? _encontrosAliados;
+    _encontrosInimigos = evento?.encontrosInimigos ?? _encontrosInimigos;
 
     _carregarNomeCriatura();
+    _carregarPersonagensLegados();
   }
 
   Future<void> _carregarNomeCriatura() async {
@@ -87,7 +106,520 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
     _inicio.dispose();
     _duracao.dispose();
     _efeitos.dispose();
+    _nivelMin.dispose();
+    _nivelMax.dispose();
     super.dispose();
+  }
+
+  Future<void> _carregarPersonagensLegados() async {
+    final personagens = await NPCsRepository().carregar();
+    if (!mounted) return;
+    final porId = {for (final p in personagens) p.id: p};
+    setState(() {
+      _personagensDisponiveis = personagens;
+      if (_encontrosAliados.diurno.isEmpty &&
+          _encontrosAliados.noturno.isEmpty &&
+          _encontrosAliados.pesca.isEmpty &&
+          _encontrosAliados.surfe.isEmpty) {
+        _encontrosAliados = GrupoNPC(diurno: [
+          for (final id in _aliados)
+            if (porId[id] != null) EncontroNPC(npc: porId[id]!),
+        ]);
+      }
+      if (_encontrosInimigos.diurno.isEmpty &&
+          _encontrosInimigos.noturno.isEmpty &&
+          _encontrosInimigos.pesca.isEmpty &&
+          _encontrosInimigos.surfe.isEmpty) {
+        _encontrosInimigos = GrupoNPC(diurno: [
+          for (final id in _inimigos)
+            if (porId[id] != null) EncontroNPC(npc: porId[id]!),
+        ]);
+      }
+      if (_encontrosCriaturas.diurno.isEmpty &&
+          _encontrosCriaturas.noturno.isEmpty &&
+          _encontrosCriaturas.pesca.isEmpty &&
+          _encontrosCriaturas.surfe.isEmpty &&
+          _criatura != null) {
+        _encontrosCriaturas = Grupo(
+          id: '',
+          nome: '',
+          diurno: [
+            Encontro(
+                criatura: _criatura!,
+                condicao: '',
+                nivelFixo: int.tryParse(_nivelCriatura))
+          ],
+          noturno: const [],
+          pesca: const [],
+          surfe: const [],
+        );
+      }
+    });
+  }
+
+  void _adicionarEncontroCriatura(Criatura criatura) {
+    setState(() {
+      _encontrosCriaturas = Grupo(
+        id: _encontrosCriaturas.id,
+        nome: _encontrosCriaturas.nome,
+        diurno: [
+          ..._encontrosCriaturas.diurno,
+          Encontro(criatura: criatura, condicao: '')
+        ],
+        noturno: _encontrosCriaturas.noturno,
+        pesca: _encontrosCriaturas.pesca,
+        surfe: _encontrosCriaturas.surfe,
+      );
+    });
+  }
+
+  void _adicionarEncontrosNPC(List<NPC> personagens, bool aliado) {
+    final atual = aliado ? _encontrosAliados : _encontrosInimigos;
+    final novos = personagens
+        .where((p) => ![
+              ...atual.diurno,
+              ...atual.noturno,
+              ...atual.pesca,
+              ...atual.surfe,
+            ].any((e) => e.npc.id == p.id))
+        .map((p) => EncontroNPC(npc: p))
+        .toList();
+    final grupo = GrupoNPC(
+      diurno: [...atual.diurno, ...novos],
+      noturno: atual.noturno,
+      pesca: atual.pesca,
+      surfe: atual.surfe,
+    );
+    setState(() {
+      if (aliado) {
+        _encontrosAliados = grupo;
+      } else {
+        _encontrosInimigos = grupo;
+      }
+    });
+  }
+
+  Widget _listaEncontrosEditor() {
+    return _secao('Faixa de níveis e encontros', [
+      Row(
+        children: [
+          Expanded(child: _campo('Nível mínimo', _nivelMin)),
+          const SizedBox(width: 10),
+          Expanded(child: _campo('Nível máximo', _nivelMax)),
+        ],
+      ),
+    ]);
+  }
+
+  Widget _cartaoEncontro({
+    required String titulo,
+    required String subtitulo,
+    required IconData icone,
+    required Color cor,
+    required VoidCallback onEditar,
+    required VoidCallback onExcluir,
+  }) {
+    return Card(
+      elevation: 0,
+      color: const Color(0xFFF8F7F3),
+      child: ListTile(
+        leading: Icon(icone, color: cor),
+        title: Text(
+          titulo,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        subtitle: subtitulo.isEmpty
+            ? null
+            : Text(
+                subtitulo,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+        onTap: onEditar,
+        trailing: Wrap(
+          spacing: 0,
+          children: [
+            IconButton(
+              tooltip: 'Editar encontro',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: onEditar,
+            ),
+            IconButton(
+              tooltip: 'Excluir encontro',
+              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              onPressed: onExcluir,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _resumoEncontroCriatura(Encontro encontro) {
+    final partes = <String>[
+      encontro.periodo?.texto ?? 'Qualquer período',
+      encontro.raro ? 'Raro' : 'Comum',
+      encontro.nivelFixo == null
+          ? 'Nível aleatório na faixa'
+          : 'Nível fixo ${encontro.nivelFixo}',
+    ];
+
+    if (encontro.leguaMin != null || encontro.leguaMax != null) {
+      partes.add(
+        'Léguas ${encontro.leguaMin ?? 0} a ${encontro.leguaMax ?? 'sem limite'}',
+      );
+    }
+
+    if (encontro.condicao.trim().isNotEmpty) {
+      partes.add(encontro.condicao.trim());
+    }
+
+    return partes.join(' - ');
+  }
+
+  String _resumoEncontroNPC(EncontroNPC encontro) {
+    final partes = <String>[
+      encontro.periodo?.texto ?? 'Qualquer período',
+      encontro.raro ? 'Raro' : 'Comum',
+    ];
+
+    if (encontro.leguaMin != null || encontro.leguaMax != null) {
+      partes.add(
+        'Léguas ${encontro.leguaMin ?? 0} a ${encontro.leguaMax ?? 'sem limite'}',
+      );
+    }
+
+    return partes.join(' - ');
+  }
+
+  Widget _buildSecaoCriaturas() {
+    final encontros = [
+      ..._encontrosCriaturas.diurno,
+      ..._encontrosCriaturas.noturno,
+      ..._encontrosCriaturas.pesca,
+      ..._encontrosCriaturas.surfe,
+    ];
+
+    return _secao(_nomeCriatura, [
+      if (encontros.isEmpty) const Text('Nenhum encontro cadastrado.'),
+      ...encontros.map(
+        (encontro) => _cartaoEncontro(
+          titulo: encontro.criatura.nome,
+          subtitulo: _resumoEncontroCriatura(encontro),
+          icone: Icons.pets,
+          cor: const Color(0xFFD64545),
+          onEditar: () => _editarEncontroCriatura(encontro),
+          onExcluir: () => _excluirEncontroCriatura(encontro),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: _adicionarCriatura,
+              child: const Text('Adicionar'),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FilledButton.tonal(
+              onPressed: _criarCriatura,
+              child: const Text('Criar'),
+            ),
+          ),
+        ],
+      ),
+    ]);
+  }
+
+  Widget _buildSecaoNPC(bool aliado) {
+    final nome = aliado ? _nomeAliados : _nomeInimigos;
+    final encontros = _linhasEncontrosNPC(aliado);
+
+    return _secao(nome, [
+      if (encontros.isEmpty) Text('Nenhum cadastro de ${nome.toLowerCase()}.'),
+      ...encontros,
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => _adicionarPersonagem(aliado),
+              child: const Text('Adicionar'),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FilledButton.tonal(
+              onPressed: () => _criarPersonagem(aliado),
+              child: const Text('Criar'),
+            ),
+          ),
+        ],
+      ),
+    ]);
+  }
+
+  List<Widget> _linhasEncontrosNPC(bool aliado) {
+    final grupo = aliado ? _encontrosAliados : _encontrosInimigos;
+    final ids = aliado ? _aliados : _inimigos;
+
+    final encontros = <EncontroNPC>[
+      ...grupo.diurno,
+      ...grupo.noturno,
+      ...grupo.pesca,
+      ...grupo.surfe,
+    ];
+
+    for (final id in ids) {
+      if (encontros.any((e) => e.npc.id == id)) continue;
+
+      final personagem =
+          _personagensDisponiveis.where((p) => p.id == id).firstOrNull;
+
+      if (personagem != null) {
+        encontros.add(EncontroNPC(npc: personagem));
+      }
+    }
+
+    return encontros
+        .map(
+          (encontro) => _cartaoEncontro(
+            titulo: encontro.npc.nome,
+            subtitulo: _resumoEncontroNPC(encontro),
+            icone: Icons.person_outline,
+            cor: aliado ? const Color(0xFF3D73C9) : const Color(0xFFD64545),
+            onEditar: () => _editarEncontroNPC(encontro, aliado),
+            onExcluir: () => _excluirEncontroNPC(encontro, aliado),
+          ),
+        )
+        .toList();
+  }
+
+  Grupo _alterarGrupoCriaturas(
+    Grupo grupo,
+    Encontro antigo,
+    Encontro? novo,
+  ) {
+    List<Encontro> alterar(List<Encontro> lista) {
+      final resultado = <Encontro>[];
+      for (final encontro in lista) {
+        if (identical(encontro, antigo)) {
+          if (novo != null) resultado.add(novo);
+        } else {
+          resultado.add(encontro);
+        }
+      }
+      return resultado;
+    }
+
+    return Grupo(
+      id: grupo.id,
+      nome: grupo.nome,
+      diurno: alterar(grupo.diurno),
+      noturno: alterar(grupo.noturno),
+      pesca: alterar(grupo.pesca),
+      surfe: alterar(grupo.surfe),
+    );
+  }
+
+  GrupoNPC _alterarGrupoNPC(
+    GrupoNPC grupo,
+    EncontroNPC antigo,
+    EncontroNPC? novo,
+  ) {
+    List<EncontroNPC> alterar(List<EncontroNPC> lista) {
+      final resultado = <EncontroNPC>[];
+      for (final encontro in lista) {
+        if (identical(encontro, antigo)) {
+          if (novo != null) resultado.add(novo);
+        } else {
+          resultado.add(encontro);
+        }
+      }
+      return resultado;
+    }
+
+    return GrupoNPC(
+      diurno: alterar(grupo.diurno),
+      noturno: alterar(grupo.noturno),
+      pesca: alterar(grupo.pesca),
+      surfe: alterar(grupo.surfe),
+    );
+  }
+
+  Future<bool> _confirmarExclusao(String mensagem) async {
+    final resultado = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Excluir encontro?'),
+        content: Text(mensagem),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    return resultado == true;
+  }
+
+  Future<void> _editarEncontroCriatura(Encontro encontro) async {
+    final lista = await _criaturasRepository.carregar();
+    if (!mounted) return;
+
+    if (!lista.any((c) => c.id == encontro.criatura.id)) {
+      lista.add(encontro.criatura);
+    }
+
+    final resultado = await showDialog<Encontro>(
+      context: context,
+      builder: (_) => _EncontroEventoDialog(
+        criaturas: lista,
+        nomeCriatura: _nomeCriatura,
+        encontro: encontro,
+      ),
+    );
+
+    if (resultado == null || !mounted) return;
+
+    setState(() {
+      _encontrosCriaturas = _alterarGrupoCriaturas(
+        _encontrosCriaturas,
+        encontro,
+        resultado,
+      );
+
+      if (_criatura?.id == encontro.criatura.id) {
+        _criatura = resultado.criatura;
+        _nivelCriatura = resultado.nivelFixo?.toString() ?? '';
+      }
+    });
+  }
+
+  Future<void> _excluirEncontroCriatura(Encontro encontro) async {
+    final confirmar = await _confirmarExclusao(
+      'O encontro com "${encontro.criatura.nome}" será removido.',
+    );
+
+    if (!confirmar || !mounted) return;
+
+    setState(() {
+      _encontrosCriaturas = _alterarGrupoCriaturas(
+        _encontrosCriaturas,
+        encontro,
+        null,
+      );
+
+      if (_criatura?.id == encontro.criatura.id) {
+        final restantes = [
+          ..._encontrosCriaturas.diurno,
+          ..._encontrosCriaturas.noturno,
+          ..._encontrosCriaturas.pesca,
+          ..._encontrosCriaturas.surfe,
+        ];
+
+        _criatura = restantes.isEmpty ? null : restantes.first.criatura;
+        _nivelCriatura = restantes.isEmpty
+            ? ''
+            : restantes.first.nivelFixo?.toString() ?? '';
+      }
+    });
+  }
+
+  Future<void> _editarEncontroNPC(
+    EncontroNPC encontro,
+    bool aliado,
+  ) async {
+    final personagens = await NPCsRepository().carregar();
+    if (!mounted) return;
+
+    if (!personagens.any((p) => p.id == encontro.npc.id)) {
+      personagens.add(encontro.npc);
+    }
+
+    final resultado = await showDialog<EncontroNPC>(
+      context: context,
+      builder: (_) => _NPCEventoDialog(
+        npcs: personagens,
+        tipo: aliado ? _nomeAliados : _nomeInimigos,
+        encontro: encontro,
+      ),
+    );
+
+    if (resultado == null || !mounted) return;
+
+    setState(() {
+      final grupo = aliado ? _encontrosAliados : _encontrosInimigos;
+      final atualizado = _alterarGrupoNPC(grupo, encontro, resultado);
+
+      if (aliado) {
+        _encontrosAliados = atualizado;
+      } else {
+        _encontrosInimigos = atualizado;
+      }
+
+      final ids = aliado ? _aliados : _inimigos;
+      final antigoId = encontro.npc.id;
+      final aindaExiste = [
+        ...atualizado.diurno,
+        ...atualizado.noturno,
+        ...atualizado.pesca,
+        ...atualizado.surfe,
+      ].any((e) => e.npc.id == antigoId);
+
+      if (!aindaExiste) {
+        ids.removeWhere((id) => id == antigoId);
+      }
+      if (!ids.contains(resultado.npc.id)) {
+        ids.add(resultado.npc.id);
+      }
+    });
+  }
+
+  Future<void> _excluirEncontroNPC(
+    EncontroNPC encontro,
+    bool aliado,
+  ) async {
+    final confirmar = await _confirmarExclusao(
+      '"${encontro.npc.nome}" será removido deste evento.',
+    );
+
+    if (!confirmar || !mounted) return;
+
+    setState(() {
+      final grupo = aliado ? _encontrosAliados : _encontrosInimigos;
+      final atualizado = _alterarGrupoNPC(grupo, encontro, null);
+
+      if (aliado) {
+        _encontrosAliados = atualizado;
+      } else {
+        _encontrosInimigos = atualizado;
+      }
+
+      final restantes = [
+        ...atualizado.diurno,
+        ...atualizado.noturno,
+        ...atualizado.pesca,
+        ...atualizado.surfe,
+      ];
+
+      if (!restantes.any((e) => e.npc.id == encontro.npc.id)) {
+        final ids = aliado ? _aliados : _inimigos;
+        ids.removeWhere((id) => id == encontro.npc.id);
+      }
+    });
   }
 
   Widget _campo(String titulo, TextEditingController controller,
@@ -160,23 +692,30 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
   Future<void> _adicionarCriatura() async {
     final lista = await _criaturasRepository.carregar();
     if (!mounted) return;
-
-    final escolhida = await showDialog<Criatura>(
+    if (lista.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nenhuma criatura cadastrada.')),
+      );
+      return;
+    }
+    final resultado = await showDialog<Encontro>(
       context: context,
-      builder: (_) => _SelecionarCriaturaEventoDialog(
-        criaturas: lista,
-        titulo: 'Adicionar $_nomeCriatura',
-      ),
+      builder: (_) =>
+          _EncontroEventoDialog(criaturas: lista, nomeCriatura: _nomeCriatura),
     );
-
-    if (escolhida == null || !mounted) return;
-
+    if (resultado == null || !mounted) return;
     setState(() {
-      _criatura = escolhida.comNivel(escolhida.nivel,
-          valoresPlanilhaFixos: escolhida.valoresPlanilhaFixos);
-      if (_nivelCriatura.isEmpty) {
-        _nivelCriatura = escolhida.nivel.toString();
-      }
+      _encontrosCriaturas = Grupo(
+        id: _encontrosCriaturas.id,
+        nome: _encontrosCriaturas.nome,
+        diurno: [..._encontrosCriaturas.diurno, resultado],
+        noturno: _encontrosCriaturas.noturno,
+        pesca: _encontrosCriaturas.pesca,
+        surfe: _encontrosCriaturas.surfe,
+      );
+      _criatura ??= resultado.criatura;
+      if (_nivelCriatura.isEmpty)
+        _nivelCriatura = resultado.criatura.nivel.toString();
     });
   }
 
@@ -217,6 +756,7 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
     );
 
     if (resultado != null && mounted) {
+      _adicionarEncontroCriatura(resultado);
       setState(() {
         _criatura = resultado;
         _nivelCriatura = resultado.nivel.toString();
@@ -240,11 +780,33 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
 
     if (resultado != null && mounted) {
       setState(() {
-        _criatura = resultado.comNivel(
+        final atualizada = resultado.comNivel(
           resultado.nivel,
           valoresPlanilhaFixos: resultado.valoresPlanilhaFixos,
         );
+        _criatura = atualizada;
         _nivelCriatura = resultado.nivel.toString();
+        List<Encontro> atualizarLista(List<Encontro> lista) => lista.map((e) {
+              if (e.criatura.id != criaturaAtual.id) return e;
+              return Encontro(
+                criatura: atualizada,
+                condicao: e.condicao,
+                raro: e.raro,
+                periodo: e.periodo,
+                leguaMin: e.leguaMin,
+                leguaMax: e.leguaMax,
+                nivelFixo: e.nivelFixo,
+                fichaFixada: e.fichaFixada,
+              );
+            }).toList();
+        _encontrosCriaturas = Grupo(
+          id: _encontrosCriaturas.id,
+          nome: _encontrosCriaturas.nome,
+          diurno: atualizarLista(_encontrosCriaturas.diurno),
+          noturno: atualizarLista(_encontrosCriaturas.noturno),
+          pesca: atualizarLista(_encontrosCriaturas.pesca),
+          surfe: atualizarLista(_encontrosCriaturas.surfe),
+        );
       });
     }
   }
@@ -252,86 +814,36 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
   Future<void> _adicionarPersonagem(bool aliado) async {
     final personagens = await NPCsRepository().carregar();
     if (!mounted) return;
-
-    final bases = personagens
-        .where((p) => p.cadastroBaseId == null)
-        .where((p) => p.id.trim().isNotEmpty)
-        .toList()
-      ..sort((a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
-
-    final escolhidos = await showDialog<List<NPC>>(
+    if (personagens.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nenhum personagem cadastrado.')),
+      );
+      return;
+    }
+    final resultado = await showDialog<EncontroNPC>(
       context: context,
-      builder: (dialogContext) {
-        final selecionados = <String>{};
-        var filtro = '';
-        return StatefulBuilder(
-          builder: (context, atualizarDialogo) => AlertDialog(
-            title: Text('Adicionar ${aliado ? _nomeAliados : _nomeInimigos}'),
-            content: SizedBox(
-              width: double.maxFinite,
-              height: 420,
-              child: Column(
-                children: [
-                  TextField(
-                    decoration: InputDecoration(
-                      labelText: 'Buscar $_nomePersonagens',
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                    onChanged: (valor) =>
-                        atualizarDialogo(() => filtro = valor),
-                  ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: ListView(
-                      children: bases
-                          .where((p) => p.nome
-                              .toLowerCase()
-                              .contains(filtro.toLowerCase()))
-                          .map((p) => CheckboxListTile(
-                                value: selecionados.contains(p.id),
-                                title: Text(p.nome),
-                                onChanged: (marcado) => atualizarDialogo(() {
-                                  if (marcado == true) {
-                                    selecionados.add(p.id);
-                                  } else {
-                                    selecionados.remove(p.id);
-                                  }
-                                }),
-                              ))
-                          .toList(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancelar'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(
-                  dialogContext,
-                  bases.where((p) => selecionados.contains(p.id)).toList(),
-                ),
-                child: const Text('Adicionar selecionados'),
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (_) => _NPCEventoDialog(
+        npcs: personagens.where((p) => p.cadastroBaseId == null).toList(),
+        tipo: aliado ? _nomeAliados : _nomeInimigos,
+      ),
     );
-
-    if (escolhidos == null || !mounted) return;
-
+    if (resultado == null || !mounted) return;
     setState(() {
-      final destino = aliado ? _aliados : _inimigos;
-      for (final personagem in escolhidos) {
-        if (!destino.contains(personagem.id)) {
-          destino.add(personagem.id);
-        }
+      final ids = aliado ? _aliados : _inimigos;
+      if (!ids.contains(resultado.npc.id)) ids.add(resultado.npc.id);
+      _personagensDisponiveis = personagens;
+      final atual = aliado ? _encontrosAliados : _encontrosInimigos;
+      final grupo = GrupoNPC(
+        diurno: [...atual.diurno, resultado],
+        noturno: atual.noturno,
+        pesca: atual.pesca,
+        surfe: atual.surfe,
+      );
+      if (aliado) {
+        _encontrosAliados = grupo;
+      } else {
+        _encontrosInimigos = grupo;
       }
-      _personagensDisponiveis = bases;
     });
   }
 
@@ -433,6 +945,7 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
       }
       _personagensDisponiveis = bases;
     });
+    _adicionarEncontrosNPC(escolhidos, aliado);
   }
 
   Future<void> _adicionarItem() async {
@@ -534,6 +1047,37 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
                 child: InkWell(
                   onTap: () => setState(() {
                     (aliado ? _aliados : _inimigos).remove(id);
+                    if (aliado) {
+                      _encontrosAliados = GrupoNPC(
+                        diurno: _encontrosAliados.diurno
+                            .where((e) => e.npc.id != id)
+                            .toList(),
+                        noturno: _encontrosAliados.noturno
+                            .where((e) => e.npc.id != id)
+                            .toList(),
+                        pesca: _encontrosAliados.pesca
+                            .where((e) => e.npc.id != id)
+                            .toList(),
+                        surfe: _encontrosAliados.surfe
+                            .where((e) => e.npc.id != id)
+                            .toList(),
+                      );
+                    } else {
+                      _encontrosInimigos = GrupoNPC(
+                        diurno: _encontrosInimigos.diurno
+                            .where((e) => e.npc.id != id)
+                            .toList(),
+                        noturno: _encontrosInimigos.noturno
+                            .where((e) => e.npc.id != id)
+                            .toList(),
+                        pesca: _encontrosInimigos.pesca
+                            .where((e) => e.npc.id != id)
+                            .toList(),
+                        surfe: _encontrosInimigos.surfe
+                            .where((e) => e.npc.id != id)
+                            .toList(),
+                      );
+                    }
                   }),
                   child: Padding(
                     padding: const EdgeInsets.all(8),
@@ -576,6 +1120,11 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
         criatura: _criatura,
         nivelCriatura: _nivelCriatura,
         itens: List<Item>.from(_itens),
+        nivelMinCriatura: int.tryParse(_nivelMin.text.trim()) ?? 0,
+        nivelMaxCriatura: int.tryParse(_nivelMax.text.trim()) ?? 0,
+        encontrosCriaturas: _encontrosCriaturas,
+        encontrosAliados: _encontrosAliados,
+        encontrosInimigos: _encontrosInimigos,
       ),
     );
   }
@@ -599,88 +1148,10 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
               ],
             ),
             _campo('Efeitos', _efeitos, linhas: 3),
-            _secao(_nomeCriatura, [
-              if (_criatura != null) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _editarCriatura,
-                        icon: const Icon(Icons.pets),
-                        label: Text(
-                          _criatura!.nome,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      tooltip: 'Editar criatura',
-                      icon: const Icon(Icons.edit_outlined),
-                      onPressed: _editarCriatura,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-              ],
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _adicionarCriatura,
-                      child: const Text('Adicionar'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton.tonal(
-                      onPressed: _criarCriatura,
-                      child: const Text('Criar'),
-                    ),
-                  ),
-                ],
-              ),
-            ]),
-            _secao(_nomeAliados, [
-              ..._tilesPersonagens(_aliados, true),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => _adicionarPersonagem(true),
-                      child: const Text('Adicionar'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton.tonal(
-                      onPressed: () => _criarPersonagem(true),
-                      child: const Text('Criar'),
-                    ),
-                  ),
-                ],
-              ),
-            ]),
-            _secao(_nomeInimigos, [
-              ..._tilesPersonagens(_inimigos, false),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => _adicionarPersonagem(false),
-                      child: const Text('Adicionar'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton.tonal(
-                      onPressed: () => _criarPersonagem(false),
-                      child: const Text('Criar'),
-                    ),
-                  ),
-                ],
-              ),
-            ]),
+            _buildSecaoCriaturas(),
+            _buildSecaoNPC(true),
+            _buildSecaoNPC(false),
+            _listaEncontrosEditor(),
             _secao('Item', [
               if (_itens.isNotEmpty)
                 ..._itens.asMap().entries.map(
@@ -752,6 +1223,396 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
   }
 }
 
+class _EncontroEventoDialog extends StatefulWidget {
+  final List<Criatura> criaturas;
+  final String nomeCriatura;
+  final Encontro? encontro;
+
+  const _EncontroEventoDialog({
+    required this.criaturas,
+    required this.nomeCriatura,
+    this.encontro,
+  });
+
+  @override
+  State<_EncontroEventoDialog> createState() => _EncontroEventoDialogState();
+}
+
+class _EncontroEventoDialogState extends State<_EncontroEventoDialog> {
+  Criatura? _criatura;
+  PeriodoDia? _periodo;
+  bool _raro = false;
+
+  late final TextEditingController _busca;
+  late final TextEditingController _nivel;
+  late final TextEditingController _leguaMin;
+  late final TextEditingController _leguaMax;
+  late final TextEditingController _condicao;
+
+  @override
+  void initState() {
+    super.initState();
+    final encontro = widget.encontro;
+
+    _criatura = encontro?.criatura;
+    _periodo = encontro?.periodo;
+    _raro = encontro?.raro ?? false;
+
+    _busca = TextEditingController();
+    _nivel = TextEditingController(
+      text: encontro?.nivelFixo?.toString() ?? '',
+    );
+    _leguaMin = TextEditingController(
+      text: encontro?.leguaMin?.toString() ?? '',
+    );
+    _leguaMax = TextEditingController(
+      text: encontro?.leguaMax?.toString() ?? '',
+    );
+    _condicao = TextEditingController(
+      text: encontro?.condicao ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _busca.dispose();
+    _nivel.dispose();
+    _leguaMin.dispose();
+    _leguaMax.dispose();
+    _condicao.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final termo = _busca.text.trim().toLowerCase();
+    final lista = termo.isEmpty
+        ? <Criatura>[]
+        : widget.criaturas
+            .where((c) =>
+                c.nome.toLowerCase().contains(termo) ||
+                c.numero.toString().contains(termo))
+            .take(20)
+            .toList();
+
+    return AlertDialog(
+      title: Text(
+        widget.encontro == null ? 'Adicionar encontro' : 'Editar encontro',
+      ),
+      content: SizedBox(
+        width: 500,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _busca,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: 'Buscar ${widget.nomeCriatura}',
+                  prefixIcon: const Icon(Icons.search),
+                ),
+              ),
+              if (lista.isNotEmpty)
+                Container(
+                  constraints: const BoxConstraints(maxHeight: 180),
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: lista
+                        .map((c) => ListTile(
+                              dense: true,
+                              title: Text(c.nome),
+                              selected: _criatura?.id == c.id,
+                              onTap: () => setState(() {
+                                _criatura = c;
+                                _busca.clear();
+                              }),
+                            ))
+                        .toList(),
+                  ),
+                ),
+              if (_criatura != null)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.pets),
+                  title: Text(
+                    _criatura!.nome,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              DropdownButtonFormField<PeriodoDia?>(
+                initialValue: _periodo,
+                decoration: const InputDecoration(labelText: 'Período'),
+                items: [
+                  const DropdownMenuItem<PeriodoDia?>(
+                    value: null,
+                    child: Text('Qualquer'),
+                  ),
+                  ...PeriodoDia.values
+                      .where((p) => p != PeriodoDia.qualquer)
+                      .map((p) => DropdownMenuItem<PeriodoDia?>(
+                            value: p,
+                            child: Text(p.texto),
+                          )),
+                ],
+                onChanged: (v) => setState(() => _periodo = v),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _nivel,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Nível fixo',
+                  hintText: 'Vazio = nível aleatório na faixa',
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _leguaMin,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Légua mínima',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _leguaMax,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Légua máxima',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _condicao,
+                decoration: const InputDecoration(
+                  labelText: 'Condição',
+                ),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Encontro raro'),
+                value: _raro,
+                onChanged: (v) => setState(() => _raro = v),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _criatura == null
+              ? null
+              : () => Navigator.pop(
+                    context,
+                    Encontro(
+                      criatura: _criatura!,
+                      condicao: _condicao.text.trim(),
+                      raro: _raro,
+                      periodo: _periodo,
+                      nivelFixo: int.tryParse(_nivel.text.trim()),
+                      leguaMin: int.tryParse(_leguaMin.text.trim()),
+                      leguaMax: int.tryParse(_leguaMax.text.trim()),
+                      fichaFixada: widget.encontro?.fichaFixada ?? false,
+                    ),
+                  ),
+          child: const Text('Salvar'),
+        ),
+      ],
+    );
+  }
+}
+
+class _NPCEventoDialog extends StatefulWidget {
+  final List<NPC> npcs;
+  final String tipo;
+  final EncontroNPC? encontro;
+
+  const _NPCEventoDialog({
+    required this.npcs,
+    required this.tipo,
+    this.encontro,
+  });
+
+  @override
+  State<_NPCEventoDialog> createState() => _NPCEventoDialogState();
+}
+
+class _NPCEventoDialogState extends State<_NPCEventoDialog> {
+  NPC? _npc;
+  PeriodoDia? _periodo;
+  bool _raro = false;
+
+  late final TextEditingController _busca;
+  late final TextEditingController _leguaMin;
+  late final TextEditingController _leguaMax;
+
+  @override
+  void initState() {
+    super.initState();
+    _npc = widget.encontro?.npc;
+    _periodo = widget.encontro?.periodo;
+    _raro = widget.encontro?.raro ?? false;
+
+    _busca = TextEditingController();
+    _leguaMin = TextEditingController(
+      text: widget.encontro?.leguaMin?.toString() ?? '',
+    );
+    _leguaMax = TextEditingController(
+      text: widget.encontro?.leguaMax?.toString() ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _busca.dispose();
+    _leguaMin.dispose();
+    _leguaMax.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final termo = _busca.text.trim().toLowerCase();
+    final lista = widget.npcs
+        .where((n) =>
+            termo.isEmpty ||
+            n.nome.toLowerCase().contains(termo) ||
+            n.descricao.toLowerCase().contains(termo))
+        .toList();
+
+    return AlertDialog(
+      title: Text(
+        widget.encontro == null
+            ? 'Adicionar ${widget.tipo}'
+            : 'Editar ${widget.tipo}',
+      ),
+      content: SizedBox(
+        width: 500,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _busca,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  labelText: 'Buscar personagem',
+                  prefixIcon: Icon(Icons.search),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                constraints: const BoxConstraints(maxHeight: 180),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: lista
+                      .map((n) => ListTile(
+                            dense: true,
+                            title: Text(n.nome),
+                            selected: _npc?.id == n.id,
+                            onTap: () => setState(() => _npc = n),
+                          ))
+                      .toList(),
+                ),
+              ),
+              if (_npc != null)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.person_outline),
+                  title: Text(
+                    _npc!.nome,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              DropdownButtonFormField<PeriodoDia?>(
+                initialValue: _periodo,
+                decoration: const InputDecoration(labelText: 'Período'),
+                items: [
+                  const DropdownMenuItem<PeriodoDia?>(
+                    value: null,
+                    child: Text('Qualquer'),
+                  ),
+                  ...PeriodoDia.values
+                      .where((p) => p != PeriodoDia.qualquer)
+                      .map((p) => DropdownMenuItem<PeriodoDia?>(
+                            value: p,
+                            child: Text(p.texto),
+                          )),
+                ],
+                onChanged: (v) => setState(() => _periodo = v),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _leguaMin,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Légua mínima',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _leguaMax,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Légua máxima',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Encontro raro'),
+                value: _raro,
+                onChanged: (v) => setState(() => _raro = v),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _npc == null
+              ? null
+              : () => Navigator.pop(
+                    context,
+                    EncontroNPC(
+                      npc: _npc!,
+                      raro: _raro,
+                      periodo: _periodo,
+                      leguaMin: int.tryParse(_leguaMin.text.trim()),
+                      leguaMax: int.tryParse(_leguaMax.text.trim()),
+                    ),
+                  ),
+          child: const Text('Salvar'),
+        ),
+      ],
+    );
+  }
+}
+
 class _SelecionarItemEventoDialog extends StatefulWidget {
   final List<Item> itens;
 
@@ -764,7 +1625,19 @@ class _SelecionarItemEventoDialog extends StatefulWidget {
 
 class _SelecionarItemEventoDialogState
     extends State<_SelecionarItemEventoDialog> {
+  static const String _todosTipos = '*';
+
   final TextEditingController _busca = TextEditingController();
+
+  late final List<String> _tipos;
+  String _tipoSelecionado = _todosTipos;
+
+  @override
+  void initState() {
+    super.initState();
+    _tipos = widget.itens.map((item) => item.tipo.trim()).toSet().toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  }
 
   @override
   void dispose() {
@@ -772,51 +1645,106 @@ class _SelecionarItemEventoDialogState
     super.dispose();
   }
 
+  List<Item> get _itensFiltrados {
+    final termo = _busca.text.trim().toLowerCase();
+    final temFiltro = termo.isNotEmpty || _tipoSelecionado != _todosTipos;
+    if (!temFiltro) return [];
+
+    return widget.itens.where((item) {
+      final correspondeNome =
+          termo.isEmpty || item.nome.toLowerCase().contains(termo);
+      final correspondeTipo = _tipoSelecionado == _todosTipos ||
+          item.tipo.trim() == _tipoSelecionado;
+      return correspondeNome && correspondeTipo;
+    }).toList()
+      ..sort((a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final termo = _busca.text.trim().toLowerCase();
-    final itens = widget.itens
-        .where((item) => item.nome.toLowerCase().contains(termo))
-        .toList()
-      ..sort(
-        (a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()),
-      );
+    final temFiltro =
+        _busca.text.trim().isNotEmpty || _tipoSelecionado != _todosTipos;
+    final resultados = _itensFiltrados;
+    final quantidadeVisivel = resultados.length > 3 ? 3 : resultados.length;
 
     return AlertDialog(
-      title: const Text('Adicionar Item'),
+      title: const Text('Selecionar item'),
       content: SizedBox(
-        width: 400,
-        height: 400,
+        width: 520,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: _busca,
               onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
-                labelText: 'Buscar item',
+                labelText: 'Buscar por nome',
                 prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+                isDense: true,
               ),
             ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: itens.isEmpty
-                  ? const Center(child: Text('Nenhum item encontrado.'))
-                  : ListView.separated(
-                      itemCount: itens.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final item = itens[index];
-                        return ListTile(
-                          leading: const Icon(Icons.inventory_2_outlined),
-                          title: Text(item.nome),
-                          subtitle: Text(
-                            item.tipo.isEmpty ? 'Sem tipo' : item.tipo,
-                          ),
-                          onTap: () => Navigator.pop(context, item),
-                        );
-                      },
-                    ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              value: _tipoSelecionado,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Tipo',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: [
+                const DropdownMenuItem<String>(
+                  value: _todosTipos,
+                  child: Text('Todos'),
+                ),
+                ..._tipos.map(
+                  (tipo) => DropdownMenuItem<String>(
+                    value: tipo,
+                    child: Text(tipo.isEmpty ? 'Sem tipo' : tipo),
+                  ),
+                ),
+              ],
+              onChanged: (valor) {
+                if (valor == null) return;
+                setState(() {
+                  _tipoSelecionado = valor;
+                });
+              },
             ),
+            if (temFiltro) ...[
+              const SizedBox(height: 10),
+              if (resultados.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text('Nenhum item encontrado.'),
+                )
+              else
+                SizedBox(
+                  height: quantidadeVisivel * 68.0,
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: resultados.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (context, indice) {
+                      final item = resultados[indice];
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.inventory_2_outlined),
+                        title: Text(
+                          item.nome,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        subtitle: Text(
+                          item.tipo.isEmpty ? item.descricao : item.tipo,
+                        ),
+                        onTap: () => Navigator.pop(context, item),
+                      );
+                    },
+                  ),
+                ),
+            ],
           ],
         ),
       ),

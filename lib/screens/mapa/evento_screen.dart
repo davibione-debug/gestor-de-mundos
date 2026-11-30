@@ -1,8 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/evento.dart';
+import '../../models/criatura.dart';
+import '../../models/periodo_dia.dart';
+import '../../models/encontro.dart';
+import '../../models/encontro_npc.dart';
+import '../../geradores/progressao.dart';
 import '../../models/local.dart';
 import '../../models/ponto_interesse.dart';
 import '../../repositories/locais_repository.dart';
@@ -15,6 +21,10 @@ import '../../repositories/npcs_repository.dart';
 import '../npcs/npc_screen.dart';
 import 'evento_edit_screen.dart';
 import '../bestiario/criatura_detalhe_screen.dart';
+
+class EventoExcluido {
+  const EventoExcluido();
+}
 
 class _EventoRegistros extends StatefulWidget {
   final Evento evento;
@@ -136,7 +146,14 @@ class _EventoRegistrosState extends State<_EventoRegistros> {
   Widget _conteudoSelecionado() {
     switch (_selecionado) {
       case 'criatura':
-        final criatura = widget.evento.criatura;
+        final encontros = [
+          ...widget.evento.encontrosCriaturas.diurno,
+          ...widget.evento.encontrosCriaturas.noturno,
+          ...widget.evento.encontrosCriaturas.pesca,
+          ...widget.evento.encontrosCriaturas.surfe,
+        ];
+        final criatura =
+            encontros.firstOrNull?.criatura ?? widget.evento.criatura;
         if (criatura == null) {
           return const Text('Nenhuma criatura neste evento.');
         }
@@ -225,6 +242,7 @@ class EventoScreen extends ConsumerStatefulWidget {
 
 class _EventoScreenState extends ConsumerState<EventoScreen> {
   late Evento _eventoAtual;
+  final Random _random = Random();
 
   @override
   void initState() {
@@ -244,6 +262,260 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
 
   static const Color _texto = Color(0xFF252525);
   static const Color _textoSecundario = Color(0xFF66625B);
+
+  PeriodoDia _periodoDoTexto(String texto) {
+    for (final periodo in PeriodoDia.values) {
+      if (periodo.texto == texto) return periodo;
+    }
+    return PeriodoDia.qualquer;
+  }
+
+  bool _disponivelNoPeriodo(PeriodoDia? periodo, PeriodoDia atual) {
+    return periodo == null ||
+        periodo == PeriodoDia.qualquer ||
+        atual == PeriodoDia.qualquer ||
+        periodo == atual;
+  }
+
+  Future<void> _excluirEvento() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Excluir evento'),
+        content: Text(
+          'Deseja realmente excluir "${_eventoAtual.nome}"? '
+          'Essa ação não poderá ser desfeita.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar != true || !mounted) return;
+
+    await CadastrosRepository().removerEvento(_eventoAtual.id);
+
+    if (!mounted) return;
+
+    Navigator.pop(context, const EventoExcluido());
+  }
+
+  Future<void> _abrirGerador({
+    required String nomeCriatura,
+    required String nomeAliados,
+    required String nomeInimigos,
+  }) async {
+    String periodo = 'Qualquer';
+    String tipo = 'Criatura';
+    final resultado = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, atualizar) => AlertDialog(
+          title: const Text('Gerar encontro'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              value: periodo,
+              decoration: const InputDecoration(labelText: 'Período'),
+              items: PeriodoDia.values
+                  .map((p) =>
+                      DropdownMenuItem(value: p.texto, child: Text(p.texto)))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) atualizar(() => periodo = v);
+              },
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: tipo,
+              decoration: const InputDecoration(labelText: 'Encontro'),
+              items: [
+                DropdownMenuItem(value: 'Criatura', child: Text(nomeCriatura)),
+                DropdownMenuItem(value: 'Aliado', child: Text(nomeAliados)),
+                DropdownMenuItem(value: 'Inimigo', child: Text(nomeInimigos)),
+              ],
+              onChanged: (v) {
+                if (v != null) atualizar(() => tipo = v);
+              },
+            ),
+          ]),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancelar')),
+            FilledButton(
+                onPressed: () => Navigator.pop(
+                    dialogContext, {'periodo': periodo, 'tipo': tipo}),
+                child: const Text('Gerar')),
+          ],
+        ),
+      ),
+    );
+    if (resultado == null || !mounted) return;
+    _gerarEncontro(resultado['periodo']!, resultado['tipo']!,
+        nomeCriatura: nomeCriatura,
+        nomeAliados: nomeAliados,
+        nomeInimigos: nomeInimigos);
+  }
+
+  void _gerarEncontro(
+    String periodoTexto,
+    String tipo, {
+    required String nomeCriatura,
+    required String nomeAliados,
+    required String nomeInimigos,
+  }) {
+    final periodo = _periodoDoTexto(periodoTexto);
+    if (tipo == 'Criatura') {
+      final todosEncontros = [
+        ..._eventoAtual.encontrosCriaturas.diurno,
+        ..._eventoAtual.encontrosCriaturas.noturno,
+        ..._eventoAtual.encontrosCriaturas.pesca,
+        ..._eventoAtual.encontrosCriaturas.surfe,
+      ];
+      final encontros = todosEncontros
+          .where((e) => _disponivelNoPeriodo(e.periodo, periodo))
+          .toList();
+      if ((todosEncontros.isNotEmpty && encontros.isEmpty) ||
+          (todosEncontros.isEmpty && _eventoAtual.criatura == null)) {
+        _aviso('Nenhuma criatura disponível para este período.');
+        return;
+      }
+      Encontro? escolhido;
+      if (encontros.isNotEmpty) {
+        final raros = encontros.where((e) => e.raro).toList();
+        final comuns = encontros.where((e) => !e.raro).toList();
+        final dado = _random.nextInt(6) + 1;
+        if (dado == 6 && raros.isNotEmpty) {
+          escolhido = raros[_random.nextInt(raros.length)];
+        } else if (comuns.isNotEmpty) {
+          escolhido = comuns[_random.nextInt(comuns.length)];
+        } else {
+          escolhido = raros[_random.nextInt(raros.length)];
+        }
+      }
+      final base = escolhido?.criatura ?? _eventoAtual.criatura!;
+      final min = _eventoAtual.nivelMinCriatura;
+      final max = _eventoAtual.nivelMaxCriatura;
+      final nivelLegado = todosEncontros.isEmpty
+          ? int.tryParse(_eventoAtual.nivelCriatura.trim())
+          : null;
+      if (escolhido?.nivelFixo == null &&
+          nivelLegado == null &&
+          (min <= 0 || max < min)) {
+        _aviso('Configure os níveis mínimo e máximo deste evento.');
+        return;
+      }
+      final nivel = escolhido?.nivelFixo ??
+          nivelLegado ??
+          (min + _random.nextInt(max - min + 1));
+      final criatura = Progressao.aplicarProgressaoNivel(base.comNivel(nivel));
+      _mostrarCriatura(criatura, nomeCriatura);
+      return;
+    }
+
+    final aliados = tipo == 'Aliado';
+    final grupo = aliados
+        ? _eventoAtual.encontrosAliados
+        : _eventoAtual.encontrosInimigos;
+    final todosEncontrosNPC = [
+      ...grupo.diurno,
+      ...grupo.noturno,
+      ...grupo.pesca,
+      ...grupo.surfe,
+    ];
+    final encontros = todosEncontrosNPC
+        .where((e) => _disponivelNoPeriodo(e.periodo, periodo))
+        .toList();
+    if (encontros.isNotEmpty) {
+      final escolhido = encontros[_random.nextInt(encontros.length)];
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => NPCScreen(npcId: escolhido.npc.id)));
+      return;
+    }
+    if (todosEncontrosNPC.isNotEmpty) {
+      _aviso(
+          'Nenhum ${aliados ? nomeAliados : nomeInimigos} disponível para este período.');
+      return;
+    }
+    final ids = aliados ? _eventoAtual.aliados : _eventoAtual.inimigos;
+    final disponiveis =
+        _personagensCarregados.where((p) => ids.contains(p.id)).toList();
+    if (disponiveis.isEmpty) {
+      _aviso(
+          'Nenhum ${aliados ? nomeAliados : nomeInimigos} disponível para este período.');
+      return;
+    }
+    final npc = disponiveis[_random.nextInt(disponiveis.length)];
+    Navigator.push(
+        context, MaterialPageRoute(builder: (_) => NPCScreen(npcId: npc.id)));
+  }
+
+  List<NPC> _personagensCarregados = const [];
+
+  void _mostrarCriatura(Criatura criatura, String nomeCriatura) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: SizedBox(
+            width: 300,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('Uma ${nomeCriatura.toLowerCase()} selvagem aparece!',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 19, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 18),
+              Text(criatura.nome,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 27,
+                      color: Color(0xFF3D73C9),
+                      fontWeight: FontWeight.w900)),
+              const SizedBox(height: 5),
+              Text('Nível ${criatura.nivel}',
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 22),
+              SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => CriaturaDetalheScreen(
+                                    criatura: criatura,
+                                    nivelAlteravel: false,
+                                    origem: OrigemCriatura.selvagem,
+                                    iniciarBatalha: false,
+                                  )));
+                    },
+                    icon: const Icon(Icons.pets),
+                    label: const Text('Gerar ficha'),
+                  )),
+            ])),
+      ),
+    );
+  }
+
+  void _aviso(String mensagem) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensagem)));
+  }
 
   Widget _campo({
     required IconData icone,
@@ -493,6 +765,7 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
         final dados = snapshot.data;
         final personagens =
             dados == null ? const <NPC>[] : dados[0] as List<NPC>;
+        _personagensCarregados = personagens;
         final prefs = dados == null ? null : dados[1] as SharedPreferences;
         final localizacoes = dados == null
             ? const <Widget>[]
@@ -515,14 +788,45 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
             ? configuradoCriatura!
             : 'Criatura';
 
-        final aliadosVisiveis =
-            personagens.where((p) => _eventoAtual.aliados.contains(p.id)).toList();
-        final inimigosVisiveis =
-            personagens.where((p) => _eventoAtual.inimigos.contains(p.id)).toList();
+        final aliadosGrupo = [
+          ..._eventoAtual.encontrosAliados.diurno,
+          ..._eventoAtual.encontrosAliados.noturno,
+          ..._eventoAtual.encontrosAliados.pesca,
+          ..._eventoAtual.encontrosAliados.surfe,
+        ].map((e) => e.npc).toList();
+        final inimigosGrupo = [
+          ..._eventoAtual.encontrosInimigos.diurno,
+          ..._eventoAtual.encontrosInimigos.noturno,
+          ..._eventoAtual.encontrosInimigos.pesca,
+          ..._eventoAtual.encontrosInimigos.surfe,
+        ].map((e) => e.npc).toList();
+        final aliadosPorId = <String, NPC>{
+          for (final npc in aliadosGrupo) npc.id: npc,
+        };
+        for (final npc
+            in personagens.where((p) => _eventoAtual.aliados.contains(p.id))) {
+          aliadosPorId.putIfAbsent(npc.id, () => npc);
+        }
+        final aliadosVisiveis = aliadosPorId.values.toList();
 
+        final inimigosPorId = <String, NPC>{
+          for (final npc in inimigosGrupo) npc.id: npc,
+        };
+        for (final npc
+            in personagens.where((p) => _eventoAtual.inimigos.contains(p.id))) {
+          inimigosPorId.putIfAbsent(npc.id, () => npc);
+        }
+        final inimigosVisiveis = inimigosPorId.values.toList();
+        final temCriaturasGrupo = [
+          ..._eventoAtual.encontrosCriaturas.diurno,
+          ..._eventoAtual.encontrosCriaturas.noturno,
+          ..._eventoAtual.encontrosCriaturas.pesca,
+          ..._eventoAtual.encontrosCriaturas.surfe,
+        ].isNotEmpty;
         final temRegistros = aliadosVisiveis.isNotEmpty ||
             inimigosVisiveis.isNotEmpty ||
-            _eventoAtual.criatura != null;
+            _eventoAtual.criatura != null ||
+            temCriaturasGrupo;
 
         return Theme(
           data: Theme.of(context).copyWith(
@@ -565,6 +869,11 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                       _eventoAtual = alterado;
                     });
                   },
+                ),
+                IconButton(
+                  tooltip: 'Excluir evento',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: _excluirEvento,
                 ),
               ],
             ),
@@ -671,6 +980,29 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                     cor: _amarelo,
                   ),
                 ],
+                if (_eventoAtual.nivelMinCriatura > 0 ||
+                    _eventoAtual.nivelMaxCriatura > 0)
+                  _campo(
+                      icone: Icons.pets,
+                      titulo: 'FAIXA DE NÍVEIS',
+                      valor:
+                          '${_eventoAtual.nivelMinCriatura} – ${_eventoAtual.nivelMaxCriatura}',
+                      cor: _azul),
+                _secaoTitulo('Gerador de encontros', Icons.casino_outlined),
+                SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => _abrirGerador(
+                        nomeCriatura: nomeCriatura,
+                        nomeAliados: nomeAliados,
+                        nomeInimigos: nomeInimigos,
+                      ),
+                      icon: const Icon(Icons.casino),
+                      label: const Text('Gerar encontro'),
+                      style: FilledButton.styleFrom(
+                          backgroundColor: _vermelho,
+                          foregroundColor: Colors.white),
+                    )),
                 if (temRegistros) ...[
                   _secaoTitulo('Encontros', Icons.groups_outlined),
                   _EventoRegistros(
@@ -681,7 +1013,14 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                     nomeAliados: nomeAliados,
                     nomeInimigos: nomeInimigos,
                     aoAbrirCriatura: () {
-                      final criatura = _eventoAtual.criatura;
+                      final lista = [
+                        ..._eventoAtual.encontrosCriaturas.diurno,
+                        ..._eventoAtual.encontrosCriaturas.noturno,
+                        ..._eventoAtual.encontrosCriaturas.pesca,
+                        ..._eventoAtual.encontrosCriaturas.surfe,
+                      ];
+                      final criatura =
+                          lista.firstOrNull?.criatura ?? _eventoAtual.criatura;
                       if (criatura == null) return;
 
                       Navigator.push<void>(
