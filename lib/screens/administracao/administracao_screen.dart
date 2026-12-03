@@ -1407,24 +1407,32 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
           TextCellValue(l.pontosInteresse.map((p) => p.nome).join(', ')),
           TextCellValue('${l.nivelMinCriatura}-${l.nivelMaxCriatura}'),
           TextCellValue(l.dadoEncontroDiurno),
-          TextCellValue(
-              l.encontros.diurno.map((e) => e.criatura.nome).join(', ')),
+          TextCellValue(l.encontros.diurno
+              .map(
+                  (e) => e.raro ? '${e.criatura.nome} (Raro)' : e.criatura.nome)
+              .join(', ')),
           TextCellValue(l.treinadores.diurno.map((e) => e.npc.nome).join(', ')),
           TextCellValue(l.rockets.diurno.map((e) => e.npc.nome).join(', ')),
           TextCellValue(l.dadoEncontroNoturno),
-          TextCellValue(
-              l.encontros.noturno.map((e) => e.criatura.nome).join(', ')),
+          TextCellValue(l.encontros.noturno
+              .map(
+                  (e) => e.raro ? '${e.criatura.nome} (Raro)' : e.criatura.nome)
+              .join(', ')),
           TextCellValue(
               l.treinadores.noturno.map((e) => e.npc.nome).join(', ')),
           TextCellValue(l.rockets.noturno.map((e) => e.npc.nome).join(', ')),
           TextCellValue(l.dadoEncontroPesca),
-          TextCellValue(
-              l.encontros.pesca.map((e) => e.criatura.nome).join(', ')),
+          TextCellValue(l.encontros.pesca
+              .map(
+                  (e) => e.raro ? '${e.criatura.nome} (Raro)' : e.criatura.nome)
+              .join(', ')),
           TextCellValue(l.treinadores.pesca.map((e) => e.npc.nome).join(', ')),
           TextCellValue(l.rockets.pesca.map((e) => e.npc.nome).join(', ')),
           TextCellValue(l.dadoEncontroSurfe),
-          TextCellValue(
-              l.encontros.surfe.map((e) => e.criatura.nome).join(', ')),
+          TextCellValue(l.encontros.surfe
+              .map(
+                  (e) => e.raro ? '${e.criatura.nome} (Raro)' : e.criatura.nome)
+              .join(', ')),
           TextCellValue(l.treinadores.surfe.map((e) => e.npc.nome).join(', ')),
           TextCellValue(l.rockets.surfe.map((e) => e.npc.nome).join(', ')),
           TextCellValue(l.itens

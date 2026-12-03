@@ -368,6 +368,7 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
         criaturas: criaturas,
         encontro: null,
         nomeCriatura: _nomeCriatura,
+        mostrarLeguas: false,
       ),
     );
 
@@ -381,6 +382,65 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
         noturno: _encontrosCriaturas.noturno,
         pesca: _encontrosCriaturas.pesca,
         surfe: _encontrosCriaturas.surfe,
+      );
+    });
+  }
+
+  Future<void> _editarEncontro({
+    Encontro? encontro,
+    int modalidade = 0,
+  }) async {
+    final repo = CriaturasRepository();
+    final criaturas = await repo.carregar();
+    if (!mounted) return;
+
+    if (criaturas.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nenhuma criatura cadastrada.')),
+      );
+      return;
+    }
+
+    final resultado = await showDialog<Encontro>(
+      context: context,
+      builder: (_) => _EncontroDialog(
+        criaturas: criaturas,
+        encontro: encontro,
+        nomeCriatura: _nomeCriatura,
+      ),
+    );
+
+    if (resultado == null || !mounted) return;
+
+    List<Encontro> porModalidade(Grupo g, int m) {
+      switch (m) {
+        case 0:
+          return g.diurno;
+        case 1:
+          return g.noturno;
+        case 2:
+          return g.pesca;
+        default:
+          return g.surfe;
+      }
+    }
+
+    final listaAtual = porModalidade(_encontrosCriaturas, modalidade);
+
+    final novaLista = encontro == null
+        ? [...listaAtual, resultado]
+        : listaAtual
+            .map((e) => identical(e, encontro) ? resultado : e)
+            .toList();
+
+    setState(() {
+      _encontrosCriaturas = Grupo(
+        id: _encontrosCriaturas.id,
+        nome: _encontrosCriaturas.nome,
+        diurno: modalidade == 0 ? novaLista : _encontrosCriaturas.diurno,
+        noturno: modalidade == 1 ? novaLista : _encontrosCriaturas.noturno,
+        pesca: modalidade == 2 ? novaLista : _encontrosCriaturas.pesca,
+        surfe: modalidade == 3 ? novaLista : _encontrosCriaturas.surfe,
       );
     });
   }
@@ -514,7 +574,7 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
             subtitulo: _resumoEncontro(e),
             icone: Icons.pets,
             cor: _vermelho,
-            onTap: () {},
+            onTap: () => _editarEncontro(encontro: e),
             onDelete: () => _excluirEncontro(e),
           ),
         ),
@@ -1514,11 +1574,13 @@ class _EncontroDialog extends StatefulWidget {
   final List<Criatura> criaturas;
   final Encontro? encontro;
   final String nomeCriatura;
+  final bool mostrarLeguas;
 
   const _EncontroDialog({
     required this.criaturas,
     this.encontro,
     required this.nomeCriatura,
+    this.mostrarLeguas = false,
   });
 
   @override
@@ -1706,8 +1768,12 @@ class _EncontroDialogState extends State<_EncontroDialog> {
                 condicao: _condicao.text.trim(),
                 raro: _raro,
                 periodo: _periodo,
-                leguaMin: int.tryParse(_leguaMin.text.trim()),
-                leguaMax: int.tryParse(_leguaMax.text.trim()),
+                leguaMin: widget.mostrarLeguas
+                    ? int.tryParse(_leguaMin.text.trim())
+                    : null,
+                leguaMax: widget.mostrarLeguas
+                    ? int.tryParse(_leguaMax.text.trim())
+                    : null,
                 nivelFixo: int.tryParse(_nivelFixo.text.trim()),
               ),
             );

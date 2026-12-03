@@ -39,7 +39,6 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
   static const Color _azul = Color(0xFF3D73C9);
   static const Color _amarelo = Color(0xFFE3B341);
   static const Color _laranja = Color(0xFFE07A32);
-  static const Color _verde = Color(0xFF4D9B62);
   static const Color _texto = Color(0xFF252525);
   static const Color _textoSecundario = Color(0xFF66625B);
 
@@ -920,65 +919,6 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
     );
   }
 
-  Widget _buildNPCs() {
-    if (_pontoAtual.npcs.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return _secao(
-      _menuAliados,
-      Icons.people_outline,
-      _verde,
-      [
-        ..._pontoAtual.npcs.map(
-          (npc) => Card(
-            elevation: 0,
-            color: const Color(0xFFF8F7F3),
-            child: ListTile(
-              leading: Icon(
-                npc.tipo.toLowerCase() == 'rocket'
-                    ? Icons.groups_2_outlined
-                    : Icons.person_outline,
-                color: npc.tipo.toLowerCase() == 'rocket' ? _vermelho : _verde,
-              ),
-              title: Text(
-                npc.nome,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              subtitle: Text(
-                [
-                  if (npc.tipo.isNotEmpty) npc.tipo,
-                  if (npc.descricao.isNotEmpty) npc.descricao,
-                  if (npc.localizacao.isNotEmpty) npc.localizacao,
-                  if (npc.nivelCriatura.isNotEmpty)
-                    'Criatura: ${npc.nivelCriatura}',
-                  'PV: ${npc.pv}',
-                ].join(' • '),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: const Icon(
-                Icons.chevron_right,
-              ),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => NPCScreen(
-                      npcId: npc.id,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildItens() {
     if (_pontoAtual.itens.isEmpty) {
       return const SizedBox.shrink();
@@ -1034,7 +974,6 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
   Widget build(BuildContext context) {
     final possuiInformacoes = _pontoAtual.descricao.trim().isNotEmpty ||
         _pontoAtual.localizacao.trim().isNotEmpty ||
-        _pontoAtual.npcs.isNotEmpty ||
         _pontoAtual.itens.isNotEmpty ||
         _pontoAtual.eventos.isNotEmpty;
 
@@ -1152,7 +1091,6 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
                   ),
                 ),
               ),
-            _buildNPCs(),
             _buildItens(),
             _buildEventos(),
             if (!possuiInformacoes)
