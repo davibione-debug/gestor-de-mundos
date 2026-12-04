@@ -2751,23 +2751,33 @@ class _EncontroDialogState extends State<_EncontroDialog> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFD8D3C7)),
           ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.pets,
-                color: Color(0xFFD64545),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _criatura!.numero == null
-                      ? _criatura!.nome
-                      : '#${_criatura!.numero} ${_criatura!.nome}',
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+          child: _criatura == null
+              ? const Text(
+                  'Nenhuma criatura selecionada.',
+                  style: TextStyle(
+                    color: Color(0xFF66625B),
+                    fontWeight: FontWeight.w500,
+                  ),
+                )
+              : Row(
+                  children: [
+                    const Icon(
+                      Icons.pets,
+                      color: Color(0xFFD64545),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _criatura!.numero == null
+                            ? _criatura!.nome
+                            : '#${_criatura!.numero} ${_criatura!.nome}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
         ),
       ],
     );
