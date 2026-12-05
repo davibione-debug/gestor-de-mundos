@@ -35,8 +35,7 @@ class GeradorEncontro {
     }).toList();
 
     if (tabela.isEmpty) {
-      if (leguaAtual != null &&
-          periodo != PeriodoDia.qualquer) {
+      if (leguaAtual != null && periodo != PeriodoDia.qualquer) {
         throw Exception(
           'Não existem encontros disponíveis '
           'na Légua $leguaAtual para o período '
@@ -63,47 +62,35 @@ class GeradorEncontro {
       );
     }
 
-    final normais =
-        tabela.where((e) => !e.raro).toList();
+    final normais = tabela.where((e) => !e.raro).toList();
 
-    final raros =
-        tabela.where((e) => e.raro).toList();
+    final raros = tabela.where((e) => e.raro).toList();
 
-    final saiuRaro =
-        _random.nextInt(6) == 5;
+    final saiuRaro = _random.nextInt(6) == 5;
 
     late Encontro encontro;
 
     if (saiuRaro && raros.isNotEmpty) {
-      encontro = raros[
-        _random.nextInt(raros.length)
-      ];
+      encontro = raros[_random.nextInt(raros.length)];
     } else {
-      final lista =
-          normais.isNotEmpty
-              ? normais
-              : tabela;
+      final lista = normais.isNotEmpty ? normais : tabela;
 
-      encontro = lista[
-        _random.nextInt(lista.length)
-      ];
+      encontro = lista[_random.nextInt(lista.length)];
     }
 
     final nivel = encontro.nivelFixo ??
         _sortearNivel(
-      local.nivelMinCriatura,
-      local.nivelMaxCriatura,
-    );
+          local.nivelMinCriatura,
+          local.nivelMaxCriatura,
+        );
 
-    final criaturaNivelado =
-        encontro.criatura.comNivel(
+    final criaturaNivelado = encontro.criatura.comNivel(
       nivel,
     );
 
-    final resultado =
-        Progressao.aplicarProgressaoNivel(
+    final resultado = Progressao.aplicarProgressaoNivel(
       criaturaNivelado,
-    );
+    ).comReacaoSorteada(random: _random);
 
     return resultado;
   }
@@ -131,8 +118,7 @@ class GeradorEncontro {
     int minimo,
     int maximo,
   ) {
-    if (minimo <= 0 ||
-        maximo <= 0) {
+    if (minimo <= 0 || maximo <= 0) {
       throw Exception(
         'O Local não possui uma faixa de nível válida.',
       );
@@ -150,4 +136,3 @@ class GeradorEncontro {
         );
   }
 }
-

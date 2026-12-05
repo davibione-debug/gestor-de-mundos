@@ -589,6 +589,12 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
               numero: _int(_celula(linha, cab, 'Número')),
               nome: nome,
               descricao: _celula(linha, cab, 'Descrição'),
+              reacaoTipica1: _celula(linha, cab, 'Reação Típica 1').isEmpty
+                  ? 'Bravo'
+                  : _celula(linha, cab, 'Reação Típica 1'),
+              reacaoTipica2: _celula(linha, cab, 'Reação Típica 2').isEmpty
+                  ? 'Atrevido'
+                  : _celula(linha, cab, 'Reação Típica 2'),
               nivel: 1,
               lendario: _bool(_celula(linha, cab, 'Lendário')),
               tipos: [
@@ -689,7 +695,10 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
                 final p = parte.trim();
                 final lower = p.toLowerCase();
 
-                if (lower.startsWith('nv')) {
+                if (lower.startsWith('reacao:') ||
+                    lower.startsWith('reação:')) {
+                  // Reação individual escolhida para a criatura do Personagem.
+                } else if (lower.startsWith('nv')) {
                   ajustes['nv'] = int.tryParse(lower.replaceAll('nv', '')) ?? 1;
                 } else if (lower.startsWith('f+')) {
                   ajustes['f'] = int.tryParse(lower.replaceAll('f+', '')) ?? 0;
@@ -748,8 +757,16 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
                     .toList();
               }
 
+              final reacaoFicha =
+                  RegExp(r'Rea[cç][aã]o:\s*([^,]+)', caseSensitive: false)
+                      .firstMatch(restricao)
+                      ?.group(1)
+                      ?.trim();
               fichasLista.add(CriaturaTreinador(
                 nome: nomeCriatura,
+                reacao: reacaoFicha == null || reacaoFicha.isEmpty
+                    ? 'Equilibrado'
+                    : reacaoFicha,
                 nivel: ajustes['nv'] ?? 1,
                 bonusForca: ajustes['f'] ?? 0,
                 bonusHabilidade: ajustes['h'] ?? 0,
@@ -768,6 +785,9 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
               nome: nome,
               tipo: _celula(linha, cab, 'Tipo'),
               descricao: _celula(linha, cab, 'Descrição'),
+              reacao: _celula(linha, cab, 'Reação').isEmpty
+                  ? 'Equilibrado'
+                  : _celula(linha, cab, 'Reação'),
               localizacao: _celula(linha, cab, 'Localização'),
               forca: _int(_celula(linha, cab, 'Força')),
               habilidade: _int(_celula(linha, cab, 'Habilidade')),
@@ -1222,6 +1242,8 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
       criaturaSheet.appendRow([
         TextCellValue('Nome'),
         TextCellValue('Descrição'),
+        TextCellValue('Reação Típica 1'),
+        TextCellValue('Reação Típica 2'),
         TextCellValue('Número'),
         TextCellValue('Lendário'),
         TextCellValue('Tipo 1'),
@@ -1244,6 +1266,8 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
         criaturaSheet.appendRow([
           TextCellValue(c.nome),
           TextCellValue(c.descricao),
+          TextCellValue(c.reacaoTipica1),
+          TextCellValue(c.reacaoTipica2),
           IntCellValue(c.numero ?? 0),
           TextCellValue(c.lendario ? 'Sim' : 'Não'),
           TextCellValue(c.tipos.isNotEmpty ? c.tipos[0] : ''),
@@ -1283,6 +1307,7 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
         TextCellValue('Nome'),
         TextCellValue('Tipo'),
         TextCellValue('Descrição'),
+        TextCellValue('Reação'),
         TextCellValue('Força'),
         TextCellValue('Habilidade'),
         TextCellValue('Inteligência'),
@@ -1307,6 +1332,7 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
           TextCellValue(n.nome),
           TextCellValue(n.tipo),
           TextCellValue(n.descricao),
+          TextCellValue(n.reacao),
           IntCellValue(n.forca),
           IntCellValue(n.habilidade),
           IntCellValue(n.inteligencia),
@@ -1329,6 +1355,7 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
               orElse: () => CriaturaTreinador(nome: nome, nivel: 1),
             );
             final ajustes = <String>[];
+            ajustes.add('Reação: ${ficha.reacao}');
             if (ficha.nivel != 1) ajustes.add('Nv${ficha.nivel}');
             if (ficha.bonusForca > 0) ajustes.add('F+${ficha.bonusForca}');
             if (ficha.bonusHabilidade > 0)
@@ -1496,9 +1523,6 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
         TextCellValue('Eventos'),
         TextCellValue('Encontro'),
         TextCellValue('Criatura'),
-        TextCellValue('NPC'),
-        TextCellValue('Aliado'),
-        TextCellValue('Inimigo'),
         TextCellValue('Encontro Aliado'),
         TextCellValue('Encontro Inimigo'),
         TextCellValue('Item'),
@@ -1517,10 +1541,10 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
             ...p.encontrosCriaturas.noturno,
             ...p.encontrosCriaturas.pesca,
             ...p.encontrosCriaturas.surfe
-          ].map((e) => e.criatura.nome).join(', ')),
-          TextCellValue(p.npcs.map((n) => n.nome).join(', ')),
-          TextCellValue(p.aliados.map((n) => n.nome).join(', ')),
-          TextCellValue(p.inimigos.map((n) => n.nome).join(', ')),
+          ]
+              .map(
+                  (e) => e.raro ? '${e.criatura.nome} (Raro)' : e.criatura.nome)
+              .join(', ')),
           TextCellValue([
             ...p.encontrosAliados.diurno,
             ...p.encontrosAliados.noturno,

@@ -9,16 +9,10 @@ class Regiao {
 
   final List<Local> locais;
 
-
   const Regiao({
-
     required this.id,
-
     required this.nome,
-
     required this.descricao,
-
     required this.locais,
-
   });
 }

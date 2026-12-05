@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 class ContextSelector extends StatelessWidget {
   const ContextSelector({super.key});

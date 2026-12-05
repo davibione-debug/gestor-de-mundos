@@ -23,7 +23,7 @@ class Lugar {
   int get totalLeguas {
     return trechos.fold(
       0,
-          (soma, trecho) => soma + trecho.leguas,
+      (soma, trecho) => soma + trecho.leguas,
     );
   }
 }

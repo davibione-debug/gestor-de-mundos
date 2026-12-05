@@ -1,3 +1,3 @@
-﻿import '../../models/item.dart';
+import '../../models/item.dart';
 
 final List<Item> itens = [];

@@ -38,8 +38,7 @@ class Batalhacriatura {
   });
 
   int get pontosMovesDisponiveis {
-    return criatura.pontosMoveIniciais +
-        criatura.pontosMoveProgressao;
+    return criatura.pontosMoveIniciais + criatura.pontosMoveProgressao;
   }
 
   int get pontosMovesGastos {
@@ -52,8 +51,7 @@ class Batalhacriatura {
   int peMaximo(dynamic poder) {
     final valor = poder.valorTotal;
 
-    final tipoUnico =
-        criatura.tipos.length == 1 &&
+    final tipoUnico = criatura.tipos.length == 1 &&
         criatura.tipos.first.trim().toLowerCase() ==
             poder.tipo.trim().toLowerCase();
 
@@ -61,8 +59,7 @@ class Batalhacriatura {
   }
 
   int regeneracaoPe(dynamic poder) {
-    final tipoUnico =
-        criatura.tipos.length == 1 &&
+    final tipoUnico = criatura.tipos.length == 1 &&
         criatura.tipos.first.trim().toLowerCase() ==
             poder.tipo.trim().toLowerCase();
 
@@ -99,18 +96,15 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
       criatura: criatura,
       origem: origem,
       pv: criatura.pv,
-      pe: criatura.poderes
-          .map((poder) {
-            final valor = poder.valorTotal;
+      pe: criatura.poderes.map((poder) {
+        final valor = poder.valorTotal;
 
-            final tipoUnico =
-                criatura.tipos.length == 1 &&
-                criatura.tipos.first.trim().toLowerCase() ==
-                    poder.tipo.trim().toLowerCase();
+        final tipoUnico = criatura.tipos.length == 1 &&
+            criatura.tipos.first.trim().toLowerCase() ==
+                poder.tipo.trim().toLowerCase();
 
-            return tipoUnico ? valor * 2 : valor;
-          })
-          .toList(),
+        return tipoUnico ? valor * 2 : valor;
+      }).toList(),
       moves: List<String>.generate(
         4,
         (indice) {
@@ -166,9 +160,7 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
   }
 
   void fechar(int id) {
-    state = state
-        .where((batalha) => batalha.id != id)
-        .toList();
+    state = state.where((batalha) => batalha.id != id).toList();
   }
 
   void alterarPv(
@@ -181,8 +173,7 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
       return;
     }
 
-    batalha.pv =
-        (batalha.pv + valor).clamp(0, batalha.criatura.pv);
+    batalha.pv = (batalha.pv + valor).clamp(0, batalha.criatura.pv);
 
     state = [...state];
   }
@@ -201,11 +192,9 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
       return;
     }
 
-    final maximo =
-        batalha.peMaximo(batalha.criatura.poderes[indice]);
+    final maximo = batalha.peMaximo(batalha.criatura.poderes[indice]);
 
-    batalha.pe[indice] =
-        (batalha.pe[indice] + valor).clamp(0, maximo);
+    batalha.pe[indice] = (batalha.pe[indice] + valor).clamp(0, maximo);
 
     state = [...state];
   }
@@ -217,9 +206,7 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
   ) {
     final batalha = porId(id);
 
-    if (batalha == null ||
-        indice < 0 ||
-        indice >= batalha.moves.length) {
+    if (batalha == null || indice < 0 || indice >= batalha.moves.length) {
       return;
     }
 
@@ -235,9 +222,7 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
   ) {
     final batalha = porId(id);
 
-    if (batalha == null ||
-        indice < 0 ||
-        indice >= batalha.custosMoves.length) {
+    if (batalha == null || indice < 0 || indice >= batalha.custosMoves.length) {
       return;
     }
 
@@ -274,15 +259,12 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
   ) {
     final batalha = porId(id);
 
-    if (batalha == null ||
-        indice < 0 ||
-        indice >= batalha.status.length) {
+    if (batalha == null || indice < 0 || indice >= batalha.status.length) {
       return;
     }
 
     batalha.status[indice].duracao =
-        (batalha.status[indice].duracao + valor)
-            .clamp(1, 999);
+        (batalha.status[indice].duracao + valor).clamp(1, 999);
 
     state = [...state];
   }
@@ -295,17 +277,13 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
     }
 
     for (var i = 0;
-        i < batalha.criatura.poderes.length &&
-            i < batalha.pe.length;
+        i < batalha.criatura.poderes.length && i < batalha.pe.length;
         i++) {
       final poder = batalha.criatura.poderes[i];
       final maximo = batalha.peMaximo(poder);
-      final regeneracao =
-          batalha.regeneracaoPe(poder);
+      final regeneracao = batalha.regeneracaoPe(poder);
 
-      batalha.pe[i] =
-          (batalha.pe[i] + regeneracao)
-              .clamp(0, maximo);
+      batalha.pe[i] = (batalha.pe[i] + regeneracao).clamp(0, maximo);
     }
 
     state = [...state];

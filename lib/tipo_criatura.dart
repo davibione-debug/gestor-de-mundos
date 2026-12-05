@@ -1,4 +1,4 @@
-﻿class TipoCriatura {
+class TipoCriatura {
   static const List<String> todos = [
     'Normal',
     'Fogo',
@@ -20,4 +20,3 @@
     'Fada',
   ];
 }
-

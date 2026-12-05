@@ -1,4 +1,4 @@
-﻿import 'npc.dart';
+import 'npc.dart';
 import 'periodo_dia.dart';
 
 class EncontroNPC {

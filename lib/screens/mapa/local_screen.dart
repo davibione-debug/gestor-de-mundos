@@ -819,7 +819,7 @@ class _LocalScreenState extends State<LocalScreen> {
 
         criaturaFinal = Progressao.aplicarProgressaoNivel(
           criaturaNivelado,
-        );
+        ).comReacaoSorteada(random: _random);
       } else {
         final nivel = _sortearNivelCriatura();
 
@@ -829,7 +829,7 @@ class _LocalScreenState extends State<LocalScreen> {
 
         criaturaFinal = Progressao.aplicarProgressaoNivel(
           criaturaNivelado,
-        );
+        ).comReacaoSorteada(random: _random);
       }
 
       _mostrarCriatura(criaturaFinal);

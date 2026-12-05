@@ -1,4 +1,4 @@
-﻿import '../models/evento.dart';
+import '../models/evento.dart';
 
 class ResultadoEvento {
   final Evento evento;

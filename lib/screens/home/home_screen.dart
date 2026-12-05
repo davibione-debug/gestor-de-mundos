@@ -42,25 +42,22 @@ class _HomeScreenState extends State<HomeScreen> {
               ? prefs.getString('menu_bestiario')!.trim()
               : 'Bestiário';
 
-      _appTitulo =
-          prefs.getString('app_titulo')?.trim().isNotEmpty == true
-              ? prefs.getString('app_titulo')!.trim()
-              : 'Painel do Mestre';
+      _appTitulo = prefs.getString('app_titulo')?.trim().isNotEmpty == true
+          ? prefs.getString('app_titulo')!.trim()
+          : 'Painel do Mestre';
 
       _appSubtitulo =
           prefs.getString('app_subtitulo')?.trim().isNotEmpty == true
               ? prefs.getString('app_subtitulo')!.trim()
               : 'Escolha uma ferramenta';
 
-      _menuMapa =
-          prefs.getString('menu_mapa')?.trim().isNotEmpty == true
-              ? prefs.getString('menu_mapa')!.trim()
-              : 'Mapa';
+      _menuMapa = prefs.getString('menu_mapa')?.trim().isNotEmpty == true
+          ? prefs.getString('menu_mapa')!.trim()
+          : 'Mapa';
 
-      _menuItens =
-          prefs.getString('menu_itens')?.trim().isNotEmpty == true
-              ? prefs.getString('menu_itens')!.trim()
-              : 'Itens';
+      _menuItens = prefs.getString('menu_itens')?.trim().isNotEmpty == true
+          ? prefs.getString('menu_itens')!.trim()
+          : 'Itens';
 
       _menuRegistros =
           prefs.getString('menu_registros')?.trim().isNotEmpty == true
@@ -121,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 30),
-          
+
           // ===== MAPA (Botao Principal - Grande) =====
           SizedBox(
             height: 110,
@@ -145,23 +142,26 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 8),
                   Text(
                     _menuMapa,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 20),
-          
+
           // ===== GRADE 2x2 (Botoes Menores) =====
           Row(
             children: [
               Expanded(
-                child: _menuCard(context, Icons.menu_book, _menuBestiario, const PokedexScreen()),
+                child: _menuCard(context, Icons.menu_book, _menuBestiario,
+                    const PokedexScreen()),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _menuCard(context, Icons.person, _menuPersonagens, const TreinadoresScreen()),
+                child: _menuCard(context, Icons.person, _menuPersonagens,
+                    const TreinadoresScreen()),
               ),
             ],
           ),
@@ -169,15 +169,17 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             children: [
               Expanded(
-                child: _menuCard(context, Icons.backpack, _menuItens, const ItensScreen()),
+                child: _menuCard(
+                    context, Icons.backpack, _menuItens, const ItensScreen()),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _menuCard(context, Icons.mic, _menuRegistros, const RegistrosScreen()),
+                child: _menuCard(context, Icons.mic, _menuRegistros,
+                    const RegistrosScreen()),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 25),
           const Divider(),
           const SizedBox(height: 10),

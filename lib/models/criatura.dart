@@ -1,5 +1,7 @@
-﻿import 'item.dart';
+import 'item.dart';
 import 'poder.dart';
+import 'reacao.dart';
+import 'dart:math';
 
 class Criatura {
   // O nome é a identidade do Criatura.
@@ -10,6 +12,9 @@ class Criatura {
   final int? numero;
   final String nome;
   final int nivel;
+  final String reacao;
+  final String reacaoTipica1;
+  final String reacaoTipica2;
   final bool lendario;
   final List<String> tipos;
 
@@ -66,6 +71,9 @@ class Criatura {
     this.numero,
     required this.nome,
     this.nivel = 1,
+    this.reacao = '',
+    this.reacaoTipica1 = 'Bravo',
+    this.reacaoTipica2 = 'Atrevido',
     this.lendario = false,
     required this.tipos,
     this.superEfetivo = '',
@@ -113,6 +121,9 @@ class Criatura {
       numero: numero,
       nome: nome,
       nivel: novoNivel,
+      reacao: reacao,
+      reacaoTipica1: reacaoTipica1,
+      reacaoTipica2: reacaoTipica2,
       lendario: lendario,
       tipos: List<String>.from(tipos),
       superEfetivo: superEfetivo,
@@ -149,6 +160,66 @@ class Criatura {
       itemComum: itemComum,
       itemEquipado: itemEquipado,
       itemRaro: itemRaro,
+    );
+  }
+
+  Criatura comReacaoSorteada({Random? random}) {
+    return _copiarComReacao(
+      Reacao.sortear(
+        tipica1: reacaoTipica1,
+        tipica2: reacaoTipica2,
+        random: random,
+      ),
+    );
+  }
+
+  Criatura comReacao(String novaReacao) => _copiarComReacao(novaReacao);
+
+  Criatura _copiarComReacao(String novaReacao) {
+    return Criatura(
+      id: id,
+      numero: numero,
+      nome: nome,
+      nivel: nivel,
+      reacao: novaReacao,
+      reacaoTipica1: reacaoTipica1,
+      reacaoTipica2: reacaoTipica2,
+      lendario: lendario,
+      tipos: tipos,
+      superEfetivo: superEfetivo,
+      poucoEfetivo: poucoEfetivo,
+      imune: imune,
+      efetividadeTipo: efetividadeTipo,
+      descricao: descricao,
+      forca: forca,
+      habilidade: habilidade,
+      resistencia: resistencia,
+      armadura: armadura,
+      defesaEspecial: defesaEspecial,
+      poderDeFogo: poderDeFogo,
+      bonusForca: bonusForca,
+      bonusHabilidade: bonusHabilidade,
+      bonusResistencia: bonusResistencia,
+      bonusArmadura: bonusArmadura,
+      bonusDefesaEspecial: bonusDefesaEspecial,
+      bonusPoderDeFogo: bonusPoderDeFogo,
+      forcaPlanilha: forcaPlanilha,
+      habilidadePlanilha: habilidadePlanilha,
+      resistenciaPlanilha: resistenciaPlanilha,
+      armaduraPlanilha: armaduraPlanilha,
+      defesaEspecialPlanilha: defesaEspecialPlanilha,
+      poderDeFogoPlanilha: poderDeFogoPlanilha,
+      valoresPlanilhaFixos: valoresPlanilhaFixos,
+      moves: moves,
+      pontosMoveProgressao: pontosMoveProgressao,
+      poderes: poderes,
+      poderesExtras: poderesExtras,
+      pv: pv,
+      pe: pe,
+      itemComum: itemComum,
+      itemEquipado: itemEquipado,
+      itemRaro: itemRaro,
+      localizacao: localizacao,
     );
   }
 
@@ -219,12 +290,12 @@ class Criatura {
     return moves.join(' • ');
   }
 
-
   Criatura comStatsCalculados() {
     final pvCalculado = (resistencia + bonusResistencia) * 5;
     final peCalculado = poderes.fold(0, (soma, p) {
       final ehTipoUnico = tipos.length == 1;
-      final mesmoTipo = ehTipoUnico && tipos.first.trim().toLowerCase() == p.tipo.trim().toLowerCase();
+      final mesmoTipo = ehTipoUnico &&
+          tipos.first.trim().toLowerCase() == p.tipo.trim().toLowerCase();
       final valorPoder = p.valorBase + p.bonus;
       return soma + (mesmoTipo ? valorPoder * 2 : valorPoder);
     });
@@ -234,6 +305,9 @@ class Criatura {
       numero: numero,
       nome: nome,
       nivel: nivel,
+      reacao: reacao,
+      reacaoTipica1: reacaoTipica1,
+      reacaoTipica2: reacaoTipica2,
       lendario: lendario,
       tipos: tipos,
       superEfetivo: superEfetivo,
@@ -272,12 +346,16 @@ class Criatura {
       localizacao: localizacao,
     );
   }
+
   Map<String, dynamic> toMap() {
     return {
       'id': nome,
       'numero': numero,
       'nome': nome,
       'nivel': nivel,
+      'reacao': reacao,
+      'reacaoTipica1': reacaoTipica1,
+      'reacaoTipica2': reacaoTipica2,
       'lendario': lendario,
       'tipos': tipos,
       'superEfetivo': superEfetivo,
@@ -366,6 +444,13 @@ class Criatura {
       numero: _numero(map['numero']),
       nome: map['nome']?.toString() ?? map['id']?.toString() ?? '',
       nivel: _int(map['nivel'], padrao: 1),
+      reacao: map['reacao']?.toString() ?? '',
+      reacaoTipica1:
+          Reacao.porNome(map['reacaoTipica1']?.toString(), padrao: 'Bravo')
+              .nome,
+      reacaoTipica2:
+          Reacao.porNome(map['reacaoTipica2']?.toString(), padrao: 'Atrevido')
+              .nome,
       lendario: _bool(map['lendario']),
       tipos: tipos,
       superEfetivo: map['superEfetivo']?.toString() ?? '',
@@ -491,7 +576,3 @@ class Criatura {
     }
   }
 }
-
-
-
-

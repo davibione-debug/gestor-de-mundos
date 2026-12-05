@@ -1,4 +1,4 @@
-﻿enum PeriodoDia {
+enum PeriodoDia {
   qualquer,
   amanhecer,
   manha,

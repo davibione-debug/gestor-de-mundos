@@ -338,7 +338,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
 
       final criatura = Progressao.aplicarProgressaoNivel(
         escolhido.criatura.comNivel(nivel),
-      );
+      ).comReacaoSorteada(random: _random);
 
       _mostrarCriatura(criatura);
       return;

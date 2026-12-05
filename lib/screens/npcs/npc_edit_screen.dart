@@ -5,6 +5,7 @@ import '../../models/npc.dart';
 import '../../models/criatura.dart';
 import '../../models/poder.dart';
 import '../../models/item.dart';
+import '../../models/reacao.dart';
 import '../../repositories/npcs_repository.dart';
 import '../../repositories/criaturas_repository.dart';
 import '../../repositories/itens_repository.dart';
@@ -58,6 +59,7 @@ class _NPCEditScreenState extends State<NPCEditScreen> {
   late List<Item> _itens;
 
   bool _salvando = false;
+  late String _reacao;
 
   @override
   void initState() {
@@ -66,6 +68,7 @@ class _NPCEditScreenState extends State<NPCEditScreen> {
     _carregarNomesConfigurados();
 
     final npc = widget.npc;
+    _reacao = Reacao.porNome(npc.reacao).nome;
 
     _nomeController = TextEditingController(text: npc.nome);
     _tipoController = TextEditingController(text: npc.tipo);
@@ -248,6 +251,7 @@ class _NPCEditScreenState extends State<NPCEditScreen> {
 
     final fichaParaEditar = CriaturaTreinador(
       nome: nome.trim(),
+      reacao: fichaExistente?.reacao ?? 'Equilibrado',
       nivel: fichaExistente?.nivel ?? 1,
       bonusForca: fichaExistente?.bonusForca ?? 0,
       bonusHabilidade: fichaExistente?.bonusHabilidade ?? 0,
@@ -635,6 +639,7 @@ class _NPCEditScreenState extends State<NPCEditScreen> {
         nome: nome,
         tipo: _tipoController.text.trim(),
         descricao: _descricaoController.text.trim(),
+        reacao: _reacao,
         localizacao: _localizacaoController.text.trim(),
         forca: _int(_forcaController),
         habilidade: _int(_habilidadeController),
@@ -866,6 +871,19 @@ class _NPCEditScreenState extends State<NPCEditScreen> {
               _descricaoController,
               maxLines: 4,
             ),
+            DropdownButtonFormField<String>(
+              value: _reacao,
+              decoration: const InputDecoration(
+                  labelText: 'Reação', border: OutlineInputBorder()),
+              items: Reacao.todas
+                  .map((r) =>
+                      DropdownMenuItem(value: r.nome, child: Text(r.descricao)))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) setState(() => _reacao = v);
+              },
+            ),
+            const SizedBox(height: 12),
             _secao('Características'),
             _gradeNumerica([
               MapEntry('Força', _forcaController),
@@ -1010,12 +1028,14 @@ class _FichaCriaturaDialogState extends State<_FichaCriaturaDialog> {
 
   late List<Poder> _poderes;
   Item? _itemEquipado;
+  late String _reacaoFicha;
 
   @override
   void initState() {
     super.initState();
 
     final ficha = widget.ficha;
+    _reacaoFicha = Reacao.porNome(ficha.reacao).nome;
 
     _nivel = TextEditingController(text: '${ficha.nivel}');
     _bonusForca = TextEditingController(text: '${ficha.bonusForca}');
@@ -1263,6 +1283,7 @@ class _FichaCriaturaDialogState extends State<_FichaCriaturaDialog> {
 
     final ficha = CriaturaTreinador(
       nome: nome,
+      reacao: _reacaoFicha,
       nivel: _int(_nivel),
       bonusForca: _int(_bonusForca),
       bonusHabilidade: _int(_bonusHabilidade),
@@ -1309,6 +1330,19 @@ class _FichaCriaturaDialogState extends State<_FichaCriaturaDialog> {
                 MapEntry('Bônus Poder de Fogo', _bonusPoderDeFogo),
               ]),
               const SizedBox(height: 4),
+              DropdownButtonFormField<String>(
+                value: _reacaoFicha,
+                decoration: const InputDecoration(
+                    labelText: 'Reação', border: OutlineInputBorder()),
+                items: Reacao.todas
+                    .map((r) => DropdownMenuItem(
+                        value: r.nome, child: Text(r.descricao)))
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) setState(() => _reacaoFicha = v);
+                },
+              ),
+              const SizedBox(height: 12),
               const Text('Poderes',
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),

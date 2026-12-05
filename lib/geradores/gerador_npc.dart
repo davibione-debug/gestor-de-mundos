@@ -1,4 +1,4 @@
-﻿import 'dart:math';
+import 'dart:math';
 
 import '../models/encontro_npc.dart';
 import '../models/grupo_npc.dart';
@@ -29,8 +29,7 @@ class GeradorNPC {
     if (periodo != PeriodoDia.qualquer) {
       tabela = tabela.where(
         (encontro) {
-          return encontro.periodo == null ||
-              encontro.periodo == periodo;
+          return encontro.periodo == null || encontro.periodo == periodo;
         },
       ).toList();
     }
@@ -41,13 +40,9 @@ class GeradorNPC {
       );
     }
 
-    final List<EncontroNPC> normais = tabela
-        .where((e) => !e.raro)
-        .toList();
+    final List<EncontroNPC> normais = tabela.where((e) => !e.raro).toList();
 
-    final List<EncontroNPC> raros = tabela
-        .where((e) => e.raro)
-        .toList();
+    final List<EncontroNPC> raros = tabela.where((e) => e.raro).toList();
 
     // 1/6 de chance de tentar gerar um encontro raro.
     final bool saiuRaro = _random.nextInt(6) == 5;
@@ -55,21 +50,15 @@ class GeradorNPC {
     late EncontroNPC encontro;
 
     if (saiuRaro && raros.isNotEmpty) {
-      encontro = raros[
-        _random.nextInt(
-          raros.length,
-        )
-      ];
+      encontro = raros[_random.nextInt(
+        raros.length,
+      )];
     } else {
-      final List<EncontroNPC> lista = normais.isNotEmpty
-          ? normais
-          : tabela;
+      final List<EncontroNPC> lista = normais.isNotEmpty ? normais : tabela;
 
-      encontro = lista[
-        _random.nextInt(
-          lista.length,
-        )
-      ];
+      encontro = lista[_random.nextInt(
+        lista.length,
+      )];
     }
 
     return encontro.npc;

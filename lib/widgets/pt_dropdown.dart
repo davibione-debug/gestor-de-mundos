@@ -31,9 +31,7 @@ class PTDropdown<T> extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 5),
-
         Container(
           height: 52,
           padding: const EdgeInsets.symmetric(
@@ -52,7 +50,6 @@ class PTDropdown<T> extends StatelessWidget {
               value: value,
               isExpanded: true,
               dropdownColor: PTColors.surface,
-
               selectedItemBuilder: (context) {
                 return items.map((item) {
                   return Align(
@@ -67,7 +64,6 @@ class PTDropdown<T> extends StatelessWidget {
                   );
                 }).toList();
               },
-
               icon: Container(
                 padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
@@ -80,7 +76,6 @@ class PTDropdown<T> extends StatelessWidget {
                   size: 20,
                 ),
               ),
-
               items: items.map((item) {
                 return DropdownMenuItem<T>(
                   value: item,
@@ -93,7 +88,6 @@ class PTDropdown<T> extends StatelessWidget {
                   ),
                 );
               }).toList(),
-
               onChanged: onChanged,
             ),
           ),

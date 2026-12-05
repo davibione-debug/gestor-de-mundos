@@ -109,13 +109,13 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
 
   Item? _itemComumSorteado;
   Item? _itemRaroSorteado;
+  bool _sorteioItensRealizado = false;
 
   @override
   void initState() {
     super.initState();
 
     _criatura = widget.criatura;
-    _sortearItensPadrao();
     _sortearItensPadrao();
     _batalhaId = widget.batalhaId;
 
@@ -298,17 +298,33 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
       return;
     }
 
+    final nivelAnterior = _criatura.nivel;
+    final reacaoAnterior = _criatura.reacao.trim();
+
     final base = widget.criatura.comNivel(1);
     final fichaBase = base.comNivel(nivel);
 
-    final fichaGerada = Progressao.aplicarProgressaoNivel(
+    var fichaGerada = Progressao.aplicarProgressaoNivel(
       fichaBase,
     );
+
+    if (nivel == 1) {
+      fichaGerada = fichaGerada.comReacao('');
+    } else if (nivelAnterior == 1 || reacaoAnterior.isEmpty) {
+      fichaGerada = fichaGerada.comReacaoSorteada();
+    } else {
+      fichaGerada = fichaGerada.comReacao(reacaoAnterior);
+    }
 
     setState(() {
       _criatura = fichaGerada;
     });
-    Future.microtask(_sortearItensPadrao);
+
+    Future.microtask(
+      () => _sortearItensPadrao(
+        forcarNovoSorteio: nivelAnterior == 1 && nivel >= 2,
+      ),
+    );
   }
 
   Widget _botaoBatalha({
@@ -1021,8 +1037,10 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
     );
   }
 
-  Future<void> _sortearItensPadrao() async {
-    // Criatura de NPC NUNCA tem item sorteado. Usa o item da ficha (ou nenhum).
+  Future<void> _sortearItensPadrao({
+    bool forcarNovoSorteio = false,
+  }) async {
+    // Criaturas de Treinador usam exclusivamente o item selecionado na ficha.
     if (widget.origem == OrigemCriatura.treinador) {
       _itemComumSorteado = _criatura.itemEquipado;
       _itemRaroSorteado = null;
@@ -1030,13 +1048,15 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
       return;
     }
 
-    _itemComumSorteado = null;
-    _itemRaroSorteado = null;
     final repo = CriaturasRepository();
     final lista = await repo.carregar();
+
+    if (!mounted) return;
+
     final nome = _criatura.nome.trim().toLowerCase();
     Item? comumBase;
     Item? raroBase;
+
     for (final c in lista) {
       if (c.nome.trim().toLowerCase() == nome) {
         comumBase = c.itemComum;
@@ -1044,28 +1064,40 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
         break;
       }
     }
-    if (comumBase == null && raroBase == null) return;
 
-    // Nivel 1: mostra os dois fixos
+    // Nível 1: mostra os dois itens cadastrados.
     if (_criatura.nivel == 1) {
       _itemComumSorteado = comumBase;
       _itemRaroSorteado = raroBase;
-      if (mounted) setState(() {});
+      _sorteioItensRealizado = false;
+      setState(() {});
       return;
     }
 
-    // Nivel 2+: sorteia 50% + 1d6
-    final temItem = Random().nextInt(2) == 0;
-    if (!temItem) return;
-
-    final d6 = Random().nextInt(6) + 1;
-    if (d6 == 1) {
-      _itemRaroSorteado = raroBase ?? comumBase;
-    } else {
-      _itemComumSorteado = comumBase ?? raroBase;
+    // Níveis 2+: preserva o resultado enquanto não houver novo sorteio.
+    if (_sorteioItensRealizado && !forcarNovoSorteio) {
+      return;
     }
 
-    if (mounted) setState(() {});
+    _itemComumSorteado = null;
+    _itemRaroSorteado = null;
+    _sorteioItensRealizado = true;
+
+    // 50% de chance de não encontrar item.
+    final temItem = Random().nextInt(2) == 0;
+
+    if (temItem) {
+      // Se encontrar: 1 = raro; 2 a 6 = comum.
+      final d6 = Random().nextInt(6) + 1;
+
+      if (d6 == 1) {
+        _itemRaroSorteado = raroBase ?? comumBase;
+      } else {
+        _itemComumSorteado = comumBase ?? raroBase;
+      }
+    }
+
+    setState(() {});
   }
 
   Widget _secaoItens() {

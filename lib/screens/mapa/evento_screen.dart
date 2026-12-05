@@ -420,7 +420,8 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
       final nivel = escolhido?.nivelFixo ??
           nivelLegado ??
           (min + _random.nextInt(max - min + 1));
-      final criatura = Progressao.aplicarProgressaoNivel(base.comNivel(nivel));
+      final criatura = Progressao.aplicarProgressaoNivel(base.comNivel(nivel))
+          .comReacaoSorteada(random: _random);
       _mostrarCriatura(criatura, nomeCriatura);
       return;
     }

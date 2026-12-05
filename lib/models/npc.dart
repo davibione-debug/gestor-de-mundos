@@ -1,8 +1,10 @@
 import 'poder.dart';
 import 'item.dart';
+import 'reacao.dart';
 
 class CriaturaTreinador {
   final String nome;
+  final String reacao;
 
   final int nivel;
 
@@ -28,6 +30,7 @@ class CriaturaTreinador {
 
   const CriaturaTreinador({
     required this.nome,
+    this.reacao = 'Equilibrado',
     this.nivel = 1,
     this.bonusForca = 0,
     this.bonusHabilidade = 0,
@@ -49,6 +52,7 @@ class CriaturaTreinador {
   Map<String, dynamic> toMap() {
     return {
       'nome': nome,
+      'reacao': reacao,
       'nivel': nivel,
       'bonusForca': bonusForca,
       'bonusHabilidade': bonusHabilidade,
@@ -108,6 +112,7 @@ class CriaturaTreinador {
 
     return CriaturaTreinador(
       nome: map['nome']?.toString() ?? '',
+      reacao: Reacao.porNome(map['reacao']?.toString()).nome,
       nivel: _int(
         map['nivel'],
         padrao: 1,
@@ -191,6 +196,7 @@ class NPC {
   final String nome;
   final String tipo;
   final String descricao;
+  final String reacao;
 
   // Cadastro-base possui null.
   // Cópia incluída em Local possui o id do cadastro-base.
@@ -232,6 +238,7 @@ class NPC {
     required this.nome,
     this.tipo = '',
     required this.descricao,
+    this.reacao = 'Equilibrado',
     this.cadastroBaseId,
     this.localizacao = '',
     this.forca = 0,
@@ -264,6 +271,7 @@ class NPC {
       'nome': nome,
       'tipo': tipo,
       'descricao': descricao,
+      'reacao': reacao,
       'cadastroBaseId': cadastroBaseId,
       'localizacao': localizacao,
       'forca': forca,
@@ -344,6 +352,7 @@ class NPC {
       nome: map['nome']?.toString() ?? '',
       tipo: map['tipo']?.toString() ?? '',
       descricao: map['descricao']?.toString() ?? '',
+      reacao: Reacao.porNome(map['reacao']?.toString()).nome,
       cadastroBaseId: _textoNulo(map['cadastroBaseId']),
       localizacao: map['localizacao']?.toString() ?? '',
       forca: _int(map['forca']),

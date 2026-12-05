@@ -362,9 +362,7 @@ class _MapaScreenState extends State<MapaScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mapa'),
-        actions: [
-
-        ],
+        actions: [],
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: _corCategoria,

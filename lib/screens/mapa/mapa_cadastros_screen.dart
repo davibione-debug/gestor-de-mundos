@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../models/evento.dart';
 import '../../models/ponto_interesse.dart';
@@ -10,14 +10,11 @@ class MapaCadastrosScreen extends StatefulWidget {
   const MapaCadastrosScreen({super.key});
 
   @override
-  State<MapaCadastrosScreen> createState() =>
-      _MapaCadastrosScreenState();
+  State<MapaCadastrosScreen> createState() => _MapaCadastrosScreenState();
 }
 
-class _MapaCadastrosScreenState
-    extends State<MapaCadastrosScreen> {
-  final CadastrosRepository _cadastros =
-      CadastrosRepository();
+class _MapaCadastrosScreenState extends State<MapaCadastrosScreen> {
+  final CadastrosRepository _cadastros = CadastrosRepository();
 
   List<Evento> _eventos = [];
   List<PontoInteresse> _pontos = [];
@@ -30,11 +27,9 @@ class _MapaCadastrosScreenState
   }
 
   Future<void> _carregar() async {
-    final eventos =
-        await _cadastros.carregarEventos();
+    final eventos = await _cadastros.carregarEventos();
 
-    final pontos =
-        await _cadastros.carregarPontos();
+    final pontos = await _cadastros.carregarPontos();
 
     eventos.sort(
       (a, b) => a.nome.toLowerCase().compareTo(
@@ -60,8 +55,7 @@ class _MapaCadastrosScreenState
   }
 
   Future<void> _criarEvento() async {
-    final resultado =
-        await Navigator.push<Evento>(
+    final resultado = await Navigator.push<Evento>(
       context,
       MaterialPageRoute(
         builder: (_) => const EventoEditScreen(),
@@ -79,8 +73,7 @@ class _MapaCadastrosScreenState
   Future<void> _editarEvento(
     Evento evento,
   ) async {
-    final resultado =
-        await Navigator.push<Evento>(
+    final resultado = await Navigator.push<Evento>(
       context,
       MaterialPageRoute(
         builder: (_) => EventoEditScreen(
@@ -98,8 +91,7 @@ class _MapaCadastrosScreenState
   }
 
   Future<void> _criarPonto() async {
-    final resultado =
-        await Navigator.push<PontoInteresse>(
+    final resultado = await Navigator.push<PontoInteresse>(
       context,
       MaterialPageRoute(
         builder: (_) => PontoInteresseEditScreen(
@@ -124,8 +116,7 @@ class _MapaCadastrosScreenState
   Future<void> _editarPonto(
     PontoInteresse ponto,
   ) async {
-    final resultado =
-        await Navigator.push<PontoInteresse>(
+    final resultado = await Navigator.push<PontoInteresse>(
       context,
       MaterialPageRoute(
         builder: (_) => PontoInteresseEditScreen(
@@ -181,13 +172,11 @@ class _MapaCadastrosScreenState
         content: Text(mensagem),
         actions: [
           TextButton(
-            onPressed: () =>
-                Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancelar'),
           ),
           FilledButton(
-            onPressed: () =>
-                Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(context, true),
             child: const Text('Excluir'),
           ),
         ],
@@ -215,8 +204,7 @@ class _MapaCadastrosScreenState
                   _secao(
                     titulo: 'Eventos',
                     cor: const Color(0xFFE07A32),
-                    icone:
-                        Icons.warning_amber_rounded,
+                    icone: Icons.warning_amber_rounded,
                     onCreate: _criarEvento,
                     children: _eventos.isEmpty
                         ? const [
@@ -230,40 +218,30 @@ class _MapaCadastrosScreenState
                             .map(
                               (evento) => ListTile(
                                 leading: const Icon(
-                                  Icons
-                                      .warning_amber_rounded,
-                                  color:
-                                      Color(0xFFE07A32),
+                                  Icons.warning_amber_rounded,
+                                  color: Color(0xFFE07A32),
                                 ),
                                 title: Text(
                                   evento.nome.isEmpty
                                       ? 'Evento sem nome'
                                       : evento.nome,
-                                  style:
-                                      const TextStyle(
-                                    fontWeight:
-                                        FontWeight.w800,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 subtitle: const Text(
                                   'Cadastro-base',
                                 ),
-                                onTap: () =>
-                                    _editarEvento(
+                                onTap: () => _editarEvento(
                                   evento,
                                 ),
-                                trailing:
-                                    IconButton(
-                                  tooltip:
-                                      'Excluir cadastro-base',
+                                trailing: IconButton(
+                                  tooltip: 'Excluir cadastro-base',
                                   icon: const Icon(
-                                    Icons
-                                        .delete_outline,
-                                    color:
-                                        Color(0xFFD64545),
+                                    Icons.delete_outline,
+                                    color: Color(0xFFD64545),
                                   ),
-                                  onPressed: () =>
-                                      _excluirEvento(
+                                  onPressed: () => _excluirEvento(
                                     evento,
                                   ),
                                 ),
@@ -275,8 +253,7 @@ class _MapaCadastrosScreenState
                   _secao(
                     titulo: 'Pontos de Interesse',
                     cor: const Color(0xFF7856A8),
-                    icone:
-                        Icons.place_outlined,
+                    icone: Icons.place_outlined,
                     onCreate: _criarPonto,
                     children: _pontos.isEmpty
                         ? const [
@@ -291,38 +268,29 @@ class _MapaCadastrosScreenState
                               (ponto) => ListTile(
                                 leading: const Icon(
                                   Icons.place_outlined,
-                                  color:
-                                      Color(0xFF7856A8),
+                                  color: Color(0xFF7856A8),
                                 ),
                                 title: Text(
                                   ponto.nome.isEmpty
                                       ? 'Ponto sem nome'
                                       : ponto.nome,
-                                  style:
-                                      const TextStyle(
-                                    fontWeight:
-                                        FontWeight.w800,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 subtitle: const Text(
                                   'Cadastro-base',
                                 ),
-                                onTap: () =>
-                                    _editarPonto(
+                                onTap: () => _editarPonto(
                                   ponto,
                                 ),
-                                trailing:
-                                    IconButton(
-                                  tooltip:
-                                      'Excluir cadastro-base',
+                                trailing: IconButton(
+                                  tooltip: 'Excluir cadastro-base',
                                   icon: const Icon(
-                                    Icons
-                                        .delete_outline,
-                                    color:
-                                        Color(0xFFD64545),
+                                    Icons.delete_outline,
+                                    color: Color(0xFFD64545),
                                   ),
-                                  onPressed: () =>
-                                      _excluirPonto(
+                                  onPressed: () => _excluirPonto(
                                     ponto,
                                   ),
                                 ),
@@ -333,11 +301,9 @@ class _MapaCadastrosScreenState
                 ],
               ),
             ),
-      floatingActionButton:
-          FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: _criarEvento,
-        backgroundColor:
-            const Color(0xFFE07A32),
+        backgroundColor: const Color(0xFFE07A32),
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: const Text('Criar Evento'),
@@ -356,8 +322,7 @@ class _MapaCadastrosScreenState
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: cor.withValues(alpha: 0.35),
           width: 2,
@@ -384,8 +349,7 @@ class _MapaCadastrosScreenState
               FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: cor,
-                  foregroundColor:
-                      Colors.white,
+                  foregroundColor: Colors.white,
                 ),
                 onPressed: onCreate,
                 icon: const Icon(Icons.add),

@@ -20,7 +20,6 @@ class PTStatRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-
           Expanded(
             child: Text(
               titulo,
@@ -31,7 +30,6 @@ class PTStatRow extends StatelessWidget {
               ),
             ),
           ),
-
           Container(
             width: 50,
             alignment: Alignment.center,
@@ -54,7 +52,6 @@ class PTStatRow extends StatelessWidget {
               ),
             ),
           ),
-
         ],
       ),
     );

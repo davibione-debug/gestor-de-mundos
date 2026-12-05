@@ -38,4 +38,3 @@ class GestorDeMundosApp extends StatelessWidget {
     );
   }
 }
-

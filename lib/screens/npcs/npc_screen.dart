@@ -342,6 +342,23 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
     );
   }
 
+  int _valorOriginalConhecimento(NPC personagem, String nome) {
+    switch (nome) {
+      case 'Captura':
+        return personagem.captura;
+      case 'Controle':
+        return personagem.controle;
+      case 'Compreensão':
+        return personagem.compreensao;
+      case 'Tratamento':
+        return personagem.tratamento;
+      case 'Ecologia':
+        return personagem.ecologia;
+      default:
+        return 0;
+    }
+  }
+
   Widget _painelBatalhaPersonagem(BatalhaPersonagem batalha) {
     final conhecimentos = batalha.conhecimentos;
     final maximos = batalha.conhecimentosMaximos;
@@ -387,16 +404,14 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
               ],
             ),
             const Divider(height: 28),
-            const Text('Conhecimentos',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 6),
             for (final nome in conhecimentos.keys)
-              _linhaMedidorPersonagem(
-                batalha,
-                nome,
-                conhecimentos[nome] ?? 0,
-                maximos[nome] ?? 0,
-              ),
+              if (_valorOriginalConhecimento(batalha.personagem, nome) > 0)
+                _linhaMedidorPersonagem(
+                  batalha,
+                  nome,
+                  conhecimentos[nome] ?? 0,
+                  maximos[nome] ?? 0,
+                ),
             const Divider(height: 28),
             Row(
               children: [
@@ -753,12 +768,14 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _tituloSecao(
-            titulo,
-            cor,
-            icone,
-          ),
-          const SizedBox(height: 12),
+          if (titulo.trim().isNotEmpty) ...[
+            _tituloSecao(
+              titulo,
+              cor,
+              icone,
+            ),
+            const SizedBox(height: 12),
+          ],
           conteudo,
         ],
       ),
@@ -963,14 +980,10 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: _vermelho,
-        borderRadius: BorderRadius.circular(
-          16,
-        ),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
-              alpha: 0.08,
-            ),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -983,16 +996,10 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
             width: 58,
             height: 58,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(
-                alpha: 0.18,
-              ),
-              borderRadius: BorderRadius.circular(
-                14,
-              ),
+              color: Colors.white.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withValues(
-                  alpha: 0.35,
-                ),
+                color: Colors.white.withValues(alpha: 0.35),
               ),
             ),
             child: const Icon(
@@ -1014,48 +1021,36 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-                if (npc.tipo.trim().isNotEmpty) ...[
-                  const SizedBox(height: 5),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(
-                        alpha: 0.18,
+                const SizedBox(height: 2),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      if (npc.tipo.trim().isNotEmpty)
+                        TextSpan(
+                          text: npc.tipo,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      if (npc.tipo.trim().isNotEmpty) const TextSpan(text: ' '),
+                      TextSpan(
+                        text: Reacao.porNome(npc.reacao).distribuicao,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(
-                        20,
-                      ),
-                    ),
-                    child: Text(
-                      npc.tipo,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
+                    ],
                   ),
-                ],
-                const SizedBox(height: 6),
-                Text(
-                  'Reação: ${Reacao.porNome(npc.reacao).descricao}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                  ),
+                  style: const TextStyle(color: Colors.white),
                 ),
                 if (npc.descricao.isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     npc.descricao,
                     style: TextStyle(
-                      color: Colors.white.withValues(
-                        alpha: 0.92,
-                      ),
+                      color: Colors.white.withValues(alpha: 0.92),
                       fontSize: 14,
                       height: 1.35,
                     ),
@@ -1261,7 +1256,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
     }
 
     return _cabecalhoSecao(
-      'Itens',
+      'Inventário',
       _amarelo,
       Icons.inventory_2_outlined,
       Column(
@@ -1272,10 +1267,6 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 elevation: 0,
                 child: ListTile(
-                  leading: const Icon(
-                    Icons.inventory_2_outlined,
-                    color: _amarelo,
-                  ),
                   title: Text(
                     '${item.nome} \u00d7 ${item.quantidade}',
                     style: const TextStyle(
@@ -1453,11 +1444,16 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
         ),
         children: [
           _cabecalhoNPC(npc),
-          _cabecalhoSecao(
-            'Características',
-            _azul,
-            Icons.bar_chart,
-            _gradeAtributos(
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: _branco,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _borda),
+            ),
+            child: _gradeAtributos(
               [
                 _linhaAtributo(
                   'Força',
@@ -1493,10 +1489,13 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          if (batalha != null) _painelBatalhaPersonagem(batalha),
+          if (batalha != null) ...[
+            _painelBatalhaPersonagem(batalha),
+            const SizedBox(height: 12),
+          ],
           if (!batalhaAberta) ...[
             _cabecalhoSecao(
-              'Conhecimentos',
+              '',
               _roxo,
               Icons.menu_book,
               _gradeAtributos(
@@ -1533,7 +1532,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
           ],
           if (!batalhaAberta) ...[
             _cabecalhoSecao(
-              'Recursos',
+              '',
               _azul,
               Icons.folder_open,
               Row(
@@ -1641,7 +1640,11 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
               ),
             ),
           ],
+          if (npc.criaturas.isNotEmpty && npc.itens.isNotEmpty)
+            const SizedBox(height: 12),
           _secaoItensNPC(npc),
+          if (npc.itens.isNotEmpty && !batalhaAberta)
+            const SizedBox(height: 12),
           if (!batalhaAberta) _secaoLocalizacaoNPC(),
         ],
       ),

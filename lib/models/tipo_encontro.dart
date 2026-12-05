@@ -1,5 +1,4 @@
 enum TipoEncontro {
-
   diurno,
 
   noturno,
@@ -7,5 +6,4 @@ enum TipoEncontro {
   pesca,
 
   surfe,
-
 }

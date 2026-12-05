@@ -8,9 +8,9 @@ class RegistrosRepository {
   Future<List<Registro>> carregar() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = prefs.getString(_chave);
-    
+
     if (jsonString == null || jsonString.isEmpty) return [];
-    
+
     try {
       final List<dynamic> lista = jsonDecode(jsonString);
       return lista.map((e) => Registro.fromJson(e)).toList();

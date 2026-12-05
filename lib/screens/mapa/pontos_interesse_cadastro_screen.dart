@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../models/ponto_interesse.dart';
 import '../../repositories/cadastros_repository.dart';
@@ -16,11 +16,9 @@ class PontosInteresseCadastroScreen extends StatefulWidget {
 
 class _PontosInteresseCadastroScreenState
     extends State<PontosInteresseCadastroScreen> {
-  final CadastrosRepository _repository =
-      CadastrosRepository();
+  final CadastrosRepository _repository = CadastrosRepository();
 
-  final TextEditingController _busca =
-      TextEditingController();
+  final TextEditingController _busca = TextEditingController();
 
   List<PontoInteresse> _pontos = [];
 
@@ -39,8 +37,7 @@ class _PontosInteresseCadastroScreenState
   }
 
   Future<void> _carregar() async {
-    final pontos =
-        await _repository.carregarPontos();
+    final pontos = await _repository.carregarPontos();
 
     if (!mounted) {
       return;
@@ -53,11 +50,9 @@ class _PontosInteresseCadastroScreenState
   }
 
   Future<void> _criar() async {
-    final id =
-        DateTime.now().microsecondsSinceEpoch.toString();
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
 
-    final resultado =
-        await Navigator.push<PontoInteresse>(
+    final resultado = await Navigator.push<PontoInteresse>(
       context,
       MaterialPageRoute(
         builder: (_) => PontoInteresseEditScreen(
@@ -85,8 +80,7 @@ class _PontosInteresseCadastroScreenState
   Future<void> _editar(
     PontoInteresse ponto,
   ) async {
-    final resultado =
-        await Navigator.push<PontoInteresse>(
+    final resultado = await Navigator.push<PontoInteresse>(
       context,
       MaterialPageRoute(
         builder: (_) => PontoInteresseEditScreen(
@@ -109,8 +103,7 @@ class _PontosInteresseCadastroScreenState
   Future<void> _excluir(
     PontoInteresse ponto,
   ) async {
-    final confirmar =
-        await showDialog<bool>(
+    final confirmar = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
@@ -123,13 +116,11 @@ class _PontosInteresseCadastroScreenState
           ),
           actions: [
             TextButton(
-              onPressed: () =>
-                  Navigator.pop(context, false),
+              onPressed: () => Navigator.pop(context, false),
               child: const Text('Cancelar'),
             ),
             FilledButton(
-              onPressed: () =>
-                  Navigator.pop(context, true),
+              onPressed: () => Navigator.pop(context, true),
               child: const Text('Excluir'),
             ),
           ],
@@ -150,13 +141,11 @@ class _PontosInteresseCadastroScreenState
 
   @override
   Widget build(BuildContext context) {
-    final termo =
-        _busca.text.trim().toLowerCase();
+    final termo = _busca.text.trim().toLowerCase();
 
     final filtrados = _pontos
         .where(
-          (ponto) =>
-              ponto.nome.toLowerCase().contains(termo),
+          (ponto) => ponto.nome.toLowerCase().contains(termo),
         )
         .toList();
 
@@ -166,8 +155,7 @@ class _PontosInteresseCadastroScreenState
           'Pontos de Interesse',
         ),
       ),
-      floatingActionButton:
-          FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: _criar,
         icon: const Icon(Icons.add),
         label: const Text(
@@ -181,8 +169,7 @@ class _PontosInteresseCadastroScreenState
           : Column(
               children: [
                 Padding(
-                  padding:
-                      const EdgeInsets.fromLTRB(
+                  padding: const EdgeInsets.fromLTRB(
                     16,
                     16,
                     16,
@@ -193,14 +180,10 @@ class _PontosInteresseCadastroScreenState
                     onChanged: (_) {
                       setState(() {});
                     },
-                    decoration:
-                        const InputDecoration(
-                      labelText:
-                          'Buscar ponto de interesse',
-                      prefixIcon:
-                          Icon(Icons.search),
-                      border:
-                          OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'Buscar ponto de interesse',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -212,35 +195,27 @@ class _PontosInteresseCadastroScreenState
                           ),
                         )
                       : ListView.builder(
-                          padding:
-                              const EdgeInsets.fromLTRB(
+                          padding: const EdgeInsets.fromLTRB(
                             16,
                             8,
                             16,
                             100,
                           ),
-                          itemCount:
-                              filtrados.length,
-                          itemBuilder:
-                              (context, index) {
-                            final ponto =
-                                filtrados[index];
+                          itemCount: filtrados.length,
+                          itemBuilder: (context, index) {
+                            final ponto = filtrados[index];
 
                             return Card(
                               child: ListTile(
-                                leading:
-                                    const Icon(
-                                  Icons
-                                      .place_outlined,
+                                leading: const Icon(
+                                  Icons.place_outlined,
                                 ),
                                 title: Text(
                                   ponto.nome.isEmpty
                                       ? 'Ponto sem nome'
                                       : ponto.nome,
-                                  style:
-                                      const TextStyle(
-                                    fontWeight:
-                                        FontWeight.w800,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 subtitle: Text(
@@ -248,22 +223,15 @@ class _PontosInteresseCadastroScreenState
                                       ? 'Sem descrição'
                                       : ponto.descricao,
                                   maxLines: 2,
-                                  overflow:
-                                      TextOverflow
-                                          .ellipsis,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                onTap: () =>
-                                    _editar(ponto),
-                                trailing:
-                                    IconButton(
-                                  tooltip:
-                                      'Excluir',
+                                onTap: () => _editar(ponto),
+                                trailing: IconButton(
+                                  tooltip: 'Excluir',
                                   icon: const Icon(
-                                    Icons
-                                        .delete_outline,
+                                    Icons.delete_outline,
                                   ),
-                                  onPressed: () =>
-                                      _excluir(ponto),
+                                  onPressed: () => _excluir(ponto),
                                 ),
                               ),
                             );

@@ -1,3 +1,3 @@
-﻿import '../models/regiao.dart';
+import '../models/regiao.dart';
 
 final List<Regiao> regioes = [];

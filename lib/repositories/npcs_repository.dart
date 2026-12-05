@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/npc.dart';
 
@@ -39,7 +39,9 @@ class NPCsRepository {
     final npcs = await carregar();
 
     final indice = npcs.indexWhere(
-      (existente) => existente.id == npc.id || existente.nome.trim().toLowerCase() == npc.nome.trim().toLowerCase(),
+      (existente) =>
+          existente.id == npc.id ||
+          existente.nome.trim().toLowerCase() == npc.nome.trim().toLowerCase(),
     );
 
     if (indice == -1) {
@@ -64,4 +66,3 @@ class NPCsRepository {
     await prefs.remove(_chave);
   }
 }
-

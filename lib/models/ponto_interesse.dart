@@ -226,7 +226,8 @@ class PontoInteresse {
         'noturno': encontrosInimigos.noturno.map(_encontroNPCToMap).toList(),
         'pesca': encontrosInimigos.pesca.map(_encontroNPCToMap).toList(),
         'surfe': encontrosInimigos.surfe.map(_encontroNPCToMap).toList(),
-      },    };
+      },
+    };
   }
 
   factory PontoInteresse.fromMap(

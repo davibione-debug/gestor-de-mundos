@@ -121,4 +121,3 @@ class PTColors {
   /// Fundo neutro suave.
   static const Color softSurface = Color(0xFFF8F9FC);
 }
-

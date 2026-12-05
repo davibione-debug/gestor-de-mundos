@@ -349,22 +349,27 @@ class Local {
         'id': ponto.encontrosCriaturas.id,
         'nome': ponto.encontrosCriaturas.nome,
         'diurno': ponto.encontrosCriaturas.diurno.map(_encontroToMap).toList(),
-        'noturno': ponto.encontrosCriaturas.noturno.map(_encontroToMap).toList(),
+        'noturno':
+            ponto.encontrosCriaturas.noturno.map(_encontroToMap).toList(),
         'pesca': ponto.encontrosCriaturas.pesca.map(_encontroToMap).toList(),
         'surfe': ponto.encontrosCriaturas.surfe.map(_encontroToMap).toList(),
       },
       'encontrosAliados': {
         'diurno': ponto.encontrosAliados.diurno.map(_encontroNPCToMap).toList(),
-        'noturno': ponto.encontrosAliados.noturno.map(_encontroNPCToMap).toList(),
+        'noturno':
+            ponto.encontrosAliados.noturno.map(_encontroNPCToMap).toList(),
         'pesca': ponto.encontrosAliados.pesca.map(_encontroNPCToMap).toList(),
         'surfe': ponto.encontrosAliados.surfe.map(_encontroNPCToMap).toList(),
       },
       'encontrosInimigos': {
-        'diurno': ponto.encontrosInimigos.diurno.map(_encontroNPCToMap).toList(),
-        'noturno': ponto.encontrosInimigos.noturno.map(_encontroNPCToMap).toList(),
+        'diurno':
+            ponto.encontrosInimigos.diurno.map(_encontroNPCToMap).toList(),
+        'noturno':
+            ponto.encontrosInimigos.noturno.map(_encontroNPCToMap).toList(),
         'pesca': ponto.encontrosInimigos.pesca.map(_encontroNPCToMap).toList(),
         'surfe': ponto.encontrosInimigos.surfe.map(_encontroNPCToMap).toList(),
-      },    };
+      },
+    };
   }
 
   static List<PontoInteresse> _pontosInteresseFromList(
@@ -480,7 +485,8 @@ class Local {
           : <Grupo>[]),
       encontrosCriaturas: _grupoFromMap(mapa['encontrosCriaturas']),
       encontrosAliados: _grupoNPCFromMap(mapa['encontrosAliados']),
-      encontrosInimigos: _grupoNPCFromMap(mapa['encontrosInimigos']),    );
+      encontrosInimigos: _grupoNPCFromMap(mapa['encontrosInimigos']),
+    );
   }
 
   static PeriodoDia? _periodoFromString(

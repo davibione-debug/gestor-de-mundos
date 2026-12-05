@@ -32,7 +32,8 @@ class Registro {
       titulo: json['titulo'] ?? '',
       resumo: json['resumo'] ?? '',
       nomeArquivoAudio: json['nomeArquivoAudio'] ?? '',
-      dataCriacao: DateTime.tryParse(json['dataCriacao'] ?? '') ?? DateTime.now(),
+      dataCriacao:
+          DateTime.tryParse(json['dataCriacao'] ?? '') ?? DateTime.now(),
       duracaoSegundos: json['duracaoSegundos'] ?? 0,
     );
   }

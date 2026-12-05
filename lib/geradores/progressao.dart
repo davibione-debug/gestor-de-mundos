@@ -56,8 +56,7 @@ class Progressao {
       case 5:
         return copiarcriatura(
           criatura,
-          pontosMoveProgressao:
-              criatura.pontosMoveProgressao + 1,
+          pontosMoveProgressao: criatura.pontosMoveProgressao + 1,
         );
 
       case 6:
@@ -87,11 +86,9 @@ class Progressao {
         );
 
       case 2:
-        final novaResistencia =
-            criatura.bonusResistencia + 1;
+        final novaResistencia = criatura.bonusResistencia + 1;
 
-        final resistenciaTotal =
-            criatura.resistencia + novaResistencia;
+        final resistenciaTotal = criatura.resistencia + novaResistencia;
 
         return copiarcriatura(
           criatura,
@@ -108,15 +105,13 @@ class Progressao {
       case 4:
         return copiarcriatura(
           criatura,
-          bonusDefesaEspecial:
-              criatura.bonusDefesaEspecial + 1,
+          bonusDefesaEspecial: criatura.bonusDefesaEspecial + 1,
         );
 
       case 5:
         return copiarcriatura(
           criatura,
-          bonusPoderDeFogo:
-              criatura.bonusPoderDeFogo + 1,
+          bonusPoderDeFogo: criatura.bonusPoderDeFogo + 1,
         );
 
       default:
@@ -127,8 +122,7 @@ class Progressao {
   static Criatura aumentarPoder(
     Criatura criatura,
   ) {
-    final tipoSorteado =
-        tipos[random.nextInt(tipos.length)];
+    final tipoSorteado = tipos[random.nextInt(tipos.length)];
 
     final novosPoderes = List<Poder>.from(
       criatura.poderes,
@@ -136,15 +130,12 @@ class Progressao {
 
     final indice = novosPoderes.indexWhere(
       (poder) =>
-          poder.tipo.trim().toLowerCase() ==
-          tipoSorteado.trim().toLowerCase(),
+          poder.tipo.trim().toLowerCase() == tipoSorteado.trim().toLowerCase(),
     );
 
-    final ehTipoUnico =
-        criatura.tipos.length == 1;
+    final ehTipoUnico = criatura.tipos.length == 1;
 
-    final mesmoTipoDocriatura =
-        ehTipoUnico &&
+    final mesmoTipoDocriatura = ehTipoUnico &&
         criatura.tipos.first.trim().toLowerCase() ==
             tipoSorteado.trim().toLowerCase();
 
@@ -172,9 +163,7 @@ class Progressao {
         ),
       );
 
-      ganhoPe = mesmoTipoDocriatura
-          ? valorBase * 2
-          : valorBase;
+      ganhoPe = mesmoTipoDocriatura ? valorBase * 2 : valorBase;
     }
 
     return copiarcriatura(
@@ -202,6 +191,9 @@ class Progressao {
       numero: criatura.numero,
       nome: criatura.nome,
       nivel: criatura.nivel,
+      reacao: criatura.reacao,
+      reacaoTipica1: criatura.reacaoTipica1,
+      reacaoTipica2: criatura.reacaoTipica2,
       lendario: criatura.lendario,
       tipos: criatura.tipos,
       superEfetivo: criatura.superEfetivo,
@@ -214,26 +206,16 @@ class Progressao {
       armadura: criatura.armadura,
       defesaEspecial: criatura.defesaEspecial,
       poderDeFogo: criatura.poderDeFogo,
-      bonusForca:
-          bonusForca ?? criatura.bonusForca,
-      bonusHabilidade:
-          bonusHabilidade ?? criatura.bonusHabilidade,
-      bonusResistencia:
-          bonusResistencia ?? criatura.bonusResistencia,
-      bonusArmadura:
-          bonusArmadura ?? criatura.bonusArmadura,
-      bonusDefesaEspecial:
-          bonusDefesaEspecial ??
-          criatura.bonusDefesaEspecial,
-      bonusPoderDeFogo:
-          bonusPoderDeFogo ??
-          criatura.bonusPoderDeFogo,
+      bonusForca: bonusForca ?? criatura.bonusForca,
+      bonusHabilidade: bonusHabilidade ?? criatura.bonusHabilidade,
+      bonusResistencia: bonusResistencia ?? criatura.bonusResistencia,
+      bonusArmadura: bonusArmadura ?? criatura.bonusArmadura,
+      bonusDefesaEspecial: bonusDefesaEspecial ?? criatura.bonusDefesaEspecial,
+      bonusPoderDeFogo: bonusPoderDeFogo ?? criatura.bonusPoderDeFogo,
       moves: List<String>.from(criatura.moves),
       pontosMoveProgressao:
-          pontosMoveProgressao ??
-          criatura.pontosMoveProgressao,
-      poderes:
-          poderes ?? criatura.poderes,
+          pontosMoveProgressao ?? criatura.pontosMoveProgressao,
+      poderes: poderes ?? criatura.poderes,
       poderesExtras: criatura.poderesExtras,
       pv: pv ?? criatura.pv,
       pe: pe ?? criatura.pe,

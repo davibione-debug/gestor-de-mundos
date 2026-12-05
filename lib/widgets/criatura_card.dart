@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/criatura.dart';
+import '../models/reacao.dart';
 import '../theme/app_colors.dart';
 
 class CriaturaCard extends StatelessWidget {
@@ -361,7 +362,9 @@ class CriaturaCard extends StatelessWidget {
     final pvCalculado = (criatura.resistencia + criatura.bonusResistencia) * 5;
     final peCalculado = criatura.poderes.fold(0, (soma, p) {
       final ehTipoUnico = criatura.tipos.length == 1;
-      final mesmoTipo = ehTipoUnico && criatura.tipos.first.trim().toLowerCase() == p.tipo.trim().toLowerCase();
+      final mesmoTipo = ehTipoUnico &&
+          criatura.tipos.first.trim().toLowerCase() ==
+              p.tipo.trim().toLowerCase();
       final valorPoder = p.valorBase + p.bonus;
       return soma + (mesmoTipo ? valorPoder * 2 : valorPoder);
     });
@@ -452,7 +455,8 @@ class CriaturaCard extends StatelessWidget {
                       if (tipos.isNotEmpty)
                         Expanded(
                           child: Text(
-                            tipos.join('/') + (criatura.lendario ? ' Lendário' : ''),
+                            tipos.join('/') +
+                                (criatura.lendario ? ' Lendário' : ''),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -482,6 +486,27 @@ class CriaturaCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: PTColors.softSurface,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: PTColors.border),
+                    ),
+                    child: Text(
+                      criatura.reacao.trim().isNotEmpty
+                          ? 'Reação: ${Reacao.porNome(criatura.reacao).descricao}'
+                          : 'Reações Típicas: ${Reacao.porNome(criatura.reacaoTipica1, padrao: 'Bravo').descricao} / ${Reacao.porNome(criatura.reacaoTipica2, padrao: 'Atrevido').descricao}',
+                      style: const TextStyle(
+                        color: PTColors.text,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
                   if (criatura.descricao.isNotEmpty) ...[
                     Container(
                       width: double.infinity,
@@ -502,7 +527,6 @@ class CriaturaCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                   ],
-
                   Row(
                     children: [
                       _atributo(
@@ -550,7 +574,6 @@ class CriaturaCard extends StatelessWidget {
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 16),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,28 +583,33 @@ class CriaturaCard extends StatelessWidget {
                         criatura.superEfetivo,
                         PTColors.grass,
                       ),
-                  _efetividade(
-                    'Pouco Efetivo',
-                    criatura.poucoEfetivo,
-                    PTColors.fighting,
+                      _efetividade(
+                        'Pouco Efetivo',
+                        criatura.poucoEfetivo,
+                        PTColors.fighting,
+                      ),
+                      _efetividade(
+                        'Imune',
+                        criatura.imune,
+                        PTColors.subtitle,
+                      ),
+                    ],
                   ),
-                  _efetividade(
-                    'Imune',
-                    criatura.imune,
-                    PTColors.subtitle,
-                  ),
-                  ],
-                ),
-                  const SizedBox(height: 8),                  if (!batalhaAberta) ...[
+                  const SizedBox(height: 8),
+                  if (!batalhaAberta) ...[
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        _recurso('PV', pvCalculado.toString(),
+                        _recurso(
+                          'PV',
+                          pvCalculado.toString(),
                           PTColors.fire,
                           Icons.favorite,
                         ),
                         const SizedBox(width: 6),
-                        _recurso('PE', peCalculado.toString(),
+                        _recurso(
+                          'PE',
+                          peCalculado.toString(),
                           PTColors.water,
                           Icons.bolt,
                         ),

@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/evento.dart';
 import '../models/ponto_interesse.dart';
@@ -101,4 +101,3 @@ class CadastrosRepository {
     );
   }
 }
-

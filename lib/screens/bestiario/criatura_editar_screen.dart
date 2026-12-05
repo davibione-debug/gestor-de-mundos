@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/poder.dart';
+import '../../models/reacao.dart';
 import '../../models/item.dart';
 import '../../repositories/itens_repository.dart';
 import '../itens/item_editar_screen.dart';
@@ -47,6 +48,8 @@ class _CriaturaEditarScreenState extends State<CriaturaEditarScreen> {
   late List<String> _tipos;
   late List<Poder> _poderes;
   bool _lendario = false;
+  late String _reacaoTipica1;
+  late String _reacaoTipica2;
 
   Item? _itemComum;
   Item? _itemRaro;
@@ -59,6 +62,14 @@ class _CriaturaEditarScreenState extends State<CriaturaEditarScreen> {
     _itemComum = criatura.itemComum;
     _itemRaro = criatura.itemRaro;
     _lendario = criatura.lendario;
+    _reacaoTipica1 =
+        Reacao.porNome(criatura.reacaoTipica1, padrao: 'Bravo').nome;
+    _reacaoTipica2 =
+        Reacao.porNome(criatura.reacaoTipica2, padrao: 'Atrevido').nome;
+    if (_reacaoTipica1 == _reacaoTipica2) {
+      _reacaoTipica2 =
+          Reacao.todas.firstWhere((r) => r.nome != _reacaoTipica1).nome;
+    }
 
     _numero = TextEditingController(
       text: criatura.numero?.toString() ?? '',
@@ -208,6 +219,9 @@ class _CriaturaEditarScreenState extends State<CriaturaEditarScreen> {
       nome: nome,
       descricao: _descricao.text.trim(),
       nivel: widget.criatura.nivel,
+      reacao: widget.criatura.reacao,
+      reacaoTipica1: _reacaoTipica1,
+      reacaoTipica2: _reacaoTipica2,
       lendario: _lendario,
       tipos: List<String>.from(_tipos),
       superEfetivo: _superEfetivo.text.trim(),
@@ -450,6 +464,41 @@ class _CriaturaEditarScreenState extends State<CriaturaEditarScreen> {
               _campo('Nome', _nome),
               const SizedBox(height: 10),
               _campo('Descrição', _descricao, maxLinhas: 3),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                value: _reacaoTipica1,
+                decoration: const InputDecoration(
+                    labelText: '1ª Reação Típica',
+                    border: OutlineInputBorder()),
+                items: Reacao.todas
+                    .map((r) => DropdownMenuItem(
+                        value: r.nome, child: Text(r.descricao)))
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null)
+                    setState(() {
+                      _reacaoTipica1 = v;
+                      if (_reacaoTipica2 == v)
+                        _reacaoTipica2 =
+                            Reacao.todas.firstWhere((r) => r.nome != v).nome;
+                    });
+                },
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                value: _reacaoTipica2,
+                decoration: const InputDecoration(
+                    labelText: '2ª Reação Típica',
+                    border: OutlineInputBorder()),
+                items: Reacao.todas
+                    .where((r) => r.nome != _reacaoTipica1)
+                    .map((r) => DropdownMenuItem(
+                        value: r.nome, child: Text(r.descricao)))
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) setState(() => _reacaoTipica2 = v);
+                },
+              ),
               const SizedBox(height: 10),
               SwitchListTile(
                 title: const Text('Lendário'),

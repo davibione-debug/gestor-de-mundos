@@ -48,7 +48,8 @@ Future<List<ReferenciaLocalizacaoNPC>> buscarLocalizacoesDoNPC(NPC npc) async {
 
   bool referenciaEstaNPC(dynamic referencia) {
     if (referencia == null) return false;
-    if (referencia is String) return referencia.trim().toLowerCase() == nomeAtual;
+    if (referencia is String)
+      return referencia.trim().toLowerCase() == nomeAtual;
     try {
       final nome = referencia.nome?.toString().trim().toLowerCase() ?? '';
       if (nome == nomeAtual) return true;
@@ -68,7 +69,8 @@ Future<List<ReferenciaLocalizacaoNPC>> buscarLocalizacoesDoNPC(NPC npc) async {
     return fallback;
   }
 
-  void adicionar(String tipo, dynamic registro, {String? localId, String? localNome}) {
+  void adicionar(String tipo, dynamic registro,
+      {String? localId, String? localNome}) {
     final nome = nomeRegistro(registro);
     if (nome.isEmpty) return;
     final ref = ReferenciaLocalizacaoNPC(
@@ -84,7 +86,12 @@ Future<List<ReferenciaLocalizacaoNPC>> buscarLocalizacoesDoNPC(NPC npc) async {
   bool grupoContemNPC(dynamic grupo) {
     if (grupo == null) return false;
     try {
-      for (final periodo in [grupo.diurno, grupo.noturno, grupo.pesca, grupo.surfe]) {
+      for (final periodo in [
+        grupo.diurno,
+        grupo.noturno,
+        grupo.pesca,
+        grupo.surfe
+      ]) {
         if (periodo is! Iterable) continue;
         for (final encontro in periodo) {
           try {
@@ -115,16 +122,19 @@ Future<List<ReferenciaLocalizacaoNPC>> buscarLocalizacoesDoNPC(NPC npc) async {
     for (final ponto in local.pontosInteresse) {
       for (final npcRef in ponto.npcs) {
         if (referenciaEstaNPC(npcRef)) {
-          adicionar('Ponto de Interesse', ponto, localId: localId, localNome: local.nome);
+          adicionar('Ponto de Interesse', ponto,
+              localId: localId, localNome: local.nome);
           localTemReferencia = true;
         }
       }
       if (grupoContemNPC(ponto.encontrosAliados)) {
-        adicionar('Ponto de Interesse', ponto, localId: localId, localNome: local.nome);
+        adicionar('Ponto de Interesse', ponto,
+            localId: localId, localNome: local.nome);
         localTemReferencia = true;
       }
       if (grupoContemNPC(ponto.encontrosInimigos)) {
-        adicionar('Ponto de Interesse', ponto, localId: localId, localNome: local.nome);
+        adicionar('Ponto de Interesse', ponto,
+            localId: localId, localNome: local.nome);
         localTemReferencia = true;
       }
       for (final evento in ponto.eventos) {
@@ -152,7 +162,9 @@ Future<List<ReferenciaLocalizacaoNPC>> buscarLocalizacoesDoNPC(NPC npc) async {
   try {
     final pontosBase = await CadastrosRepository().carregarPontos();
     for (final ponto in pontosBase) {
-      if (referencias.values.any((r) => r.tipo == 'Ponto de Interesse' && r.nome == ponto.nome)) continue;
+      if (referencias.values
+          .any((r) => r.tipo == 'Ponto de Interesse' && r.nome == ponto.nome))
+        continue;
       for (final npcRef in ponto.npcs) {
         if (referenciaEstaNPC(npcRef)) {
           adicionar('Ponto de Interesse', ponto);
@@ -172,7 +184,8 @@ Future<List<ReferenciaLocalizacaoNPC>> buscarLocalizacoesDoNPC(NPC npc) async {
   return resultado;
 }
 
-Widget? widgetReferenciaNPC(BuildContext context, ReferenciaLocalizacaoNPC ref) {
+Widget? widgetReferenciaNPC(
+    BuildContext context, ReferenciaLocalizacaoNPC ref) {
   switch (ref.tipo) {
     case 'Local':
       return LocalScreen(local: ref.registro as Local);

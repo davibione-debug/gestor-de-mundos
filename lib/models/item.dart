@@ -1,4 +1,4 @@
-﻿class Item {
+class Item {
   final String nome;
   final String tipo;
   final String descricao;
@@ -30,13 +30,10 @@
       nome: nome ?? this.nome,
       tipo: tipo ?? this.tipo,
       descricao: descricao ?? this.descricao,
-      custoEmCreditos:
-          custoEmCreditos ?? this.custoEmCreditos,
+      custoEmCreditos: custoEmCreditos ?? this.custoEmCreditos,
       efeito: efeito ?? this.efeito,
-      localizacao:
-          localizacao ?? this.localizacao,
-      quantidade:
-          quantidade ?? this.quantidade,
+      localizacao: localizacao ?? this.localizacao,
+      quantidade: quantidade ?? this.quantidade,
     );
   }
 
@@ -44,15 +41,11 @@
     return Item(
       nome: map['nome']?.toString() ?? '',
       tipo: map['tipo']?.toString() ?? '',
-      descricao:
-          map['descricao']?.toString() ?? '',
-      custoEmCreditos:
-          _int(map['custoEmCreditos']),
+      descricao: map['descricao']?.toString() ?? '',
+      custoEmCreditos: _int(map['custoEmCreditos']),
       efeito: map['efeito']?.toString() ?? '',
-      localizacao:
-          map['localizacao']?.toString() ?? '',
-      quantidade:
-          _int(map['quantidade'], padrao: 1),
+      localizacao: map['localizacao']?.toString() ?? '',
+      quantidade: _int(map['quantidade'], padrao: 1),
     );
   }
 
@@ -81,12 +74,8 @@
     }
 
     return double.tryParse(
-          valor
-              .toString()
-              .trim()
-              .replaceAll(',', '.'),
+          valor.toString().trim().replaceAll(',', '.'),
         )?.round() ??
         0;
   }
 }
-
