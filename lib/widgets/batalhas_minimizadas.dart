@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../gerenciadores/batalhas.dart';
+import '../gerenciadores/batalhas_personagens.dart';
 import '../main.dart';
 import '../screens/bestiario/criatura_detalhe_screen.dart';
+import '../screens/npcs/npc_screen.dart';
 
 class BatalhasMinimizadas extends ConsumerStatefulWidget {
   const BatalhasMinimizadas({super.key});
@@ -13,8 +15,7 @@ class BatalhasMinimizadas extends ConsumerStatefulWidget {
       _BatalhasMinimizadasState();
 }
 
-class _BatalhasMinimizadasState
-    extends ConsumerState<BatalhasMinimizadas> {
+class _BatalhasMinimizadasState extends ConsumerState<BatalhasMinimizadas> {
   bool _aberto = false;
 
   void _abrir() {
@@ -40,9 +41,7 @@ class _BatalhasMinimizadasState
       return;
     }
 
-    ref
-        .read(batalhasProvider.notifier)
-        .ativar(batalha.id);
+    ref.read(batalhasProvider.notifier).ativar(batalha.id);
 
     setState(() {
       _aberto = false;
@@ -63,6 +62,23 @@ class _BatalhasMinimizadasState
     );
   }
 
+  void _abrirBatalhaPersonagem(BatalhaPersonagem batalha) {
+    final navigator = appNavigatorKey.currentState;
+    if (navigator == null) return;
+
+    ref.read(batalhasPersonagensProvider.notifier).ativar(batalha.id);
+    setState(() => _aberto = false);
+
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => NPCScreen(
+          npcId: batalha.personagem.id,
+          batalhaId: batalha.id,
+        ),
+      ),
+    );
+  }
+
   Color _corOrigem(String origem) {
     switch (origem) {
       case 'treinador':
@@ -78,10 +94,12 @@ class _BatalhasMinimizadasState
   @override
   Widget build(BuildContext context) {
     final batalhas = ref.watch(batalhasProvider);
+    final batalhasPersonagens = ref.watch(batalhasPersonagensProvider);
 
-    final minimizadas = batalhas
-        .where((batalha) => batalha.minimizada)
-        .toList();
+    final minimizadas =
+        batalhas.where((batalha) => batalha.minimizada).toList();
+    final personagensMinimizados =
+        batalhasPersonagens.where((batalha) => batalha.minimizada).toList();
 
     return Stack(
       children: [
@@ -105,7 +123,6 @@ class _BatalhasMinimizadasState
               },
             ),
           ),
-
         if (_aberto)
           Positioned.fill(
             child: Row(
@@ -193,7 +210,8 @@ class _BatalhasMinimizadasState
                               ),
                             ),
                             Expanded(
-                              child: minimizadas.isEmpty
+                              child: minimizadas.isEmpty &&
+                                      personagensMinimizados.isEmpty
                                   ? const Center(
                                       child: Padding(
                                         padding: EdgeInsets.all(24),
@@ -208,25 +226,25 @@ class _BatalhasMinimizadasState
                                         ),
                                       ),
                                     )
-                                  : ListView.builder(
+                                  : ListView(
                                       padding: const EdgeInsets.fromLTRB(
-                                        8,
-                                        10,
-                                        8,
-                                        20,
-                                      ),
-                                      itemCount: minimizadas.length,
-                                      itemBuilder: (context, index) {
-                                        final batalha =
-                                            minimizadas[index];
-
-                                        return Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 6,
+                                          8, 10, 8, 20),
+                                      children: [
+                                        for (final batalha in minimizadas)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                                bottom: 6),
+                                            child: _batalhaItem(batalha),
                                           ),
-                                          child: _batalhaItem(batalha),
-                                        );
-                                      },
+                                        for (final batalha
+                                            in personagensMinimizados)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                                bottom: 6),
+                                            child:
+                                                _batalhaPersonagemItem(batalha),
+                                          ),
+                                      ],
                                     ),
                             ),
                           ],
@@ -239,6 +257,81 @@ class _BatalhasMinimizadasState
             ),
           ),
       ],
+    );
+  }
+
+  Widget _batalhaPersonagemItem(BatalhaPersonagem batalha) {
+    return SizedBox(
+      width: double.infinity,
+      child: Material(
+        color: Colors.red.shade700,
+        elevation: 7,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _abrirBatalhaPersonagem(batalha),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
+            child: Row(
+              children: [
+                const Icon(Icons.person, color: Colors.white, size: 25),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        batalha.personagem.nome,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Personagem',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'PV: ${batalha.pv}/${batalha.personagem.pv}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    ref
+                        .read(batalhasPersonagensProvider.notifier)
+                        .fechar(batalha.id);
+                  },
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    maxWidth: 28,
+                    minHeight: 28,
+                    maxHeight: 28,
+                  ),
+                  icon: const Icon(Icons.close, color: Colors.white, size: 17),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -270,8 +363,7 @@ class _BatalhasMinimizadasState
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         batalha.criatura.nome,
@@ -310,9 +402,7 @@ class _BatalhasMinimizadasState
                 ),
                 IconButton(
                   onPressed: () {
-                    ref
-                        .read(batalhasProvider.notifier)
-                        .fechar(batalha.id);
+                    ref.read(batalhasProvider.notifier).fechar(batalha.id);
                   },
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(

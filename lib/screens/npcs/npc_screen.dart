@@ -1,10 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/npc.dart';
+import '../../gerenciadores/batalhas.dart' show StatusBatalha;
+import '../../gerenciadores/batalhas_personagens.dart';
 import '../../models/criatura.dart';
+import '../../models/reacao.dart';
 import '../../models/item.dart';
 import '../../repositories/npcs_repository.dart';
 import '../../repositories/criaturas_repository.dart';
@@ -14,19 +18,21 @@ import '../itens/item_detalhe_screen.dart';
 import 'npc_edit_screen.dart';
 import 'npc_localizacao.dart';
 
-class NPCScreen extends StatefulWidget {
+class NPCScreen extends ConsumerStatefulWidget {
   final String npcId;
+  final int? batalhaId;
 
   const NPCScreen({
     super.key,
     required this.npcId,
+    this.batalhaId,
   });
 
   @override
-  State<NPCScreen> createState() => _NPCScreenState();
+  ConsumerState<NPCScreen> createState() => _NPCScreenState();
 }
 
-class _NPCScreenState extends State<NPCScreen> {
+class _NPCScreenState extends ConsumerState<NPCScreen> {
   String _nomePersonagens = 'Personagens';
   String _nomeCriatura = 'Criatura';
   final NPCsRepository _npcsRepository = NPCsRepository();
@@ -39,6 +45,7 @@ class _NPCScreenState extends State<NPCScreen> {
   List<Criatura> _criaturas = [];
   Future<List<ReferenciaLocalizacaoNPC>>? _localizacoesFuture;
   bool _carregando = true;
+  int? _batalhaId;
 
   static const Color _fundo = Color(0xFFF4F1E8);
   static const Color _branco = Colors.white;
@@ -57,6 +64,7 @@ class _NPCScreenState extends State<NPCScreen> {
   @override
   void initState() {
     super.initState();
+    _batalhaId = widget.batalhaId;
     _carregar();
     _carregarNomesConfigurados();
   }
@@ -142,6 +150,316 @@ class _NPCScreenState extends State<NPCScreen> {
         ),
       );
     }
+  }
+
+  void _abrirBatalha() {
+    if (_batalhaId != null || _npc == null) return;
+
+    final id = ref.read(batalhasPersonagensProvider.notifier).abrir(_npc!);
+    setState(() => _batalhaId = id);
+  }
+
+  void _minimizarBatalha() {
+    final id = _batalhaId;
+    if (id == null) return;
+
+    ref.read(batalhasPersonagensProvider.notifier).minimizar(id);
+    setState(() => _batalhaId = null);
+  }
+
+  void _fecharBatalha() {
+    final id = _batalhaId;
+    if (id == null) return;
+
+    ref.read(batalhasPersonagensProvider.notifier).fechar(id);
+    if (widget.batalhaId != null) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() => _batalhaId = null);
+  }
+
+  Future<void> _adicionarStatusBatalha() async {
+    final id = _batalhaId;
+    if (id == null) return;
+
+    final nomeController = TextEditingController();
+    final duracaoController = TextEditingController(text: '1');
+    final resultado = await showDialog<StatusBatalha>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Adicionar Status'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nomeController,
+              autofocus: true,
+              decoration: const InputDecoration(
+                labelText: 'Status',
+                hintText: 'Ex.: Envenenado',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: duracaoController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Duração'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final nome = nomeController.text.trim();
+              final duracao = int.tryParse(duracaoController.text.trim()) ?? 0;
+              if (nome.isEmpty || duracao <= 0) return;
+              Navigator.pop(
+                context,
+                StatusBatalha(nome: nome, duracao: duracao),
+              );
+            },
+            child: const Text('Adicionar'),
+          ),
+        ],
+      ),
+    );
+    nomeController.dispose();
+    duracaoController.dispose();
+
+    if (resultado != null && mounted) {
+      ref
+          .read(batalhasPersonagensProvider.notifier)
+          .adicionarStatus(id, resultado);
+    }
+  }
+
+  Widget _botaoMedidor({
+    required IconData icone,
+    required Color cor,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: cor,
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 38,
+            height: 38,
+            child: Icon(icone, color: Colors.white, size: 22),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _linhaMedidorPersonagem(
+    BatalhaPersonagem batalha,
+    String nome,
+    int atual,
+    int maximo,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '$nome: $atual/$maximo',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+          ),
+          _botaoMedidor(
+            icone: Icons.add,
+            tooltip: 'Recuperar 1 $nome',
+            cor: Colors.blue,
+            onPressed: () => ref
+                .read(batalhasPersonagensProvider.notifier)
+                .alterarConhecimento(batalha.id, nome, 1),
+          ),
+          const SizedBox(width: 8),
+          _botaoMedidor(
+            icone: Icons.remove,
+            tooltip: 'Gastar 1 $nome',
+            cor: Colors.red,
+            onPressed: () => ref
+                .read(batalhasPersonagensProvider.notifier)
+                .alterarConhecimento(batalha.id, nome, -1),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _linhaStatusPersonagem(BatalhaPersonagem batalha, int indice) {
+    final status = batalha.status[indice];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(status.nome, style: const TextStyle(fontSize: 16)),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Turnos',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              Text('${status.duracao}',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          const SizedBox(width: 8),
+          _botaoMedidor(
+            icone: Icons.add,
+            tooltip: 'Aumentar duração',
+            cor: Colors.blue,
+            onPressed: () => ref
+                .read(batalhasPersonagensProvider.notifier)
+                .alterarStatusDuracao(batalha.id, indice, 1),
+          ),
+          const SizedBox(width: 8),
+          _botaoMedidor(
+            icone: Icons.remove,
+            tooltip: 'Reduzir duração',
+            cor: Colors.red,
+            onPressed: () => ref
+                .read(batalhasPersonagensProvider.notifier)
+                .alterarStatusDuracao(batalha.id, indice, -1),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _painelBatalhaPersonagem(BatalhaPersonagem batalha) {
+    final conhecimentos = batalha.conhecimentos;
+    final maximos = batalha.conhecimentosMaximos;
+
+    return Card(
+      margin: const EdgeInsets.only(top: 14),
+      color: const Color(0xFFFFF0F0),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: _vermelho, width: 2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'PV: ${batalha.pv}/${batalha.personagem.pv}',
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                _botaoMedidor(
+                  icone: Icons.add,
+                  tooltip: 'Ganhar 1 PV',
+                  cor: Colors.blue,
+                  onPressed: () => ref
+                      .read(batalhasPersonagensProvider.notifier)
+                      .alterarPv(batalha.id, 1),
+                ),
+                const SizedBox(width: 8),
+                _botaoMedidor(
+                  icone: Icons.remove,
+                  tooltip: 'Perder 1 PV',
+                  cor: Colors.red,
+                  onPressed: () => ref
+                      .read(batalhasPersonagensProvider.notifier)
+                      .alterarPv(batalha.id, -1),
+                ),
+              ],
+            ),
+            const Divider(height: 28),
+            const Text('Conhecimentos',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            for (final nome in conhecimentos.keys)
+              _linhaMedidorPersonagem(
+                batalha,
+                nome,
+                conhecimentos[nome] ?? 0,
+                maximos[nome] ?? 0,
+              ),
+            const Divider(height: 28),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Status',
+                      style:
+                          TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                ),
+                TextButton.icon(
+                  onPressed: _adicionarStatusBatalha,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Adicionar'),
+                ),
+              ],
+            ),
+            if (batalha.status.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text('Nenhum status.',
+                    style: TextStyle(color: Colors.grey.shade700)),
+              )
+            else
+              for (var i = 0; i < batalha.status.length; i++)
+                _linhaStatusPersonagem(batalha, i),
+            const SizedBox(height: 14),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(batalhasPersonagensProvider.notifier)
+                  .fimTurno(batalha.id),
+              child: const Text('FIM DE TURNO'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _minimizarBatalha,
+              icon: const Icon(Icons.remove),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.blue.shade700,
+                side: BorderSide(color: Colors.blue.shade700, width: 2),
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+              label: const Text('MINIMIZAR',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: _fecharBatalha,
+              icon: const Icon(Icons.close),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red.shade700,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+              label: const Text('FECHAR BATALHA',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _editarNPC(
@@ -281,6 +599,9 @@ class _NPCScreenState extends State<NPCScreen> {
       numero: criatura.numero,
       nome: criatura.nome,
       nivel: ficha.nivel,
+      reacao: ficha.reacao,
+      reacaoTipica1: criatura.reacaoTipica1,
+      reacaoTipica2: criatura.reacaoTipica2,
       lendario: criatura.lendario,
       tipos: criatura.tipos,
       superEfetivo: criatura.superEfetivo,
@@ -718,6 +1039,15 @@ class _NPCScreenState extends State<NPCScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 6),
+                Text(
+                  'Reação: ${Reacao.porNome(npc.reacao).descricao}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
                 if (npc.descricao.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(
@@ -733,6 +1063,16 @@ class _NPCScreenState extends State<NPCScreen> {
                 ],
               ],
             ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            tooltip: 'Abrir ficha de batalha',
+            onPressed: _abrirBatalha,
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.18),
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.sports_martial_arts, size: 25),
           ),
         ],
       ),
@@ -1071,6 +1411,18 @@ class _NPCScreenState extends State<NPCScreen> {
       );
     }
 
+    final batalhas = ref.watch(batalhasPersonagensProvider);
+    BatalhaPersonagem? batalha;
+    if (_batalhaId != null) {
+      for (final item in batalhas) {
+        if (item.id == _batalhaId) {
+          batalha = item;
+          break;
+        }
+      }
+    }
+    final batalhaAberta = batalha != null;
+
     return Scaffold(
       backgroundColor: _fundo,
       appBar: AppBar(
@@ -1141,66 +1493,71 @@ class _NPCScreenState extends State<NPCScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          _cabecalhoSecao(
-            'Conhecimentos',
-            _roxo,
-            Icons.menu_book,
-            _gradeAtributos(
-              [
-                _linhaAtributo(
-                  'Captura',
-                  npc.captura,
-                  _vermelho,
-                ),
-                _linhaAtributo(
-                  'Controle',
-                  npc.controle,
-                  _azul,
-                ),
-                _linhaAtributo(
-                  'Compreensão',
-                  npc.compreensao,
-                  _roxo,
-                ),
-                _linhaAtributo(
-                  'Tratamento',
-                  npc.tratamento,
-                  _verde,
-                ),
-                _linhaAtributo(
-                  'Ecologia',
-                  npc.ecologia,
-                  _ciano,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          _cabecalhoSecao(
-            'Recursos',
-            _azul,
-            Icons.folder_open,
-            Row(
-              children: [
-                Expanded(
-                  child: _linhaAtributo(
-                    'PV',
-                    npc.pv,
+          if (batalha != null) _painelBatalhaPersonagem(batalha),
+          if (!batalhaAberta) ...[
+            _cabecalhoSecao(
+              'Conhecimentos',
+              _roxo,
+              Icons.menu_book,
+              _gradeAtributos(
+                [
+                  _linhaAtributo(
+                    'Captura',
+                    npc.captura,
                     _vermelho,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _linhaAtributo(
-                    'Créditos',
-                    npc.creditos,
-                    _amarelo,
+                  _linhaAtributo(
+                    'Controle',
+                    npc.controle,
+                    _azul,
                   ),
-                ),
-              ],
+                  _linhaAtributo(
+                    'Compreensão',
+                    npc.compreensao,
+                    _roxo,
+                  ),
+                  _linhaAtributo(
+                    'Tratamento',
+                    npc.tratamento,
+                    _verde,
+                  ),
+                  _linhaAtributo(
+                    'Ecologia',
+                    npc.ecologia,
+                    _ciano,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
+            const SizedBox(height: 12),
+          ],
+          if (!batalhaAberta) ...[
+            _cabecalhoSecao(
+              'Recursos',
+              _azul,
+              Icons.folder_open,
+              Row(
+                children: [
+                  Expanded(
+                    child: _linhaAtributo(
+                      'PV',
+                      npc.pv,
+                      _vermelho,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _linhaAtributo(
+                      'Créditos',
+                      npc.creditos,
+                      _amarelo,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (npc.kit.isNotEmpty && npc.vantagens.isNotEmpty)
             _linhaSecoesTexto(
               _textoSecao(
@@ -1285,7 +1642,7 @@ class _NPCScreenState extends State<NPCScreen> {
             ),
           ],
           _secaoItensNPC(npc),
-          _secaoLocalizacaoNPC(),
+          if (!batalhaAberta) _secaoLocalizacaoNPC(),
         ],
       ),
     );
