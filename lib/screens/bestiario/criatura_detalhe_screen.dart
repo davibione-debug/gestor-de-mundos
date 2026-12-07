@@ -58,6 +58,7 @@ class CriaturaDetalheScreen extends ConsumerStatefulWidget {
   final Criatura criatura;
   final bool nivelAlteravel;
   final Future<void> Function()? onDelete;
+  final Future<Criatura?> Function(Criatura criatura)? onEdit;
   final int? batalhaId;
   final OrigemCriatura origem;
   final bool iniciarBatalha;
@@ -67,6 +68,7 @@ class CriaturaDetalheScreen extends ConsumerStatefulWidget {
     required this.criatura,
     this.nivelAlteravel = false,
     this.onDelete,
+    this.onEdit,
     this.batalhaId,
     this.origem = OrigemCriatura.bestiario,
     this.iniciarBatalha = false,
@@ -291,6 +293,26 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
     }
 
     Navigator.pop(context, true);
+  }
+
+  Future<void> _editar() async {
+    final callback = widget.onEdit;
+
+    if (callback == null) {
+      return;
+    }
+
+    final resultado = await callback(_criatura);
+
+    if (resultado == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _criatura = resultado;
+    });
+
+    await _sortearItensPadrao();
   }
 
   void _alterarNivel(int nivel) {
@@ -1359,6 +1381,12 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
         appBar: AppBar(
           title: Text(criaturaExibido.nome),
           actions: [
+            if (widget.onEdit != null)
+              IconButton(
+                tooltip: 'Editar Criatura',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: _editar,
+              ),
             if (widget.onDelete != null)
               IconButton(
                 tooltip: 'Excluir Criatura',

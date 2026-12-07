@@ -710,47 +710,20 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
         );
   }
 
-  Widget _tituloSecao(
-    String titulo,
-    Color cor,
-    IconData icone,
-  ) {
-    return Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: cor.withValues(
-              alpha: 0.12,
-            ),
-            borderRadius: BorderRadius.circular(
-              9,
-            ),
-          ),
-          child: Icon(
-            icone,
-            color: cor,
-            size: 20,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          titulo,
-          style: const TextStyle(
-            color: _texto,
-            fontSize: 19,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ],
+  Widget _tituloSecao(String titulo) {
+    return Text(
+      titulo,
+      style: const TextStyle(
+        color: _texto,
+        fontSize: 19,
+        fontWeight: FontWeight.w900,
+      ),
     );
   }
 
   Widget _cabecalhoSecao(
     String titulo,
     Color cor,
-    IconData icone,
     Widget conteudo,
   ) {
     return Container(
@@ -758,22 +731,14 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: _branco,
-        borderRadius: BorderRadius.circular(
-          14,
-        ),
-        border: Border.all(
-          color: _borda,
-        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _borda),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (titulo.trim().isNotEmpty) ...[
-            _tituloSecao(
-              titulo,
-              cor,
-              icone,
-            ),
+            _tituloSecao(titulo),
             const SizedBox(height: 12),
           ],
           conteudo,
@@ -888,57 +853,26 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
     String titulo,
     String texto,
     Color cor,
-    IconData icone,
   ) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(
-        bottom: 10,
-      ),
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: _branco,
-        borderRadius: BorderRadius.circular(
-          12,
-        ),
-        border: Border.all(
-          color: _borda,
-        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _borda),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 31,
-                height: 31,
-                decoration: BoxDecoration(
-                  color: cor.withValues(
-                    alpha: 0.12,
-                  ),
-                  borderRadius: BorderRadius.circular(
-                    8,
-                  ),
-                ),
-                child: Icon(
-                  icone,
-                  color: cor,
-                  size: 17,
-                ),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  titulo,
-                  style: TextStyle(
-                    color: cor,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            titulo,
+            style: TextStyle(
+              color: cor,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+            ),
           ),
           const SizedBox(height: 9),
           Text(
@@ -992,23 +926,6 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.35),
-              ),
-            ),
-            child: const Icon(
-              Icons.person,
-              color: Colors.white,
-              size: 31,
-            ),
-          ),
-          const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1258,7 +1175,6 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
     return _cabecalhoSecao(
       'Inventário',
       _amarelo,
-      Icons.inventory_2_outlined,
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: npc.itens
@@ -1319,7 +1235,6 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
         return _cabecalhoSecao(
           'LOCALIZAÇÃO',
           _azul,
-          Icons.location_on_outlined,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1497,7 +1412,6 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
             _cabecalhoSecao(
               '',
               _roxo,
-              Icons.menu_book,
               _gradeAtributos(
                 [
                   _linhaAtributo(
@@ -1534,7 +1448,6 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
             _cabecalhoSecao(
               '',
               _azul,
-              Icons.folder_open,
               Row(
                 children: [
                   Expanded(
@@ -1563,13 +1476,11 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
                 'Kit',
                 npc.kit,
                 _laranja,
-                Icons.backpack,
               ),
               _textoSecao(
                 'Vantagens',
                 npc.vantagens,
                 _verde,
-                Icons.add_circle_outline,
               ),
             )
           else if (npc.kit.isNotEmpty)
@@ -1577,35 +1488,30 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
               'Kit',
               npc.kit,
               _laranja,
-              Icons.backpack,
             )
           else if (npc.vantagens.isNotEmpty)
             _textoSecao(
               'Vantagens',
               npc.vantagens,
               _verde,
-              Icons.add_circle_outline,
             ),
           if (npc.desvantagens.isNotEmpty)
             _textoSecao(
               'Desvantagens',
               npc.desvantagens,
               _vermelho,
-              Icons.remove_circle_outline,
             ),
           if (npc.manobras.isNotEmpty)
             _textoSecao(
               'Manobras',
               npc.manobras,
               _azul,
-              Icons.sports_martial_arts,
             ),
           if (npc.criaturas.isNotEmpty) ...[
             const SizedBox(height: 4),
             _cabecalhoSecao(
               _nomeCriatura,
               _vermelho,
-              Icons.pets,
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

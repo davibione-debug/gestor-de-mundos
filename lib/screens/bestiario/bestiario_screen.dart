@@ -146,7 +146,7 @@ class _PokedexScreenState extends State<PokedexScreen> {
     }
   }
 
-  Future<void> _editarCriatura(
+  Future<Criatura?> _editarCriatura(
     Criatura criatura,
   ) async {
     final resultado = await Navigator.push<Criatura>(
@@ -161,6 +161,8 @@ class _PokedexScreenState extends State<PokedexScreen> {
     if (resultado != null && mounted) {
       await _carregar();
     }
+
+    return resultado;
   }
 
   Future<bool> _confirmarExclusao(
@@ -246,18 +248,19 @@ class _PokedexScreenState extends State<PokedexScreen> {
   Future<void> _abrirCriatura(
     Criatura criatura,
   ) async {
-    final resultado = await Navigator.push<bool>(
+    final resultado = await Navigator.push<dynamic>(
       context,
       MaterialPageRoute(
         builder: (_) => CriaturaDetalheScreen(
           criatura: criatura,
           nivelAlteravel: true,
+          onEdit: _editarCriatura,
           onDelete: () => _excluirCriatura(criatura),
         ),
       ),
     );
 
-    if (resultado == true && mounted) {
+    if ((resultado == true || resultado is Criatura) && mounted) {
       await _carregar();
     }
   }
@@ -491,57 +494,36 @@ class _PokedexScreenState extends State<PokedexScreen> {
           ),
           child: Row(
             children: [
-              if (numeroTexto != null)
-                SizedBox(
-                  width: 46,
-                  child: Text(
-                    numeroTexto,
-                    style: tema.textTheme.titleSmall?.copyWith(
-                      color: cores.onSurfaceVariant,
-                      fontWeight: FontWeight.w900,
-                    ),
+              if (numeroTexto != null) ...[
+                Text(
+                  numeroTexto,
+                  style: tema.textTheme.titleSmall?.copyWith(
+                    color: cores.onSurfaceVariant,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      criatura.nome,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tema.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    if (criatura.tipos.isNotEmpty) ...[
-                      const SizedBox(height: 5),
-                      Wrap(
-                        spacing: 5,
-                        runSpacing: 4,
-                        children: criatura.tipos
-                            .map(
-                              (tipo) => _buildTipoChip(
-                                tipo,
-                                cores,
-                              ),
-                            )
-                            .toList(),
-                      ),
-                    ],
-                  ],
+                const SizedBox(width: 10),
+              ],
+              Flexible(
+                fit: FlexFit.loose,
+                child: Text(
+                  criatura.nome,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tema.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
-              IconButton(
-                tooltip: 'Editar Criatura',
-                onPressed: () => _editarCriatura(criatura),
-                icon: const Icon(
-                  Icons.edit,
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right,
-              ),
+              if (criatura.tipos.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                for (final tipo in criatura.tipos) ...[
+                  const SizedBox(width: 4),
+                  _buildTipoChip(tipo, cores),
+                ],
+              ],
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right),
             ],
           ),
         ),

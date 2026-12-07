@@ -349,22 +349,6 @@ class _TreinadoresScreenState extends State<TreinadoresScreen> {
           ),
           child: Row(
             children: [
-              Container(
-                width: 45,
-                height: 45,
-                decoration: BoxDecoration(
-                  color: Colors.red.withValues(
-                    alpha: 0.10,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.person,
-                  color: Colors.red,
-                  size: 25,
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
