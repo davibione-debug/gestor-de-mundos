@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../models/evento.dart';
 import '../../models/local.dart';
@@ -283,11 +283,11 @@ class _MapaScreenState extends State<MapaScreen> {
 
     switch (_categoria) {
       case _CategoriaMapa.locais:
-        return '$quantidade ${quantidade == 1 ? 'local disponível' : 'locais disponíveis'} para explorar';
+        return '$quantidade ${quantidade == 1 ? 'local disponÃ­vel' : 'locais disponÃ­veis'} para explorar';
       case _CategoriaMapa.eventos:
-        return '$quantidade ${quantidade == 1 ? 'evento disponível' : 'eventos disponíveis'}';
+        return '$quantidade ${quantidade == 1 ? 'evento disponÃ­vel' : 'eventos disponÃ­veis'}';
       case _CategoriaMapa.pontosInteresse:
-        return '$quantidade ${quantidade == 1 ? 'ponto de interesse disponível' : 'pontos de interesse disponíveis'}';
+        return '$quantidade ${quantidade == 1 ? 'ponto de interesse disponÃ­vel' : 'pontos de interesse disponÃ­veis'}';
     }
   }
 
@@ -490,7 +490,7 @@ class _MapaScreenState extends State<MapaScreen> {
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: const Text(
-                    'EXPLORAÇÁO',
+                    'EXPLORAÃ‡ÃO',
                     style: TextStyle(
                       color: Color(0xFF173E73),
                       fontSize: 10,
@@ -693,7 +693,7 @@ class _MapaScreenState extends State<MapaScreen> {
         DropdownButtonFormField<String>(
           initialValue: _regiaoSelecionada,
           decoration: InputDecoration(
-            labelText: 'Região',
+            labelText: 'RegiÃ£o',
             prefixIcon: const Icon(Icons.public),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -890,24 +890,11 @@ class _MapaScreenState extends State<MapaScreen> {
       icon: Icons.location_on_rounded,
       child: Row(
         children: [
-          _buildIconBox(
-            color,
-            Icons.location_on_rounded,
-          ),
-          const SizedBox(width: 15),
           Expanded(
             child: _buildLocationInformation(
               context,
               local,
               color,
-            ),
-          ),
-          IconButton(
-            tooltip: 'Editar local',
-            onPressed: () => _editarLocal(local),
-            icon: Icon(
-              Icons.edit_outlined,
-              color: color,
             ),
           ),
           Icon(
@@ -955,7 +942,7 @@ class _MapaScreenState extends State<MapaScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          local.regiaoId.isEmpty ? 'Sem região' : local.regiaoId,
+          local.regiaoId.isEmpty ? 'Sem regiÃ£o' : local.regiaoId,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
@@ -1021,11 +1008,6 @@ class _MapaScreenState extends State<MapaScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildIconBox(
-            color,
-            Icons.warning_amber_rounded,
-          ),
-          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1044,11 +1026,7 @@ class _MapaScreenState extends State<MapaScreen> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  item.cadastroBase
-                      ? 'Cadastro-base'
-                      : (item.ponto == null
-                          ? (item.local?.nome ?? 'Sem localização')
-                          : '${(item.local?.nome ?? 'Sem localização')} • ${item.ponto!.nome}'),
+                  item.ponto == null ? (item.local?.nome ?? '') : '${item.local?.nome ?? ''} • ${item.ponto!.nome}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1070,14 +1048,6 @@ class _MapaScreenState extends State<MapaScreen> {
                   ),
                 ],
               ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'Editar evento',
-            onPressed: () => _editarEvento(item),
-            icon: const Icon(
-              Icons.edit_outlined,
-              color: color,
             ),
           ),
           const Icon(
@@ -1154,11 +1124,6 @@ class _MapaScreenState extends State<MapaScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildIconBox(
-            color,
-            Icons.place_outlined,
-          ),
-          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1175,7 +1140,7 @@ class _MapaScreenState extends State<MapaScreen> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  item.cadastroBase ? 'Cadastro-base' : item.local?.nome ?? '',
+                  item.local?.nome ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1210,14 +1175,6 @@ class _MapaScreenState extends State<MapaScreen> {
                   ),
                 ],
               ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'Editar ponto de interesse',
-            onPressed: () => _editarPonto(item),
-            icon: const Icon(
-              Icons.edit_outlined,
-              color: color,
             ),
           ),
           const Icon(
@@ -1557,7 +1514,7 @@ class _MapaScreenState extends State<MapaScreen> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Tente outro nome ou selecione outra região.',
+            'Tente outro nome ou selecione outra regiÃ£o.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF5F6368),

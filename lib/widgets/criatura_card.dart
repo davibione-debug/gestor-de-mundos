@@ -186,11 +186,13 @@ class CriaturaCard extends StatelessWidget {
   }
 
   Widget _nivel() {
+    final nivelFormatado = criatura.nivel.toString().padLeft(2, '0');
+
     if (!nivelAlteravel || onNivelChanged == null) {
       return Text(
-        'Nível ${criatura.nivel}',
+        'Nível $nivelFormatado',
         style: const TextStyle(
-          color: PTColors.white,
+          color: Colors.white,
           fontSize: 14,
           fontWeight: FontWeight.w900,
         ),
@@ -199,12 +201,12 @@ class CriaturaCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 7,
-        vertical: 1,
+        horizontal: 8,
+        vertical: 2,
       ),
       decoration: BoxDecoration(
-        color: PTColors.white,
-        borderRadius: BorderRadius.circular(8),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(7),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<int>(
@@ -227,7 +229,10 @@ class CriaturaCard extends StatelessWidget {
               return DropdownMenuItem<int>(
                 value: nivel,
                 child: Text(
-                  'Nível $nivel',
+                  'Nível ${nivel.toString().padLeft(2, '0')}',
+                  style: const TextStyle(
+                    color: PTColors.text,
+                  ),
                 ),
               );
             },
@@ -373,6 +378,23 @@ class CriaturaCard extends StatelessWidget {
           (tipo) => tipo.trim().isNotEmpty,
         )
         .toList();
+    final reacaoTipica1 = Reacao.porNome(
+      criatura.reacaoTipica1,
+      padrao: 'Bravo',
+    );
+    final reacaoTipica2 = Reacao.porNome(
+      criatura.reacaoTipica2,
+      padrao: 'Atrevido',
+    );
+    final reacaoAtual = Reacao.porNome(criatura.reacao);
+
+    final identificacao =
+        '${criatura.nome}${tipos.isEmpty ? '' : ', ${tipos.join(' / ')}'}';
+
+    final reacaoTexto = criatura.nivel == 1
+        ? '${reacaoTipica1.nome} ${reacaoTipica1.distribuicao}, '
+            '${reacaoTipica2.nome} ${reacaoTipica2.distribuicao}'
+        : '${reacaoAtual.nome} ${reacaoAtual.distribuicao}';
 
     return Container(
       decoration: BoxDecoration(
@@ -394,87 +416,6 @@ class CriaturaCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(
-                13,
-                11,
-                10,
-                11,
-              ),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    PTColors.fire.withValues(alpha: 0.9),
-                    const Color(0xFF9A2424),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          criatura.numero == null
-                              ? criatura.nome
-                              : '#${criatura.numero.toString().padLeft(3, '0')} ${criatura.nome}',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: PTColors.white,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                      if (onDelete != null)
-                        IconButton(
-                          tooltip: 'Excluir Criatura',
-                          onPressed: onDelete,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 38,
-                            minHeight: 38,
-                          ),
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            color: PTColors.white,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      if (tipos.isNotEmpty)
-                        Expanded(
-                          child: Text(
-                            tipos.join('/') +
-                                (criatura.lendario ? ' Lendário' : ''),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: PTColors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        )
-                      else
-                        const Spacer(),
-                      const SizedBox(width: 8),
-                      _nivel(),
-                    ],
-                  ),
-                ],
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 13,
@@ -489,22 +430,46 @@ class CriaturaCard extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     margin: const EdgeInsets.only(bottom: 12),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: PTColors.softSurface,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: PTColors.border),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 10,
                     ),
-                    child: Text(
-                      criatura.reacao.trim().isNotEmpty
-                          ? 'Reação: ${Reacao.porNome(criatura.reacao).descricao}'
-                          : 'Reações Típicas: ${Reacao.porNome(criatura.reacaoTipica1, padrao: 'Bravo').descricao} / ${Reacao.porNome(criatura.reacaoTipica2, padrao: 'Atrevido').descricao}',
-                      style: const TextStyle(
-                        color: PTColors.text,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
+                    decoration: BoxDecoration(
+                      color: PTColors.fire,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(
+                        color: PTColors.fire.withValues(alpha: 0.7),
                       ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            Text(
+                              identificacao,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            _nivel(),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          reacaoTexto,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   if (criatura.descricao.isNotEmpty) ...[

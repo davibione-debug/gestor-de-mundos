@@ -183,21 +183,6 @@ class _TreinadoresScreenState extends State<TreinadoresScreen> {
     }
   }
 
-  Future<void> _editarTreinador(NPC npc) async {
-    final resultado = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => NPCEditScreen(
-          npc: npc,
-        ),
-      ),
-    );
-
-    if (resultado == true && mounted) {
-      await _carregar();
-    }
-  }
-
   Future<void> _abrirTreinador(NPC npc) async {
     final resultado = await Navigator.push<bool>(
       context,
@@ -407,13 +392,6 @@ class _TreinadoresScreenState extends State<TreinadoresScreen> {
                         ),
                       ),
                   ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Editar treinador',
-                onPressed: () => _editarTreinador(npc),
-                icon: const Icon(
-                  Icons.edit_outlined,
                 ),
               ),
               const Icon(

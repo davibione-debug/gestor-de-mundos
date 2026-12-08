@@ -522,7 +522,7 @@ class _PokedexScreenState extends State<PokedexScreen> {
                   _buildTipoChip(tipo, cores),
                 ],
               ],
-              const SizedBox(width: 4),
+              const Spacer(),
               const Icon(Icons.chevron_right),
             ],
           ),

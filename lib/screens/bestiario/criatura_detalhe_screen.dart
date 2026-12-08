@@ -1379,7 +1379,11 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(criaturaExibido.nome),
+          title: Text(
+            criaturaExibido.numero == null
+                ? '—'
+                : '#${criaturaExibido.numero.toString().padLeft(3, '0')}',
+          ),
           actions: [
             if (widget.onEdit != null)
               IconButton(

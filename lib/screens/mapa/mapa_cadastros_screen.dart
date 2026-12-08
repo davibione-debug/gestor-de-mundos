@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../models/evento.dart';
 import '../../models/ponto_interesse.dart';
@@ -137,8 +137,8 @@ class _MapaCadastrosScreenState extends State<MapaCadastrosScreen> {
     Evento evento,
   ) async {
     final confirmar = await _confirmar(
-      'Excluir cadastro-base?',
-      'Isso remove somente o cadastro-base. Cópias já incluídas em Locais não serão alteradas.',
+      'Excluir registro?',
+      'Isso remove somente este registro. Cópias já incluídas em Locais não serão alteradas.',
     );
 
     if (confirmar) {
@@ -151,8 +151,8 @@ class _MapaCadastrosScreenState extends State<MapaCadastrosScreen> {
     PontoInteresse ponto,
   ) async {
     final confirmar = await _confirmar(
-      'Excluir cadastro-base?',
-      'Isso remove somente o cadastro-base. Cópias já incluídas em Locais não serão alteradas.',
+      'Excluir registro?',
+      'Isso remove somente este registro. Cópias já incluídas em Locais não serão alteradas.',
     );
 
     if (confirmar) {
@@ -229,14 +229,11 @@ class _MapaCadastrosScreenState extends State<MapaCadastrosScreen> {
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                subtitle: const Text(
-                                  'Cadastro-base',
-                                ),
                                 onTap: () => _editarEvento(
                                   evento,
                                 ),
                                 trailing: IconButton(
-                                  tooltip: 'Excluir cadastro-base',
+                                  tooltip: 'Excluir registro',
                                   icon: const Icon(
                                     Icons.delete_outline,
                                     color: Color(0xFFD64545),
@@ -278,14 +275,11 @@ class _MapaCadastrosScreenState extends State<MapaCadastrosScreen> {
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                subtitle: const Text(
-                                  'Cadastro-base',
-                                ),
                                 onTap: () => _editarPonto(
                                   ponto,
                                 ),
                                 trailing: IconButton(
-                                  tooltip: 'Excluir cadastro-base',
+                                  tooltip: 'Excluir registro',
                                   icon: const Icon(
                                     Icons.delete_outline,
                                     color: Color(0xFFD64545),
