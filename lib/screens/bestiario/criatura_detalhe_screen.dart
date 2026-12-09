@@ -321,7 +321,6 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
     }
 
     final nivelAnterior = _criatura.nivel;
-    final reacaoAnterior = _criatura.reacao.trim();
 
     final base = widget.criatura.comNivel(1);
     final fichaBase = base.comNivel(nivel);
@@ -332,10 +331,8 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
 
     if (nivel == 1) {
       fichaGerada = fichaGerada.comReacao('');
-    } else if (nivelAnterior == 1 || reacaoAnterior.isEmpty) {
-      fichaGerada = fichaGerada.comReacaoSorteada();
     } else {
-      fichaGerada = fichaGerada.comReacao(reacaoAnterior);
+      fichaGerada = fichaGerada.comReacaoSorteada();
     }
 
     setState(() {

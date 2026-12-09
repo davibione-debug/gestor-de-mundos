@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../models/evento.dart';
 import '../../models/local.dart';
@@ -283,7 +283,7 @@ class _MapaScreenState extends State<MapaScreen> {
 
     switch (_categoria) {
       case _CategoriaMapa.locais:
-        return '$quantidade ${quantidade == 1 ? 'local disponÃ­vel' : 'locais disponÃ­veis'} para explorar';
+        return '$quantidade ${quantidade == 1 ? 'local disponível' : 'locais disponíveis'} para explorar';
       case _CategoriaMapa.eventos:
         return '$quantidade ${quantidade == 1 ? 'evento disponÃ­vel' : 'eventos disponÃ­veis'}';
       case _CategoriaMapa.pontosInteresse:
@@ -490,7 +490,7 @@ class _MapaScreenState extends State<MapaScreen> {
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: const Text(
-                    'EXPLORAÃ‡ÃO',
+                    'EXPLORAÇÃO',
                     style: TextStyle(
                       color: Color(0xFF173E73),
                       fontSize: 10,
@@ -693,7 +693,7 @@ class _MapaScreenState extends State<MapaScreen> {
         DropdownButtonFormField<String>(
           initialValue: _regiaoSelecionada,
           decoration: InputDecoration(
-            labelText: 'RegiÃ£o',
+            labelText: 'Região',
             prefixIcon: const Icon(Icons.public),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -845,7 +845,7 @@ class _MapaScreenState extends State<MapaScreen> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 470,
-        mainAxisExtent: 150,
+        mainAxisExtent: 180,
         crossAxisSpacing: 14,
         mainAxisSpacing: 14,
       ),
@@ -926,12 +926,16 @@ class _MapaScreenState extends State<MapaScreen> {
     Local local,
     Color color,
   ) {
+    final nome = local.nome.trim();
+    final regiao = local.regiaoId.trim();
+    final descricao = local.descricao.trim();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          local.nome.isEmpty ? 'Local sem nome' : local.nome,
+          nome.isEmpty ? 'Local sem nome' : nome,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -940,9 +944,9 @@ class _MapaScreenState extends State<MapaScreen> {
                 height: 1.1,
               ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(
-          local.regiaoId.isEmpty ? 'Sem regiÃ£o' : local.regiaoId,
+          regiao.isEmpty ? 'Sem região' : regiao,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
@@ -950,6 +954,17 @@ class _MapaScreenState extends State<MapaScreen> {
             fontSize: 11,
             fontWeight: FontWeight.w900,
             letterSpacing: 0.5,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          descricao.isEmpty ? 'Sem descrição' : descricao,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Color(0xFF5F6368),
+            fontSize: 13,
+            height: 1.2,
           ),
         ),
       ],
@@ -1026,7 +1041,9 @@ class _MapaScreenState extends State<MapaScreen> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  item.ponto == null ? (item.local?.nome ?? '') : '${item.local?.nome ?? ''} • ${item.ponto!.nome}',
+                  item.ponto == null
+                      ? (item.local?.nome ?? '')
+                      : '${item.local?.nome ?? ''} • ${item.ponto!.nome}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1514,7 +1531,7 @@ class _MapaScreenState extends State<MapaScreen> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Tente outro nome ou selecione outra regiÃ£o.',
+            'Tente outro nome ou selecione outra região.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF5F6368),

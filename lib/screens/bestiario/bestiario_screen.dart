@@ -494,36 +494,48 @@ class _PokedexScreenState extends State<PokedexScreen> {
           ),
           child: Row(
             children: [
-              if (numeroTexto != null) ...[
-                Text(
-                  numeroTexto,
-                  style: tema.textTheme.titleSmall?.copyWith(
-                    color: cores.onSurfaceVariant,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(width: 10),
-              ],
-              Flexible(
-                fit: FlexFit.loose,
-                child: Text(
-                  criatura.nome,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tema.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
+              Expanded(
+                child: Row(
+                  children: [
+                    if (numeroTexto != null) ...[
+                      Text(
+                        numeroTexto,
+                        style: tema.textTheme.titleSmall?.copyWith(
+                          color: cores.onSurfaceVariant,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    Flexible(
+                      fit: FlexFit.loose,
+                      child: Text(
+                        criatura.nome,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tema.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    if (criatura.tipos.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      for (final tipo in criatura.tipos) ...[
+                        const SizedBox(width: 4),
+                        _buildTipoChip(tipo, cores),
+                      ],
+                    ],
+                  ],
                 ),
               ),
-              if (criatura.tipos.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                for (final tipo in criatura.tipos) ...[
-                  const SizedBox(width: 4),
-                  _buildTipoChip(tipo, cores),
-                ],
-              ],
-              const Spacer(),
-              const Icon(Icons.chevron_right),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 24,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: const Icon(Icons.chevron_right),
+                ),
+              ),
             ],
           ),
         ),

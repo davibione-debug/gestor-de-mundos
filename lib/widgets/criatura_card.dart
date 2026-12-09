@@ -388,9 +388,6 @@ class CriaturaCard extends StatelessWidget {
     );
     final reacaoAtual = Reacao.porNome(criatura.reacao);
 
-    final identificacao =
-        '${criatura.nome}${tipos.isEmpty ? '' : ', ${tipos.join(' / ')}'}';
-
     final reacaoTexto = criatura.nivel == 1
         ? '${reacaoTipica1.nome} ${reacaoTipica1.distribuicao}, '
             '${reacaoTipica2.nome} ${reacaoTipica2.distribuicao}'
@@ -444,30 +441,54 @@ class CriaturaCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 8,
-                          runSpacing: 4,
+                        Row(
                           children: [
-                            Text(
-                              identificacao,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
+                            Expanded(
+                              child: Text(
+                                criatura.nome,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             _nivel(),
                           ],
                         ),
                         const SizedBox(height: 5),
-                        Text(
-                          reacaoTexto,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                tipos.isEmpty ? '—' : tipos.join(' / '),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                reacaoTexto,
+                                textAlign: TextAlign.right,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
