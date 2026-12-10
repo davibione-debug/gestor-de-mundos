@@ -156,21 +156,6 @@ class _ItensScreenState extends State<ItensScreen> {
     }
   }
 
-  Future<void> _editarItem(Item item) async {
-    final resultado = await Navigator.push<Item>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ItemEditarScreen(
-          item: item,
-        ),
-      ),
-    );
-
-    if (resultado != null && mounted) {
-      await _carregarItens();
-    }
-  }
-
   Future<void> _abrirItem(Item item) async {
     final resultado = await Navigator.push<bool>(
       context,
@@ -312,20 +297,6 @@ class _ItensScreenState extends State<ItensScreen> {
           ),
           child: Row(
             children: [
-              Container(
-                width: 45,
-                height: 45,
-                decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.inventory_2_outlined,
-                  color: Colors.orange.shade800,
-                  size: 25,
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,13 +376,6 @@ class _ItensScreenState extends State<ItensScreen> {
                         ),
                       ),
                   ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Editar item',
-                onPressed: () => _editarItem(item),
-                icon: const Icon(
-                  Icons.edit_outlined,
                 ),
               ),
               const Icon(

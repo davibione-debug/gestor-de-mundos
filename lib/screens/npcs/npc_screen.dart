@@ -45,6 +45,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
   List<Criatura> _criaturas = [];
   Future<List<ReferenciaLocalizacaoNPC>>? _localizacoesFuture;
   bool _carregando = true;
+  bool _salvandoItensBatalha = false;
   int? _batalhaId;
 
   static const Color _fundo = Color(0xFFF4F1E8);
@@ -1167,7 +1168,76 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
     );
   }
 
-  Widget _secaoItensNPC(NPC npc) {
+  Future<void> _alterarQuantidadeItem(
+    String nomeItem,
+    int variacao,
+  ) async {
+    if (_salvandoItensBatalha) return;
+
+    _salvandoItensBatalha = true;
+
+    try {
+      final npcs = await _npcsRepository.carregar();
+
+      final indiceNPC = npcs.indexWhere(
+        (personagem) => personagem.id == widget.npcId,
+      );
+
+      if (indiceNPC == -1) {
+        throw StateError('Personagem não encontrado no cadastro.');
+      }
+
+      final cadastro = npcs[indiceNPC];
+      final itens = List<Item>.from(cadastro.itens);
+
+      final indiceItem = itens.indexWhere(
+        (item) => item.nome == nomeItem,
+      );
+
+      if (indiceItem == -1) return;
+
+      final item = itens[indiceItem];
+      final novaQuantidade = item.quantidade + variacao;
+
+      if (novaQuantidade <= 0) {
+        itens.removeAt(indiceItem);
+      } else {
+        itens[indiceItem] = item.copyWith(
+          quantidade: novaQuantidade,
+        );
+      }
+
+      final atualizado = NPC.fromMap({
+        ...cadastro.toMap(),
+        'itens': itens.map((item) => item.toMap()).toList(),
+      });
+
+      npcs[indiceNPC] = atualizado;
+
+      await _npcsRepository.salvarTodos(npcs);
+
+      if (!mounted) return;
+
+      setState(() {
+        _npc = atualizado;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Não foi possível atualizar o inventário: $e'),
+          ),
+        );
+      }
+    } finally {
+      _salvandoItensBatalha = false;
+    }
+  }
+
+  Widget _secaoItensNPC(
+    NPC npc, {
+    required bool emBatalha,
+  }) {
     if (npc.itens.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -1193,10 +1263,35 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
                   subtitle: Text(
                     item.tipo.isEmpty ? item.descricao : item.tipo,
                   ),
-                  trailing: const Icon(
-                    Icons.chevron_right,
-                    color: _textoSecundario,
-                  ),
+                  trailing: emBatalha
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _botaoMedidor(
+                              icone: Icons.remove,
+                              tooltip: 'Usar 1 ${item.nome}',
+                              cor: Colors.red,
+                              onPressed: () => _alterarQuantidadeItem(
+                                item.nome,
+                                -1,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            _botaoMedidor(
+                              icone: Icons.add,
+                              tooltip: 'Adicionar 1 ${item.nome}',
+                              cor: Colors.blue,
+                              onPressed: () => _alterarQuantidadeItem(
+                                item.nome,
+                                1,
+                              ),
+                            ),
+                          ],
+                        )
+                      : const Icon(
+                          Icons.chevron_right,
+                          color: _textoSecundario,
+                        ),
                   onTap: () {
                     Navigator.push(
                       context,
@@ -1548,7 +1643,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
           ],
           if (npc.criaturas.isNotEmpty && npc.itens.isNotEmpty)
             const SizedBox(height: 12),
-          _secaoItensNPC(npc),
+          _secaoItensNPC(npc, emBatalha: batalhaAberta),
           if (npc.itens.isNotEmpty && !batalhaAberta)
             const SizedBox(height: 12),
           if (!batalhaAberta) _secaoLocalizacaoNPC(),

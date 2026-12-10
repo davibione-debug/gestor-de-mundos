@@ -934,10 +934,6 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
             elevation: 0,
             color: const Color(0xFFF8F7F3),
             child: ListTile(
-              leading: const Icon(
-                Icons.inventory_2_outlined,
-                color: _amarelo,
-              ),
               title: Text(
                 item.nome,
                 style: const TextStyle(

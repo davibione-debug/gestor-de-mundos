@@ -445,13 +445,6 @@ class _CriaturaEditarScreenState extends State<CriaturaEditarScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.novo ? 'Adicionar Cadastro' : 'Editar Criatura'),
-        actions: [
-          IconButton(
-            tooltip: 'Salvar',
-            icon: const Icon(Icons.save_outlined),
-            onPressed: _salvar,
-          ),
-        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 30),

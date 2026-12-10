@@ -450,7 +450,7 @@ class CriaturaCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 16,
+                                  fontSize: 22,
                                   fontWeight: FontWeight.w900,
                                 ),
                               ),
@@ -469,7 +469,7 @@ class CriaturaCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 13,
+                                  fontSize: 17,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -493,7 +493,7 @@ class CriaturaCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (criatura.descricao.isNotEmpty) ...[
+                  if (criatura.nivel == 1 && criatura.descricao.isNotEmpty) ...[
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),

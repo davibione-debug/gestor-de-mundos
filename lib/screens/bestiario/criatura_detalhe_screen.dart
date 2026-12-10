@@ -1202,15 +1202,13 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: InkWell(
-                  onTap: widget.origem == OrigemCriatura.treinador
-                      ? () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => ItemDetalheScreen(item: item),
-                            ),
-                          );
-                        }
-                      : null,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ItemDetalheScreen(item: item),
+                      ),
+                    );
+                  },
                   child: Text(
                     item.nome,
                     style: TextStyle(

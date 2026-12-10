@@ -285,7 +285,7 @@ class _MapaScreenState extends State<MapaScreen> {
       case _CategoriaMapa.locais:
         return '$quantidade ${quantidade == 1 ? 'local disponível' : 'locais disponíveis'} para explorar';
       case _CategoriaMapa.eventos:
-        return '$quantidade ${quantidade == 1 ? 'evento disponÃ­vel' : 'eventos disponÃ­veis'}';
+        return '$quantidade ${quantidade == 1 ? 'evento disponível' : 'eventos disponíveis'}';
       case _CategoriaMapa.pontosInteresse:
         return '$quantidade ${quantidade == 1 ? 'ponto de interesse disponÃ­vel' : 'pontos de interesse disponÃ­veis'}';
     }
@@ -302,17 +302,7 @@ class _MapaScreenState extends State<MapaScreen> {
     }
   }
 
-  String get _hintPesquisa {
-    switch (_categoria) {
-      case _CategoriaMapa.locais:
-        return 'Pesquisar local pelo nome...';
-      case _CategoriaMapa.eventos:
-        return 'Pesquisar evento pelo nome...';
-      case _CategoriaMapa.pontosInteresse:
-        return 'Pesquisar ponto de interesse pelo nome...';
-    }
-  }
-
+  String get _hintPesquisa => 'Buscar pelo nome';
   String get _textoNenhumResultado {
     switch (_categoria) {
       case _CategoriaMapa.locais:
@@ -763,23 +753,11 @@ class _MapaScreenState extends State<MapaScreen> {
         ),
         const SizedBox(width: 11),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _tituloCategoria,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1,
-                    ),
-              ),
-              Text(
-                '$quantidade ${quantidade == 1 ? 'resultado encontrado' : 'resultados encontrados'}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF5F6368),
-                    ),
-              ),
-            ],
+          child: Text(
+            '$quantidade ${quantidade == 1 ? 'resultado encontrado' : 'resultados encontrados'}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: const Color(0xFF5F6368),
+                ),
           ),
         ),
       ],
