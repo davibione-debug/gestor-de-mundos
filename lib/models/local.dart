@@ -135,9 +135,7 @@ class Local {
       ),
       eventos: _eventosFromList(mapa['eventos']),
       itens: _itensFromList(mapa['itens']),
-      conexoes: mapa['conexoes'] is List
-          ? List<dynamic>.from(mapa['conexoes'] as List)
-          : _listaStrings(mapa['conexoes']),
+      conexoes: _conexoesFromList(mapa['conexoes']),
     );
   }
 
@@ -552,6 +550,39 @@ class Local {
         .toList();
   }
 
+  static List<Map<String, dynamic>> _conexoesFromList(dynamic valor) {
+    if (valor is! List) return [];
+
+    final resultado = <Map<String, dynamic>>[];
+
+    for (final item in valor) {
+      if (item is Map) {
+        final mapa = Map<String, dynamic>.from(item);
+        final localId = mapa['localId']?.toString();
+        final nome = mapa['nome']?.toString() ?? '';
+        final direcao = mapa['direcao']?.toString() ?? '';
+        final leguas = _int(mapa['leguas']);
+
+        resultado.add({
+          'direcao': direcao,
+          'leguas': leguas,
+          'localId': (localId == null || localId.isEmpty) ? null : localId,
+          'nome': nome,
+        });
+      } else if (item != null) {
+        final texto = item.toString().trim();
+        if (texto.isEmpty || texto == '-') continue;
+        resultado.add({
+          'direcao': '',
+          'leguas': 0,
+          'localId': null,
+          'nome': texto,
+        });
+      }
+    }
+
+    return resultado;
+  }
   static List<String> _listaStrings(
     dynamic valor,
   ) {

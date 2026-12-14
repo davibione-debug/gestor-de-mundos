@@ -7,7 +7,6 @@ import '../../models/evento.dart';
 import '../../models/criatura.dart';
 import '../../models/periodo_dia.dart';
 import '../../models/encontro.dart';
-import '../../models/encontro_npc.dart';
 import '../../geradores/progressao.dart';
 import '../../models/local.dart';
 import '../../models/ponto_interesse.dart';
@@ -199,14 +198,22 @@ class _EventoRegistrosState extends State<_EventoRegistros> {
 
   @override
   Widget build(BuildContext context) {
+    final temCriatura = widget.evento.criatura != null ||
+        widget.evento.encontrosCriaturas.diurno.isNotEmpty ||
+        widget.evento.encontrosCriaturas.noturno.isNotEmpty ||
+        widget.evento.encontrosCriaturas.pesca.isNotEmpty ||
+        widget.evento.encontrosCriaturas.surfe.isNotEmpty;
+    final temAliados = widget.aliados.isNotEmpty;
+    final temInimigos = widget.inimigos.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            _botao('criatura', widget.nomeCriatura),
-            _botao('aliado', widget.nomeAliados),
-            _botao('inimigo', widget.nomeInimigos),
+            if (temCriatura) _botao('criatura', widget.nomeCriatura),
+            if (temAliados) _botao('aliado', widget.nomeAliados),
+            if (temInimigos) _botao('inimigo', widget.nomeInimigos),
           ],
         ),
         if (_selecionado != null) ...[
@@ -532,9 +539,19 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _borda),
+        color: const Color(0xFFFDFAF4),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: const Color(0xFF263F50),
+          width: 2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A000000),
+            offset: Offset(0, 3),
+            blurRadius: 0,
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -634,7 +651,10 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
     List<dynamic> locais,
     BuildContext context,
   ) {
-    final resultado = <Widget>[];
+    final locaisEncontrados = <Widget>[];
+    final pontosEncontrados = <Widget>[];
+    final idsLocais = <String>{};
+    final idsPontos = <String>{};
 
     bool corresponde(dynamic valor) {
       if (valor is! Map) return false;
@@ -669,86 +689,98 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
       final eventos = mapa['eventos'];
 
       if (eventos is List && eventos.any(corresponde)) {
-        resultado.add(
-          Wrap(
-            children: [
-              const Text('Local: '),
-              link(
-                item.nome,
-                () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => LocalScreen(local: item),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        );
-      }
-
-      final pontos = mapa['pontosInteresse'];
-      if (pontos is List) {
-        for (final pontoMapa in pontos) {
-          if (pontoMapa is! Map) continue;
-
-          final eventosPonto = pontoMapa['eventos'];
-          if (eventosPonto is! List || !eventosPonto.any(corresponde)) {
-            continue;
-          }
-
-          final idPonto = pontoMapa['id']?.toString();
-          PontoInteresse? pontoEncontrado;
-
-          for (final ponto in item.pontosInteresse) {
-            if (ponto.id == idPonto) {
-              pontoEncontrado = ponto;
-              break;
-            }
-          }
-
-          if (pontoEncontrado == null) continue;
-
-          resultado.add(
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Text('Ponto de Interesse: '),
-                link(
-                  pontoEncontrado.nome,
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => PontoInteresseScreen(
-                          localId: item.id,
-                          local: item,
-                          ponto: pontoEncontrado!,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const Text(' (Local: '),
-                link(
-                  item.nome,
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => LocalScreen(local: item),
-                      ),
-                    );
-                  },
-                ),
-                const Text(')'),
-              ],
+        if (idsLocais.add(item.id)) {
+          locaisEncontrados.add(
+            link(
+              item.nome,
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => LocalScreen(local: item),
+                  ),
+                );
+              },
             ),
           );
         }
       }
+
+      final pontos = mapa['pontosInteresse'];
+      if (pontos is! List) continue;
+
+      for (final pontoMapa in pontos) {
+        if (pontoMapa is! Map) continue;
+
+        final eventosPonto = pontoMapa['eventos'];
+        if (eventosPonto is! List || !eventosPonto.any(corresponde)) {
+          continue;
+        }
+
+        final idPonto = pontoMapa['id']?.toString();
+        PontoInteresse? pontoEncontrado;
+
+        for (final ponto in item.pontosInteresse) {
+          if (ponto.id == idPonto) {
+            pontoEncontrado = ponto;
+            break;
+          }
+        }
+
+        if (pontoEncontrado == null || !idsPontos.add(pontoEncontrado.id)) {
+          continue;
+        }
+
+        pontosEncontrados.add(
+          link(
+            pontoEncontrado.nome,
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => PontoInteresseScreen(
+                    localId: item.id,
+                    local: item,
+                    ponto: pontoEncontrado!,
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      }
+    }
+
+    final resultado = <Widget>[];
+
+    if (locaisEncontrados.isNotEmpty) {
+      resultado.add(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('Local: '),
+            for (int i = 0; i < locaisEncontrados.length; i++) ...[
+              if (i > 0) const Text(', '),
+              locaisEncontrados[i],
+            ],
+          ],
+        ),
+      );
+    }
+
+    if (pontosEncontrados.isNotEmpty) {
+      resultado.add(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('Ponto de Interesse: '),
+            for (int i = 0; i < pontosEncontrados.length; i++) ...[
+              if (i > 0) const Text(', '),
+              pontosEncontrados[i],
+            ],
+          ],
+        ),
+      );
     }
 
     return resultado;
@@ -884,14 +916,17 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: _card,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: _borda),
+                    color: const Color(0xFFDCEEF0), // Fundo pastel
+                    borderRadius: BorderRadius.circular(17),
+                    border: Border.all(
+                      color: const Color(0xFF263F50),
+                      width: 2,
+                    ),
                     boxShadow: const [
                       BoxShadow(
-                        blurRadius: 10,
+                        color: Color(0x33000000),
                         offset: Offset(0, 4),
-                        color: Color(0x18000000),
+                        blurRadius: 0,
                       ),
                     ],
                   ),
@@ -905,8 +940,12 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                             width: 54,
                             height: 54,
                             decoration: BoxDecoration(
-                              color: _laranja,
+                              color: const Color(0xFFFFD600), // Amarelo
                               borderRadius: BorderRadius.circular(15),
+                              border: Border.all(
+                                color: const Color(0xFFB88600),
+                                width: 2,
+                              ),
                             ),
                             child: const Icon(
                               Icons.warning_amber_rounded,
@@ -920,7 +959,7 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                               _eventoAtual.nome,
                               style: const TextStyle(
                                 fontSize: 27,
-                                color: _texto,
+                                color: Color(0xFF172F3D),
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -989,21 +1028,6 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                       valor:
                           '${_eventoAtual.nivelMinCriatura} – ${_eventoAtual.nivelMaxCriatura}',
                       cor: _azul),
-                _secaoTitulo('Gerador de encontros', Icons.casino_outlined),
-                SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () => _abrirGerador(
-                        nomeCriatura: nomeCriatura,
-                        nomeAliados: nomeAliados,
-                        nomeInimigos: nomeInimigos,
-                      ),
-                      icon: const Icon(Icons.casino),
-                      label: const Text('Gerar encontro'),
-                      style: FilledButton.styleFrom(
-                          backgroundColor: _vermelho,
-                          foregroundColor: Colors.white),
-                    )),
                 if (temRegistros) ...[
                   _secaoTitulo('Encontros', Icons.groups_outlined),
                   _EventoRegistros(
@@ -1036,6 +1060,23 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                       );
                     },
                   ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => _abrirGerador(
+                        nomeCriatura: nomeCriatura,
+                        nomeAliados: nomeAliados,
+                        nomeInimigos: nomeInimigos,
+                      ),
+                      icon: const Icon(Icons.casino),
+                      label: const Text('Gerar encontro'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _vermelho,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ),
                 ],
                 if (_eventoAtual.itens.isNotEmpty) ...[
                   _secaoTitulo('Itens', Icons.inventory_2_outlined),
@@ -1044,9 +1085,12 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: const Color(0xFFD8D3C7)),
-                        borderRadius: BorderRadius.circular(10),
+                        color: const Color(0xFFFDFAF4),
+                        border: Border.all(
+                          color: const Color(0xFF263F50),
+                          width: 2,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1110,9 +1154,19 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: _card,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: _borda),
+                      color: const Color(0xFFFDFAF4),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                        color: const Color(0xFF263F50),
+                        width: 2,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x1A000000),
+                          offset: Offset(0, 3),
+                          blurRadius: 0,
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

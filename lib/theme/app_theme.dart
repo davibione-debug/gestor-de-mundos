@@ -38,17 +38,17 @@ class AppTheme {
       // ==========================================================
 
       appBarTheme: const AppBarTheme(
-        backgroundColor: PTColors.primary,
+        backgroundColor: Color(0xFF172B3B), // Azul escuro do menu
         foregroundColor: PTColors.white,
         elevation: 0,
-        scrolledUnderElevation: 2,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         toolbarHeight: 64,
         titleTextStyle: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
           color: PTColors.white,
-          letterSpacing: 0.2,
+          letterSpacing: 0.3,
         ),
         iconTheme: IconThemeData(
           color: PTColors.white,

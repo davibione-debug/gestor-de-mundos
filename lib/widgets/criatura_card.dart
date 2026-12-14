@@ -395,16 +395,17 @@ class CriaturaCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: PTColors.surface,
-        borderRadius: BorderRadius.circular(15),
+        color: const Color(0xFFFDFAF4), // Fundo bege claro
+        borderRadius: BorderRadius.circular(17),
         border: Border.all(
-          color: PTColors.border,
+          color: const Color(0xFF263F50), // Borda escura
+          width: 2,
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: PTColors.shadowLight,
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Color(0x33000000), // Sombra sólida
+            offset: Offset(0, 4),
+            blurRadius: 0,
           ),
         ],
       ),
@@ -432,10 +433,11 @@ class CriaturaCard extends StatelessWidget {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: PTColors.fire,
+                      color: const Color(0xFF263F50), // Azul escuro do menu
                       borderRadius: BorderRadius.circular(9),
                       border: Border.all(
-                        color: PTColors.fire.withValues(alpha: 0.7),
+                        color: const Color(0xFF172F3D),
+                        width: 2,
                       ),
                     ),
                     child: Column(
@@ -464,7 +466,10 @@ class CriaturaCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                tipos.isEmpty ? '—' : tipos.join(' / '),
+                                [
+                                  tipos.isEmpty ? '—' : tipos.join(' / '),
+                                  if (criatura.lendario) 'Lendário',
+                                ].join(' '),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(

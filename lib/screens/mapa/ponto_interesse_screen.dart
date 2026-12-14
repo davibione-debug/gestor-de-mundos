@@ -12,6 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../bestiario/criatura_detalhe_screen.dart';
 import '../itens/item_detalhe_screen.dart';
 import '../npcs/npc_screen.dart';
+import 'ponto_interesse_edit_screen.dart';
+import 'local_screen.dart';
 import '../../models/encontro.dart';
 import '../../models/grupo.dart';
 
@@ -49,12 +51,14 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
   String _menuAliados = 'Aliados';
   String _menuInimigos = 'Inimigos';
   late PontoInteresse _pontoAtual;
+  List<Local> _locaisDoPonto = [];
   @override
   void initState() {
     super.initState();
 
     _pontoAtual = widget.ponto;
 
+    _carregarNomesLocais();
     _carregarNomesConfigurados();
   }
 
@@ -66,6 +70,31 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
       _menuAliados = prefs.getString('menu_aliados') ?? 'Aliados';
       _menuInimigos = prefs.getString('menu_inimigos') ?? 'Inimigos';
     });
+  }
+
+  Future<void> _carregarNomesLocais() async {
+    final locais = await _repository.carregar();
+    final encontrados = <Local>[];
+    final idAlvo = _pontoAtual.id.toString();
+    for (final local in locais) {
+      final achouNoModel = local.pontosInteresse.any((p) => p.id.toString() == idAlvo);
+      bool achouNoMap = false;
+      if (!achouNoModel) {
+        final mapa = local.toMap();
+        final pontos = mapa['pontosInteresse'] ?? mapa['pontos_interesse'];
+        if (pontos is List) {
+          achouNoMap = pontos.any((p) {
+            if (p is! Map) return false;
+            return p['id']?.toString() == idAlvo || p['cadastroBaseId']?.toString() == idAlvo;
+          });
+        }
+      }
+      if ((achouNoModel || achouNoMap) && !encontrados.any((l) => l.id == local.id)) {
+        encontrados.add(local);
+      }
+    }
+    if (!mounted) return;
+    setState(() => _locaisDoPonto = encontrados);
   }
 
   Future<bool> _confirmarExclusao({
@@ -97,6 +126,30 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
     );
 
     return resultado == true;
+  }
+
+  Future<void> _editarPonto() async {
+    final resultado = await Navigator.push<PontoInteresse>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PontoInteresseEditScreen(
+          ponto: _pontoAtual,
+        ),
+      ),
+    );
+
+    if (resultado == null || !mounted) return;
+
+    await _repository.salvarPontoInteresse(
+      widget.localId,
+      resultado,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _pontoAtual = resultado;
+    });
   }
 
   Future<void> _excluirPonto() async {
@@ -215,8 +268,32 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
   List<PeriodoDia> get _periodosDisponiveis => PeriodoDia.values;
 
   Future<void> _abrirGerador() async {
+    final c = _pontoAtual.encontrosCriaturas;
+    final a = _pontoAtual.encontrosAliados;
+    final i = _pontoAtual.encontrosInimigos;
+
+    final tiposDisponiveis = <String>[
+      if (c.diurno.isNotEmpty ||
+          c.noturno.isNotEmpty ||
+          c.pesca.isNotEmpty ||
+          c.surfe.isNotEmpty)
+        'Criatura',
+      if (a.diurno.isNotEmpty ||
+          a.noturno.isNotEmpty ||
+          a.pesca.isNotEmpty ||
+          a.surfe.isNotEmpty)
+        'Aliado',
+      if (i.diurno.isNotEmpty ||
+          i.noturno.isNotEmpty ||
+          i.pesca.isNotEmpty ||
+          i.surfe.isNotEmpty)
+        'Inimigo',
+    ];
+
+    if (tiposDisponiveis.isEmpty) return;
+
     String periodoTexto = 'Qualquer';
-    String tipoEncontro = 'Criatura';
+    String tipoEncontro = tiposDisponiveis.first;
 
     await showDialog<void>(
       context: context,
@@ -254,18 +331,17 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
                         border: OutlineInputBorder(),
                       ),
                       items: [
-                        DropdownMenuItem(
-                          value: 'Criatura',
-                          child: Text(_nomeCriatura),
-                        ),
-                        DropdownMenuItem(
-                          value: 'Aliado',
-                          child: Text(_menuAliados),
-                        ),
-                        DropdownMenuItem(
-                          value: 'Inimigo',
-                          child: Text(_menuInimigos),
-                        ),
+                        for (final tipo in tiposDisponiveis)
+                          DropdownMenuItem<String>(
+                            value: tipo,
+                            child: Text(
+                              tipo == 'Criatura'
+                                  ? _nomeCriatura
+                                  : tipo == 'Aliado'
+                                      ? _menuAliados
+                                      : _menuInimigos,
+                            ),
+                          ),
                       ],
                       onChanged: (v) {
                         if (v == null) return;
@@ -477,11 +553,19 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _card,
-        borderRadius: BorderRadius.circular(18),
+        color: const Color(0xFFFDFAF4), // Fundo bege
+        borderRadius: BorderRadius.circular(17),
         border: Border.all(
-          color: _borda,
+          color: const Color(0xFF263F50), // Borda escura
+          width: 2,
         ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A000000), // Sombra sólida
+            offset: Offset(0, 3),
+            blurRadius: 0,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,16 +652,41 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
     );
   }
 
+  Widget _buildLocalizacao() {
+    if (_locaisDoPonto.isEmpty) return const SizedBox.shrink();
+    return _secao(
+      'Localização',
+      Icons.place_outlined,
+      _vermelho,
+      [
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('Local: '),
+            for (int i = 0; i < _locaisDoPonto.length; i++) ...[
+              if (i > 0) const Text(', '),
+              InkWell(
+                onTap: () {
+                  Navigator.push(context, MaterialPageRoute<void>(builder: (_) => LocalScreen(local: _locaisDoPonto[i])));
+                },
+                child: Text(
+                  _locaisDoPonto[i].nome,
+                  style: const TextStyle(color: Colors.blue, decoration: TextDecoration.underline, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildCaracteristicas() {
-    final temLocalizacao = _pontoAtual.localizacao.trim().isNotEmpty;
     final temDescricao = _pontoAtual.descricao.trim().isNotEmpty;
     final temNiveis =
         _pontoAtual.nivelMinCriatura > 0 || _pontoAtual.nivelMaxCriatura > 0;
 
-    if (!temDescricao &&
-        !temLocalizacao &&
-        !temNiveis &&
-        _pontoAtual.efeitos.trim().isEmpty) {
+    if (!temDescricao && !temNiveis && _pontoAtual.efeitos.trim().isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -591,12 +700,6 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
             'Descrição',
             _pontoAtual.descricao,
             Icons.notes_outlined,
-          ),
-        if (temLocalizacao)
-          _linhaInformacao(
-            'Localização',
-            _pontoAtual.localizacao,
-            Icons.location_on_outlined,
           ),
         if (_pontoAtual.efeitos.trim().isNotEmpty)
           _linhaInformacao(
@@ -621,12 +724,14 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
       ..._pontoAtual.encontrosCriaturas.pesca,
       ..._pontoAtual.encontrosCriaturas.surfe,
     ];
+
     final listaAliados = [
       ..._pontoAtual.encontrosAliados.diurno,
       ..._pontoAtual.encontrosAliados.noturno,
       ..._pontoAtual.encontrosAliados.pesca,
       ..._pontoAtual.encontrosAliados.surfe,
     ];
+
     final listaInimigos = [
       ..._pontoAtual.encontrosInimigos.diurno,
       ..._pontoAtual.encontrosInimigos.noturno,
@@ -634,13 +739,13 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
       ..._pontoAtual.encontrosInimigos.surfe,
     ];
 
-    final temDado = _pontoAtual.dadoEncontros.trim().isNotEmpty;
-    if (!temDado &&
-        listaCriaturas.isEmpty &&
+    if (listaCriaturas.isEmpty &&
         listaAliados.isEmpty &&
         listaInimigos.isEmpty) {
       return const SizedBox.shrink();
     }
+
+    final temDado = _pontoAtual.dadoEncontros.trim().isNotEmpty;
 
     return _secao(
       'Encontros',
@@ -653,9 +758,12 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
             padding: const EdgeInsets.all(12),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8F7F3),
+              color: const Color(0xFFFDFAF4),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _borda),
+              border: Border.all(
+                color: const Color(0xFF263F50),
+                width: 2,
+              ),
             ),
             child: Row(
               children: [
@@ -667,29 +775,35 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
           ),
         Row(
           children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () =>
-                    _mostrarEncontrosDialog(listaCriaturas, tipo: 'criatura'),
-                child: Text(_nomeCriatura),
+            if (listaCriaturas.isNotEmpty)
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () =>
+                      _mostrarEncontrosDialog(listaCriaturas, tipo: 'criatura'),
+                  child: Text(_nomeCriatura),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () =>
-                    _mostrarEncontrosDialog(listaAliados, tipo: 'aliado'),
-                child: Text(_menuAliados),
+            if (listaCriaturas.isNotEmpty && listaAliados.isNotEmpty)
+              const SizedBox(width: 8),
+            if (listaAliados.isNotEmpty)
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () =>
+                      _mostrarEncontrosDialog(listaAliados, tipo: 'aliado'),
+                  child: Text(_menuAliados),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () =>
-                    _mostrarEncontrosDialog(listaInimigos, tipo: 'inimigo'),
-                child: Text(_menuInimigos),
+            if ((listaCriaturas.isNotEmpty || listaAliados.isNotEmpty) &&
+                listaInimigos.isNotEmpty)
+              const SizedBox(width: 8),
+            if (listaInimigos.isNotEmpty)
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () =>
+                      _mostrarEncontrosDialog(listaInimigos, tipo: 'inimigo'),
+                  child: Text(_menuInimigos),
+                ),
               ),
-            ),
           ],
         ),
       ],
@@ -824,9 +938,12 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: _borda),
+                          color: const Color(0xFFFDFAF4),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFF263F50),
+                            width: 2,
+                          ),
                         ),
                         child: Text(
                           nome,
@@ -867,9 +984,12 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
             padding: const EdgeInsets.all(12),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8F7F3),
+              color: const Color(0xFFFDFAF4),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _borda),
+              border: Border.all(
+                color: const Color(0xFF263F50),
+                width: 2,
+              ),
             ),
             child: Row(
               children: [
@@ -880,9 +1000,16 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
             ),
           ),
         ..._pontoAtual.eventos.map(
-          (evento) => Card(
-            elevation: 0,
-            color: const Color(0xFFF8F7F3),
+          (evento) => Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFDFAF4),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: const Color(0xFF263F50),
+                width: 2,
+              ),
+            ),
             child: ListTile(
               leading: const Icon(
                 Icons.warning_amber_rounded,
@@ -969,7 +1096,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
   @override
   Widget build(BuildContext context) {
     final possuiInformacoes = _pontoAtual.descricao.trim().isNotEmpty ||
-        _pontoAtual.localizacao.trim().isNotEmpty ||
+        _locaisDoPonto.isNotEmpty ||
         _pontoAtual.itens.isNotEmpty ||
         _pontoAtual.eventos.isNotEmpty;
 
@@ -997,6 +1124,11 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
           ),
           actions: [
             IconButton(
+              tooltip: 'Editar ponto de interesse',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: _editarPonto,
+            ),
+            IconButton(
               tooltip: 'Excluir ponto de interesse',
               icon: const Icon(
                 Icons.delete_outline,
@@ -1018,9 +1150,19 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: _card,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: _borda),
+                  color: const Color(0xFFDCEEF0), // Fundo pastel
+                  borderRadius: BorderRadius.circular(17),
+                  border: Border.all(
+                    color: const Color(0xFF263F50),
+                    width: 2,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x33000000),
+                      offset: Offset(0, 4),
+                      blurRadius: 0,
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [
@@ -1028,8 +1170,12 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(
-                        color: _azul,
+                        color: const Color(0xFFFFD600), // Amarelo
                         borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: const Color(0xFFB88600),
+                          width: 2,
+                        ),
                       ),
                       child: const Icon(
                         Icons.place,
@@ -1051,6 +1197,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
                   ],
                 ),
               ),
+            _buildLocalizacao(),
             _buildCaracteristicas(),
             _buildEncontros(),
             if (_temEncontros)

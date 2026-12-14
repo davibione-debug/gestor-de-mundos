@@ -177,19 +177,22 @@ class _ItensScreenState extends State<ItensScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
-        14,
-        12,
-        14,
-        14,
-      ),
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          bottom: BorderSide(
-            color: Colors.grey.shade300,
-          ),
+        color: const Color(0xFFFDFAF4), // Fundo bege claro
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: const Color(0xFF263F50),
+          width: 2,
         ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A000000),
+            offset: Offset(0, 3),
+            blurRadius: 0,
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -197,7 +200,7 @@ class _ItensScreenState extends State<ItensScreen> {
             children: [
               Icon(
                 Icons.inventory_2_outlined,
-                color: Colors.orange.shade800,
+                color: const Color(0xFFE07A32),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -280,20 +283,32 @@ class _ItensScreenState extends State<ItensScreen> {
   }
 
   Widget _buildItem(Item item) {
-    return Card(
-      margin: const EdgeInsets.only(
-        bottom: 9,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFDCEEF0), // Fundo pastel
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: const Color(0xFF263F50),
+          width: 2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            offset: Offset(0, 4),
+            blurRadius: 0,
+          ),
+        ],
       ),
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
       child: InkWell(
+        borderRadius: BorderRadius.circular(17),
         onTap: () => _abrirItem(item),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            13,
-            12,
-            7,
-            12,
+            14,
+            14,
+            10,
+            14,
           ),
           child: Row(
             children: [

@@ -451,6 +451,9 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
     mapa['descricao'] = _descricaoController.text.trim();
     mapa['leguas'] = int.tryParse(_leguasController.text.trim()) ?? 0;
     mapa['terreno'] = _terrenoController.text.trim();
+    final nomesPorId = <String, String>{
+      for (final l in _locaisConexao) l.id: l.nome,
+    };
     mapa['conexoes'] = <dynamic>[
       ..._localAtual.conexoes.whereType<String>(),
       ..._conexoesEdicao.map(
@@ -458,6 +461,9 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
           'direcao': conexao.direcao,
           'leguas': int.tryParse(conexao.leguasController.text.trim()) ?? 0,
           'localId': conexao.localId,
+          'nome': conexao.localId == null
+              ? ''
+              : (nomesPorId[conexao.localId] ?? ''),
         },
       ),
     ];
@@ -2116,13 +2122,6 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
               fontWeight: FontWeight.w700,
             ),
           ),
-          actions: [
-            IconButton(
-              tooltip: 'Salvar',
-              icon: const Icon(Icons.save_outlined),
-              onPressed: _salvar,
-            ),
-          ],
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -2250,6 +2249,27 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
             _buildEventos(),
             _buildPontos(),
             _buildItens(),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _salvar,
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('Salvar'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _vermelho,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(56),
+                  textStyle: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

@@ -13,7 +13,7 @@ class PTColors {
   // ============================================================
 
   /// Fundo principal das telas.
-  static const Color background = Color(0xFFF8F3E9);
+  static const Color background = Color(0xFFF4F1E8);
 
   /// Fundo de cards, menus e superfícies.
   static const Color surface = Color(0xFFFFFFFF);
@@ -38,7 +38,7 @@ class PTColors {
   // ============================================================
 
   /// Azul principal da identidade visual.
-  static const Color primary = Color(0xFF173E73);
+  static const Color primary = Color(0xFF172B3B);
 
   /// Azul secundário para botões e destaques.
   static const Color secondary = Color(0xFF2F5EA8);

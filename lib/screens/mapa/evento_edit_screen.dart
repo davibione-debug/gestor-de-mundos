@@ -219,9 +219,16 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
     required VoidCallback onEditar,
     required VoidCallback onExcluir,
   }) {
-    return Card(
-      elevation: 0,
-      color: const Color(0xFFF8F7F3),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFDFAF4),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFF263F50),
+          width: 2,
+        ),
+      ),
       child: ListTile(
         leading: Icon(icone, color: cor),
         title: Text(
@@ -640,18 +647,38 @@ class _EventoEditScreenState extends State<EventoEditScreen> {
   }
 
   Widget _secao(String titulo, List<Widget> filhos) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(titulo, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 14),
-            ...filhos,
-          ],
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFDFAF4), // Fundo bege
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: const Color(0xFF263F50), // Borda escura
+          width: 2,
         ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A000000), // Sombra sólida
+            offset: Offset(0, 3),
+            blurRadius: 0,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            titulo,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF172F3D),
+            ),
+          ),
+          const SizedBox(height: 14),
+          ...filhos,
+        ],
       ),
     );
   }

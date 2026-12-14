@@ -33,6 +33,9 @@ class LocalScreen extends StatefulWidget {
 }
 
 class _LocalScreenState extends State<LocalScreen> {
+  String _normalizar(String texto) {
+    return texto.trim().toLowerCase().replaceAll(RegExp(r"[áàâãä]"), "a").replaceAll(RegExp(r"[éèêë]"), "e").replaceAll(RegExp(r"[íìîï]"), "i").replaceAll(RegExp(r"[óòôõö]"), "o").replaceAll(RegExp(r"[úùûü]"), "u").replaceAll("ç", "c").replaceAll("ñ", "n").replaceAll(RegExp(r"[^a-z0-9]"), "");
+  }
   final Random _random = Random();
   final LocaisRepository _repository = LocaisRepository();
 
@@ -302,29 +305,25 @@ class _LocalScreenState extends State<LocalScreen> {
 
     if (_local.encontros.diurno.isNotEmpty ||
         _local.treinadores.diurno.isNotEmpty ||
-        _local.rockets.diurno.isNotEmpty ||
-        _local.dadoEncontroDiurno.trim().isNotEmpty) {
+        _local.rockets.diurno.isNotEmpty) {
       modalidades.add('Diurno');
     }
 
     if (_local.encontros.noturno.isNotEmpty ||
         _local.treinadores.noturno.isNotEmpty ||
-        _local.rockets.noturno.isNotEmpty ||
-        _local.dadoEncontroNoturno.trim().isNotEmpty) {
+        _local.rockets.noturno.isNotEmpty) {
       modalidades.add('Noturno');
     }
 
     if (_local.encontros.pesca.isNotEmpty ||
         _local.treinadores.pesca.isNotEmpty ||
-        _local.rockets.pesca.isNotEmpty ||
-        _local.dadoEncontroPesca.trim().isNotEmpty) {
+        _local.rockets.pesca.isNotEmpty) {
       modalidades.add('Pesca');
     }
 
     if (_local.encontros.surfe.isNotEmpty ||
         _local.treinadores.surfe.isNotEmpty ||
-        _local.rockets.surfe.isNotEmpty ||
-        _local.dadoEncontroSurfe.trim().isNotEmpty) {
+        _local.rockets.surfe.isNotEmpty) {
       modalidades.add('Aquático');
     }
 
@@ -1082,16 +1081,19 @@ class _LocalScreenState extends State<LocalScreen> {
     final local = _local;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _borda),
+        color: const Color(0xFFDCEEF0), // Fundo pastel
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: const Color(0xFF263F50), // Borda escura
+          width: 2,
+        ),
         boxShadow: const [
           BoxShadow(
-            blurRadius: 10,
+            color: Color(0x33000000), // Sombra sólida
             offset: Offset(0, 4),
-            color: Color(0x18000000),
+            blurRadius: 0,
           ),
         ],
       ),
@@ -1105,15 +1107,12 @@ class _LocalScreenState extends State<LocalScreen> {
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(
-                  color: _vermelho,
+                  color: const Color(0xFFFFD600), // Amarelo do menu
                   borderRadius: BorderRadius.circular(15),
-                  boxShadow: const [
-                    BoxShadow(
-                      blurRadius: 7,
-                      offset: Offset(0, 3),
-                      color: Color(0x30000000),
-                    ),
-                  ],
+                  border: Border.all(
+                    color: const Color(0xFFB88600),
+                    width: 3,
+                  ),
                 ),
                 child: const Icon(
                   Icons.location_on,
@@ -1130,7 +1129,7 @@ class _LocalScreenState extends State<LocalScreen> {
                       local.nome,
                       style: const TextStyle(
                         fontSize: 27,
-                        color: _texto,
+                        color: Color(0xFF172F3D),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -1222,24 +1221,22 @@ class _LocalScreenState extends State<LocalScreen> {
 
     Widget linhaConexao(dynamic conexao) {
       final leguas = (conexao['leguas'] ?? 0).toString().padLeft(2, '0');
-      final localId = conexao['localId'];
-      debugPrint('[DEBUG CONEXAO] localId=$localId');
+      final localId = conexao['localId']?.toString();
+      final nomeSalvo = (conexao['nome'] ?? '').toString();
 
       Local? localDestino;
-      var destino = 'Destino não encontrado';
-
-      debugPrint(
-          '[DEBUG CONEXAO] Procurando em ${_locaisConexaoCache.length} locais:');
-      for (final l in _locaisConexaoCache) {
-        debugPrint('[DEBUG CONEXAO]   local.id=${l.id} nome=${l.nome}');
-      }
-      for (final local in _locaisConexaoCache) {
-        if (local.id.toString() == localId.toString()) {
-          localDestino = local;
-          destino = local.nome;
-          break;
+      if (localId != null && localId.isNotEmpty) {
+        for (final local in _locaisConexaoCache) {
+          if (local.id.toString() == localId || _normalizar(local.id.toString()) == _normalizar(localId)) {
+            localDestino = local;
+            break;
+          }
         }
       }
+
+      final linkavel = localDestino != null;
+      final destino = localDestino?.nome ??
+          (nomeSalvo.isNotEmpty ? nomeSalvo : 'Destino não encontrado');
 
       return Card(
         margin: const EdgeInsets.only(top: 8),
@@ -1258,9 +1255,8 @@ class _LocalScreenState extends State<LocalScreen> {
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
                   child: InkWell(
-                    onTap: localDestino == null
-                        ? null
-                        : () {
+                    onTap: linkavel
+                        ? () {
                             Navigator.push(
                               context,
                               MaterialPageRoute<void>(
@@ -1269,13 +1265,16 @@ class _LocalScreenState extends State<LocalScreen> {
                                 ),
                               ),
                             );
-                          },
+                          }
+                        : null,
                     child: Text(
                       destino,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        color: _azul,
-                        decoration: TextDecoration.underline,
+                        color: linkavel ? _azul : _texto,
+                        decoration: linkavel
+                            ? TextDecoration.underline
+                            : TextDecoration.none,
                       ),
                     ),
                   ),
@@ -1321,11 +1320,21 @@ class _LocalScreenState extends State<LocalScreen> {
     final local = _local;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _cardSuave,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: _borda),
+        color: const Color(0xFFFDFAF4), // Fundo bege claro
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: const Color(0xFF263F50),
+          width: 2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A000000),
+            offset: Offset(0, 3),
+            blurRadius: 0,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1555,7 +1564,7 @@ class _LocalScreenState extends State<LocalScreen> {
     final temTreinadores = treinadores.isNotEmpty;
     final temRockets = rockets.isNotEmpty;
 
-    if (!temDado && !temCriatura && !temTreinadores && !temRockets) {
+    if (!temCriatura && !temTreinadores && !temRockets) {
       return const SizedBox.shrink();
     }
 
@@ -1654,32 +1663,36 @@ class _LocalScreenState extends State<LocalScreen> {
           ],
           Row(
             children: [
-              Expanded(
-                child: _botaoListaEncontro(
-                  titulo: _nomeCriatura,
-                  icone: Icons.pets_outlined,
-                  itens: criaturas,
-                  criaturas: true,
+              if (temCriatura)
+                Expanded(
+                  child: _botaoListaEncontro(
+                    titulo: _nomeCriatura,
+                    icone: Icons.pets_outlined,
+                    itens: criaturas,
+                    criaturas: true,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: _botaoListaEncontro(
-                  titulo: _menuAliados,
-                  icone: Icons.groups_outlined,
-                  itens: treinadores,
-                  criaturas: false,
+              if (temCriatura && (temTreinadores || temRockets))
+                const SizedBox(width: 6),
+              if (temTreinadores)
+                Expanded(
+                  child: _botaoListaEncontro(
+                    titulo: _menuAliados,
+                    icone: Icons.groups_outlined,
+                    itens: treinadores,
+                    criaturas: false,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: _botaoListaEncontro(
-                  titulo: _menuInimigos,
-                  icone: Icons.shield_outlined,
-                  itens: rockets,
-                  criaturas: false,
+              if (temTreinadores && temRockets) const SizedBox(width: 6),
+              if (temRockets)
+                Expanded(
+                  child: _botaoListaEncontro(
+                    titulo: _menuInimigos,
+                    icone: Icons.shield_outlined,
+                    itens: rockets,
+                    criaturas: false,
+                  ),
                 ),
-              ),
             ],
           ),
         ],
@@ -1785,18 +1798,6 @@ class _LocalScreenState extends State<LocalScreen> {
               side: const BorderSide(color: _borda),
             ),
             child: ListTile(
-              leading: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: _amarelo.withAlpha(35),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(
-                  Icons.inventory_2_outlined,
-                  color: _amarelo,
-                ),
-              ),
               title: Text(
                 '${item.nome} x${item.quantidade} = Légua ${item.localizacao.trim().isEmpty ? '—' : item.localizacao.trim()}',
                 style: const TextStyle(
@@ -1810,7 +1811,6 @@ class _LocalScreenState extends State<LocalScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-              trailing: const Icon(Icons.chevron_right, color: _azul),
               onTap: () => _abrirItemBase(item),
             ),
           ),
@@ -1845,18 +1845,6 @@ class _LocalScreenState extends State<LocalScreen> {
               ),
             ),
             child: ListTile(
-              leading: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: _azul.withAlpha(22),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(
-                  Icons.place_outlined,
-                  color: _azul,
-                ),
-              ),
               title: Text(
                 'L\u00E9gua ${ponto.leguas}: ${ponto.nome}',
                 style: const TextStyle(
@@ -1907,26 +1895,11 @@ class _LocalScreenState extends State<LocalScreen> {
                 color: _borda,
               ),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 1),
-                  child: Icon(
-                    Icons.casino_outlined,
-                    color: _laranja,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _local.dadoEventos.trim(),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
+            child: Text(
+              _local.dadoEventos.trim(),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ...eventos.map(
@@ -1941,18 +1914,6 @@ class _LocalScreenState extends State<LocalScreen> {
               ),
             ),
             child: ListTile(
-              leading: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: _laranja.withAlpha(22),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(
-                  Icons.warning_amber_rounded,
-                  color: _laranja,
-                ),
-              ),
               title: Text(
                 evento.nome,
                 style: const TextStyle(
@@ -1984,6 +1945,7 @@ class _LocalScreenState extends State<LocalScreen> {
     BuildContext context,
   ) {
     final local = _local;
+    final temEncontros = _modalidadesDisponiveis().isNotEmpty;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -2042,71 +2004,73 @@ class _LocalScreenState extends State<LocalScreen> {
             const SizedBox(height: 12),
             _informacoesLocal(),
             _buildConexoes(),
-            _tituloSecao(
-              'Encontros',
-              Icons.casino_outlined,
-            ),
-            _secaoEncontro(
-              titulo: 'Encontro Diurno',
-              dado: local.dadoEncontroDiurno,
-              criaturas: local.encontros.diurno,
-              treinadores: local.treinadores.diurno,
-              rockets: local.rockets.diurno,
-            ),
-            _secaoEncontro(
-              titulo: 'Encontro Noturno',
-              dado: local.dadoEncontroNoturno,
-              criaturas: local.encontros.noturno,
-              treinadores: local.treinadores.noturno,
-              rockets: local.rockets.noturno,
-            ),
-            _secaoEncontro(
-              titulo: 'Encontro Pesca',
-              dado: local.dadoEncontroPesca,
-              criaturas: local.encontros.pesca,
-              treinadores: local.treinadores.pesca,
-              rockets: local.rockets.pesca,
-            ),
-            _secaoEncontro(
-              titulo: 'Encontro Aquático',
-              dado: local.dadoEncontroSurfe,
-              criaturas: local.encontros.surfe,
-              treinadores: local.treinadores.surfe,
-              rockets: local.rockets.surfe,
-            ),
-            const SizedBox(height: 26),
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: const [
-                  BoxShadow(
-                    blurRadius: 9,
-                    offset: Offset(0, 4),
-                    color: Color(0x28000000),
-                  ),
-                ],
+            if (temEncontros) ...[
+              _tituloSecao(
+                'Encontros',
+                Icons.casino_outlined,
               ),
-              child: FilledButton.icon(
-                onPressed: _abrirGerador,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _vermelho,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(56),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+              _secaoEncontro(
+                titulo: 'Encontro Diurno',
+                dado: local.dadoEncontroDiurno,
+                criaturas: local.encontros.diurno,
+                treinadores: local.treinadores.diurno,
+                rockets: local.rockets.diurno,
+              ),
+              _secaoEncontro(
+                titulo: 'Encontro Noturno',
+                dado: local.dadoEncontroNoturno,
+                criaturas: local.encontros.noturno,
+                treinadores: local.treinadores.noturno,
+                rockets: local.rockets.noturno,
+              ),
+              _secaoEncontro(
+                titulo: 'Encontro Pesca',
+                dado: local.dadoEncontroPesca,
+                criaturas: local.encontros.pesca,
+                treinadores: local.treinadores.pesca,
+                rockets: local.rockets.pesca,
+              ),
+              _secaoEncontro(
+                titulo: 'Encontro Aquático',
+                dado: local.dadoEncontroSurfe,
+                criaturas: local.encontros.surfe,
+                treinadores: local.treinadores.surfe,
+                rockets: local.rockets.surfe,
+              ),
+              const SizedBox(height: 26),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: const [
+                    BoxShadow(
+                      blurRadius: 9,
+                      offset: Offset(0, 4),
+                      color: Color(0x28000000),
+                    ),
+                  ],
+                ),
+                child: FilledButton.icon(
+                  onPressed: _abrirGerador,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _vermelho,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(56),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                  icon: const Icon(Icons.casino),
+                  label: const Text(
+                    'GERAR ENCONTRO',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                    ),
                   ),
                 ),
-                icon: const Icon(Icons.casino),
-                label: const Text(
-                  'GERAR ENCONTRO',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
-                  ),
-                ),
               ),
-            ),
+            ],
             _buildItens(),
             _buildEventos(),
             _buildPontosInteresse(),

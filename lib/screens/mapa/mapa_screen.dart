@@ -287,7 +287,7 @@ class _MapaScreenState extends State<MapaScreen> {
       case _CategoriaMapa.eventos:
         return '$quantidade ${quantidade == 1 ? 'evento disponível' : 'eventos disponíveis'}';
       case _CategoriaMapa.pontosInteresse:
-        return '$quantidade ${quantidade == 1 ? 'ponto de interesse disponÃ­vel' : 'pontos de interesse disponÃ­veis'}';
+        return '$quantidade ${quantidade == 1 ? 'ponto de interesse disponível' : 'pontos de interesse disponíveis'}';
     }
   }
 
@@ -461,7 +461,7 @@ class _MapaScreenState extends State<MapaScreen> {
             ),
             child: Icon(
               _iconeCategoria,
-              color: const Color(0xFF173E73),
+              color: const Color(0xFF172F3D),
               size: 42,
             ),
           ),
@@ -482,7 +482,7 @@ class _MapaScreenState extends State<MapaScreen> {
                   child: const Text(
                     'EXPLORAÇÃO',
                     style: TextStyle(
-                      color: Color(0xFF173E73),
+                      color: const Color(0xFF172F3D),
                       fontSize: 10,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1,
@@ -497,7 +497,7 @@ class _MapaScreenState extends State<MapaScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: Colors.white,
+                        color: const Color(0xFF172F3D),
                         fontWeight: FontWeight.w900,
                         letterSpacing: 0.5,
                       ),
@@ -506,7 +506,7 @@ class _MapaScreenState extends State<MapaScreen> {
                 Text(
                   _descricaoQuantidade,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: const Color(0xFF344C58),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1017,19 +1017,6 @@ class _MapaScreenState extends State<MapaScreen> {
                     height: 1.1,
                   ),
                 ),
-                const SizedBox(height: 5),
-                Text(
-                  item.ponto == null
-                      ? (item.local?.nome ?? '')
-                      : '${item.local?.nome ?? ''} • ${item.ponto!.nome}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: color,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
                 if (item.evento.descricao.isNotEmpty) ...[
                   const SizedBox(height: 7),
                   Text(
@@ -1131,17 +1118,6 @@ class _MapaScreenState extends State<MapaScreen> {
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     height: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  item.local?.nome ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: color,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 if (ponto.descricao.isNotEmpty) ...[

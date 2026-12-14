@@ -677,78 +677,80 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
               for (var i = 0; i < batalha.status.length; i++)
                 _linhaStatus(batalha, i),
             const SizedBox(height: 14),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: _corOrigem,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () {
-                ref.read(batalhasProvider.notifier).inicioTurno(batalha.id);
-              },
-              child: const Text(
-                'INÍCIO DE TURNO',
-              ),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () {
-                ref.read(batalhasProvider.notifier).fimTurno(batalha.id);
-              },
-              child: const Text(
-                'FIM DE TURNO',
-              ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _minimizarBatalha,
-              icon: const Icon(
-                Icons.remove,
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.blue.shade700,
-                side: BorderSide(
-                  color: Colors.blue.shade700,
-                  width: 2,
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _corOrigem,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 2,
+                        vertical: 4,
+                      ),
+                    ),
+                    onPressed: () {
+                      ref
+                          .read(batalhasProvider.notifier)
+                          .inicioTurno(batalha.id);
+                    },
+                    child: const Text('Início de\nTurno',
+                        textAlign: TextAlign.center),
+                  ),
                 ),
-                minimumSize: const Size(
-                  double.infinity,
-                  48,
+                const SizedBox(width: 5),
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 2,
+                        vertical: 4,
+                      ),
+                    ),
+                    onPressed: () {
+                      ref.read(batalhasProvider.notifier).fimTurno(batalha.id);
+                    },
+                    child: const Text('Fim de\nTurno',
+                        textAlign: TextAlign.center),
+                  ),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _minimizarBatalha,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.blue.shade700,
+                      side: BorderSide(color: Colors.blue.shade700),
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 2,
+                        vertical: 4,
+                      ),
+                    ),
+                    child: const Text('Minimizar\nbatalha',
+                        textAlign: TextAlign.center),
+                  ),
                 ),
-              ),
-              label: const Text(
-                'MINIMIZAR',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
+                const SizedBox(width: 5),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _fecharBatalha,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.red.shade700,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 2,
+                        vertical: 4,
+                      ),
+                    ),
+                    child: const Text('Encerrar\nBatalha',
+                        textAlign: TextAlign.center),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: _fecharBatalha,
-              icon: const Icon(
-                Icons.close,
-              ),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.red.shade700,
-                foregroundColor: Colors.white,
-                elevation: 4,
-                minimumSize: const Size(
-                  double.infinity,
-                  48,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              label: const Text(
-                'FECHAR BATALHA',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              ],
             ),
           ],
         ),
@@ -1093,7 +1095,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
       return;
     }
 
-    // Níveis 2+: preserva o resultado enquanto não houver novo sorteio.
+    // NÃ­veis 2+: preserva o resultado enquanto não houver novo sorteio.
     if (_sorteioItensRealizado && !forcarNovoSorteio) {
       return;
     }
@@ -1125,6 +1127,12 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
     if (comum == null && raro == null) return const SizedBox.shrink();
 
     return Card(
+      color: const Color(0xFFFDFAF4),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(17),
+        side: const BorderSide(color: Color(0xFF263F50), width: 2),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1288,6 +1296,12 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
         ];
 
         return Card(
+          color: const Color(0xFFFDFAF4),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(17),
+            side: const BorderSide(color: Color(0xFF263F50), width: 2),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(

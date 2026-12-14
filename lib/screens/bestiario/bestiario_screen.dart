@@ -449,7 +449,7 @@ class _PokedexScreenState extends State<PokedexScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Nenhum Criatura encontrado',
+                    'Nenhuma Criatura encontrada',
                     style: tema.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),

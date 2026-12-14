@@ -175,7 +175,7 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
     return resultado;
   }
 
-  List<dynamic> _converterConexoes(String valor) {
+  List<dynamic> _converterConexoes(String valor, Map<String, Local> locais) {
     final resultado = <dynamic>[];
     for (final item in _lista(valor)) {
       final texto = item.trim();
@@ -221,10 +221,34 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
         }
       }
       if (nomeLocal.isEmpty) continue;
+
+      // Procura o Local pelo nome na lista de locais carregados
+      String? localIdFinal;
+      for (final l in locais.values) {
+        if (_normalizar(l.nome) == _normalizar(nomeLocal)) {
+          localIdFinal = l.id;
+          break;
+        }
+      }
+
+      // Se não encontrou pelo nome, tenta pelo ID interno
+      if (localIdFinal == null) {
+        final idFallback = _idInterno('LOCAL', nomeLocal);
+        if (locais.containsKey(idFallback)) {
+          localIdFinal = idFallback;
+        }
+      }
+
+      // Se ainda não encontrou, usa o próprio nome como ID (fallback final)
+      if (localIdFinal == null) {
+        localIdFinal = nomeLocal; // Usa o nome como ID
+      }
+
       resultado.add(<String, dynamic>{
         'direcao': direcao,
         'leguas': leguas,
-        'localId': _idInterno('LOCAL', nomeLocal)
+        'localId': localIdFinal,
+        'nome': nomeLocal,
       });
     }
     return resultado;
@@ -1085,7 +1109,7 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
               ),
               pontosInteresse: pontos,
               eventos: eventos,
-              conexoes: _converterConexoes(_celula(linha, cab, 'Conexões')),
+              conexoes: _converterConexoes(_celula(linha, cab, 'Conexões'), locais),
               itens: _itensDoLocal(_celula(linha, cab, 'Item'), itens),
             );
             locais[local.id] = local;
@@ -1468,9 +1492,23 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
                   : i.nome)
               .join(', ')),
           TextCellValue(l.conexoes
-              .map((c) => c is Map
-                  ? '${c['localId']} (${c['direcao']}, Légua ${c['leguas']})'
-                  : '')
+              .map((c) {
+                if (c is! Map) return '';
+                final idDestino = c['localId']?.toString() ?? '';
+                String nomeDestino = '';
+                
+                // Busca o nome real do Local na lista
+                for (final l2 in locais) {
+                  if (l2.id == idDestino) {
+                    nomeDestino = l2.nome;
+                    break;
+                  }
+                }
+                
+                if (nomeDestino.isEmpty) nomeDestino = idDestino;
+
+                return '$nomeDestino (${c['direcao']}, Légua ${c['leguas']})';
+              })
               .join(', '))
         ]);
       }

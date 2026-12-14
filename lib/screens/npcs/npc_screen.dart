@@ -146,7 +146,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Não foi possível carregar o $_nomePersonagens: $e',
+            'NÃƒÂ£o foi possÃƒÂ­vel carregar o $_nomePersonagens: $e',
           ),
         ),
       );
@@ -205,7 +205,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
             TextField(
               controller: duracaoController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Duração'),
+              decoration: const InputDecoration(labelText: 'DuraÃƒÂ§ÃƒÂ£o'),
             ),
           ],
         ),
@@ -323,7 +323,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
           const SizedBox(width: 8),
           _botaoMedidor(
             icone: Icons.add,
-            tooltip: 'Aumentar duração',
+            tooltip: 'Aumentar duraÃƒÂ§ÃƒÂ£o',
             cor: Colors.blue,
             onPressed: () => ref
                 .read(batalhasPersonagensProvider.notifier)
@@ -332,7 +332,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
           const SizedBox(width: 8),
           _botaoMedidor(
             icone: Icons.remove,
-            tooltip: 'Reduzir duração',
+            tooltip: 'Reduzir duraÃƒÂ§ÃƒÂ£o',
             cor: Colors.red,
             onPressed: () => ref
                 .read(batalhasPersonagensProvider.notifier)
@@ -349,7 +349,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
         return personagem.captura;
       case 'Controle':
         return personagem.controle;
-      case 'Compreensão':
+      case 'CompreensÃƒÂ£o':
         return personagem.compreensao;
       case 'Tratamento':
         return personagem.tratamento;
@@ -438,39 +438,67 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
               for (var i = 0; i < batalha.status.length; i++)
                 _linhaStatusPersonagem(batalha, i),
             const SizedBox(height: 14),
-            OutlinedButton(
-              onPressed: () => ref
-                  .read(batalhasPersonagensProvider.notifier)
-                  .fimTurno(batalha.id),
-              child: const Text('FIM DE TURNO'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _minimizarBatalha,
-              icon: const Icon(Icons.remove),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.blue.shade700,
-                side: BorderSide(color: Colors.blue.shade700, width: 2),
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-              ),
-              label: const Text('MINIMIZAR',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: _fecharBatalha,
-              icon: const Icon(Icons.close),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.red.shade700,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-              ),
-              label: const Text('FECHAR BATALHA',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => ref
+                        .read(batalhasPersonagensProvider.notifier)
+                        .fimTurno(batalha.id),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Fim de\nTurno',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 9, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _minimizarBatalha,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.blue,
+                      side: BorderSide(color: Colors.blue, width: 1.5),
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    child: const Text('Minimizar\nbatalha',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 9, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _fecharBatalha,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    child: const Text('Encerrar\nBatalha',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 9, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -559,29 +587,29 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
     return nome
         .trim()
         .toLowerCase()
-        .replaceAll('á', 'a')
-        .replaceAll('à', 'a')
-        .replaceAll('ã', 'a')
-        .replaceAll('â', 'a')
-        .replaceAll('ä', 'a')
-        .replaceAll('é', 'e')
-        .replaceAll('è', 'e')
-        .replaceAll('ê', 'e')
-        .replaceAll('ë', 'e')
-        .replaceAll('í', 'i')
-        .replaceAll('ì', 'i')
-        .replaceAll('î', 'i')
-        .replaceAll('ï', 'i')
-        .replaceAll('ó', 'o')
-        .replaceAll('ò', 'o')
-        .replaceAll('õ', 'o')
-        .replaceAll('ô', 'o')
-        .replaceAll('ö', 'o')
-        .replaceAll('ú', 'u')
-        .replaceAll('ù', 'u')
-        .replaceAll('û', 'u')
-        .replaceAll('ü', 'u')
-        .replaceAll('ç', 'c')
+        .replaceAll('ÃƒÂ¡', 'a')
+        .replaceAll('ÃƒÂ ', 'a')
+        .replaceAll('ÃƒÂ£', 'a')
+        .replaceAll('ÃƒÂ¢', 'a')
+        .replaceAll('ÃƒÂ¤', 'a')
+        .replaceAll('ÃƒÂ©', 'e')
+        .replaceAll('ÃƒÂ¨', 'e')
+        .replaceAll('ÃƒÂª', 'e')
+        .replaceAll('ÃƒÂ«', 'e')
+        .replaceAll('ÃƒÂ­', 'i')
+        .replaceAll('ÃƒÂ¬', 'i')
+        .replaceAll('ÃƒÂ®', 'i')
+        .replaceAll('ÃƒÂ¯', 'i')
+        .replaceAll('ÃƒÂ³', 'o')
+        .replaceAll('ÃƒÂ²', 'o')
+        .replaceAll('ÃƒÂµ', 'o')
+        .replaceAll('ÃƒÂ´', 'o')
+        .replaceAll('ÃƒÂ¶', 'o')
+        .replaceAll('ÃƒÂº', 'u')
+        .replaceAll('ÃƒÂ¹', 'u')
+        .replaceAll('ÃƒÂ»', 'u')
+        .replaceAll('ÃƒÂ¼', 'u')
+        .replaceAll('ÃƒÂ§', 'c')
         .replaceAll(RegExp(r'[^a-z0-9]'), '');
   }
 
@@ -1225,7 +1253,8 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Não foi possível atualizar o inventário: $e'),
+            content:
+                Text('NÃƒÂ£o foi possÃƒÂ­vel atualizar o inventÃƒÂ¡rio: $e'),
           ),
         );
       }
@@ -1328,7 +1357,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
 
         const ordemTipos = ['Local', 'Evento', 'Ponto de Interesse'];
         return _cabecalhoSecao(
-          'LOCALIZAÇÃO',
+          'Localização',
           _azul,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1502,6 +1531,10 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
           if (batalha != null) ...[
             _painelBatalhaPersonagem(batalha),
             const SizedBox(height: 12),
+            if (npc.itens.isNotEmpty) ...[
+              _secaoItensNPC(npc, emBatalha: true),
+              const SizedBox(height: 12),
+            ],
           ],
           if (!batalhaAberta) ...[
             _cabecalhoSecao(
@@ -1641,9 +1674,11 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
               ),
             ),
           ],
-          if (npc.criaturas.isNotEmpty && npc.itens.isNotEmpty)
+          if (npc.criaturas.isNotEmpty &&
+              npc.itens.isNotEmpty &&
+              !batalhaAberta)
             const SizedBox(height: 12),
-          _secaoItensNPC(npc, emBatalha: batalhaAberta),
+          if (!batalhaAberta) _secaoItensNPC(npc, emBatalha: false),
           if (npc.itens.isNotEmpty && !batalhaAberta)
             const SizedBox(height: 12),
           if (!batalhaAberta) _secaoLocalizacaoNPC(),
