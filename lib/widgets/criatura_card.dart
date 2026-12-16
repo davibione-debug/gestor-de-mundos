@@ -319,7 +319,7 @@ class CriaturaCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Pontos para Moves: ${criatura.pontosMoveIniciais}',
+          'Pontos para Vantagens ${criatura.pontosMoveIniciais}',
           style: const TextStyle(
             color: PTColors.text,
             fontSize: 15,
@@ -388,10 +388,12 @@ class CriaturaCard extends StatelessWidget {
     );
     final reacaoAtual = Reacao.porNome(criatura.reacao);
 
-    final reacaoTexto = criatura.nivel == 1
-        ? '${reacaoTipica1.nome} ${reacaoTipica1.distribuicao}, '
-            '${reacaoTipica2.nome} ${reacaoTipica2.distribuicao}'
-        : '${reacaoAtual.nome} ${reacaoAtual.distribuicao}';
+    final reacoesTexto = criatura.nivel == 1
+        ? [
+            '${reacaoTipica1.nome} ${reacaoTipica1.distribuicao}',
+            '${reacaoTipica2.nome} ${reacaoTipica2.distribuicao}',
+          ]
+        : ['${reacaoAtual.nome} ${reacaoAtual.distribuicao}'];
 
     return Container(
       decoration: BoxDecoration(
@@ -480,18 +482,22 @@ class CriaturaCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                reacaoTexto,
-                                textAlign: TextAlign.right,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                for (final reacao in reacoesTexto)
+                                  Text(
+                                    reacao,
+                                    textAlign: TextAlign.right,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ],
                         ),

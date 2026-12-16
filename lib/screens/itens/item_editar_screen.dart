@@ -164,21 +164,6 @@ class _ItemEditarScreenState extends State<ItemEditarScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(titulo),
-        actions: [
-          IconButton(
-            tooltip: 'Salvar',
-            onPressed: _salvando ? null : _salvar,
-            icon: _salvando
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
-                  )
-                : const Icon(Icons.save_outlined),
-          ),
-        ],
       ),
       body: Form(
         key: _formKey,

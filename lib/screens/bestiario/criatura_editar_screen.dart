@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/poder.dart';
 import '../../models/reacao.dart';
@@ -27,6 +28,7 @@ class CriaturaEditarScreen extends StatefulWidget {
 
 class _CriaturaEditarScreenState extends State<CriaturaEditarScreen> {
   final CriaturasRepository _repository = CriaturasRepository();
+  String _nomeCriatura = 'Criatura';
 
   late final TextEditingController _numero;
   late final TextEditingController _nome;
@@ -57,6 +59,7 @@ class _CriaturaEditarScreenState extends State<CriaturaEditarScreen> {
   @override
   void initState() {
     super.initState();
+    _carregarNomeCriatura();
 
     final criatura = widget.criatura;
     _itemComum = criatura.itemComum;
@@ -94,6 +97,17 @@ class _CriaturaEditarScreenState extends State<CriaturaEditarScreen> {
 
     _tipos = List<String>.from(criatura.tipos);
     _poderes = List<Poder>.from(criatura.poderes);
+  }
+
+  Future<void> _carregarNomeCriatura() async {
+    final prefs = await SharedPreferences.getInstance();
+    final nome = prefs.getString('nome_criatura')?.trim();
+
+    if (!mounted) return;
+
+    setState(() {
+      _nomeCriatura = nome == null || nome.isEmpty ? 'Criatura' : nome;
+    });
   }
 
   @override
@@ -444,7 +458,8 @@ class _CriaturaEditarScreenState extends State<CriaturaEditarScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.novo ? 'Adicionar Cadastro' : 'Editar Criatura'),
+        title:
+            Text(widget.novo ? 'Adicionar Cadastro' : 'Editar $_nomeCriatura'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 30),

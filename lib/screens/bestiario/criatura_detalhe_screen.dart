@@ -1308,7 +1308,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'LOCALIZAÇÃO',
+                  'Localização',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -1316,7 +1316,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
                 ),
                 const SizedBox(height: 12),
                 if (referencias.isEmpty)
-                  const Text('Nenhum registro referencia esta criatura.')
+                  const Text('-')
                 else
                   for (final tipo in ordemTipos)
                     if (referencias.any((r) => r.tipo == tipo))
@@ -1427,8 +1427,15 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
                   ? _alterarNivel
                   : null,
             ),
-            _secaoItens(),
-            if (!batalhaAberta) _secaoLocalizacao(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 13),
+              child: _secaoItens(),
+            ),
+            if (!batalhaAberta)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 13),
+                child: _secaoLocalizacao(),
+              ),
             if (batalha != null) _painelBatalha(batalha),
           ],
         ),

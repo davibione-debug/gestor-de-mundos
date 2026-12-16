@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/evento.dart';
 import '../../models/local.dart';
@@ -65,6 +66,9 @@ class _ItemDetalheScreenState extends State<ItemDetalheScreen> {
 
   late Item _item;
 
+  String _nomeCriatura = 'Criatura';
+  String _nomePersonagem = 'Personagem';
+
   late final Future<List<_ReferenciaItem>> _localizacoesFuture =
       _buscarLocalizacoes();
 
@@ -72,6 +76,25 @@ class _ItemDetalheScreenState extends State<ItemDetalheScreen> {
   void initState() {
     super.initState();
     _item = widget.item;
+    _carregarNomesConfigurados();
+  }
+
+  Future<void> _carregarNomesConfigurados() async {
+    final prefs = await SharedPreferences.getInstance();
+    final nomeCriatura = prefs.getString('nome_criatura')?.trim();
+    final nomePersonagem = prefs.getString('nome_personagem')?.trim();
+
+    if (!mounted) return;
+
+    setState(() {
+      _nomeCriatura = nomeCriatura != null && nomeCriatura.isNotEmpty
+          ? nomeCriatura
+          : 'Criatura';
+
+      _nomePersonagem = nomePersonagem != null && nomePersonagem.isNotEmpty
+          ? nomePersonagem
+          : 'Personagem';
+    });
   }
 
   Future<void> _editar() async {
@@ -354,6 +377,19 @@ class _ItemDetalheScreenState extends State<ItemDetalheScreen> {
     }
   }
 
+  String _rotuloTipo(String tipo) {
+    switch (tipo) {
+      case 'Criatura':
+        return _nomeCriatura;
+      case 'Personagem':
+        return _nomePersonagem;
+      case 'Criatura de Personagem':
+        return '$_nomeCriatura de $_nomePersonagem';
+      default:
+        return tipo;
+    }
+  }
+
   Widget _secaoLocalizacao() {
     return FutureBuilder<List<_ReferenciaItem>>(
       future: _localizacoesFuture,
@@ -407,7 +443,7 @@ class _ItemDetalheScreenState extends State<ItemDetalheScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            '$tipo: ',
+                            '${_rotuloTipo(tipo)}: ',
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
                             ),

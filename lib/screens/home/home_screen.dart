@@ -427,9 +427,7 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(17),
         onTap: () => _abrirTela(tela),
         child: Container(
-          constraints: const BoxConstraints(
-            minHeight: 194,
-          ),
+          height: 244,
           decoration: BoxDecoration(
             color: fundo,
             borderRadius: BorderRadius.circular(17),
@@ -518,6 +516,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       cor,
                       fundo,
                       size: 62,
+                      iconColor: const Color(0xFF172F3D),
                     ),
                   ),
                 ),
@@ -564,6 +563,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Color cor,
     Color fundo, {
     double size = 62,
+    Color iconColor = const Color(0xFFFFFFFF),
   }) {
     return Container(
       width: size,
@@ -595,7 +595,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: Icon(
           icon,
-          color: PTColors.white,
+          color: iconColor,
           size: size * 0.48,
         ),
       ),
