@@ -34,8 +34,19 @@ class LocalScreen extends StatefulWidget {
 
 class _LocalScreenState extends State<LocalScreen> {
   String _normalizar(String texto) {
-    return texto.trim().toLowerCase().replaceAll(RegExp(r"[áàâãä]"), "a").replaceAll(RegExp(r"[éèêë]"), "e").replaceAll(RegExp(r"[íìîï]"), "i").replaceAll(RegExp(r"[óòôõö]"), "o").replaceAll(RegExp(r"[úùûü]"), "u").replaceAll("ç", "c").replaceAll("ñ", "n").replaceAll(RegExp(r"[^a-z0-9]"), "");
+    return texto
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r"[áàâãä]"), "a")
+        .replaceAll(RegExp(r"[éèêë]"), "e")
+        .replaceAll(RegExp(r"[íìîï]"), "i")
+        .replaceAll(RegExp(r"[óòôõö]"), "o")
+        .replaceAll(RegExp(r"[úùûü]"), "u")
+        .replaceAll("ç", "c")
+        .replaceAll("ñ", "n")
+        .replaceAll(RegExp(r"[^a-z0-9]"), "");
   }
+
   final Random _random = Random();
   final LocaisRepository _repository = LocaisRepository();
 
@@ -1221,69 +1232,51 @@ class _LocalScreenState extends State<LocalScreen> {
 
     Widget linhaConexao(dynamic conexao) {
       final leguas = (conexao['leguas'] ?? 0).toString().padLeft(2, '0');
+      final leguaEntrada =
+          (conexao['leguaEntrada'] ?? 1).toString().padLeft(2, '0');
       final localId = conexao['localId']?.toString();
-      final nomeSalvo = (conexao['nome'] ?? '').toString();
+      final nomeSalvo = (conexao['nome'] ?? '').toString().trim();
 
       Local? localDestino;
       if (localId != null && localId.isNotEmpty) {
         for (final local in _locaisConexaoCache) {
-          if (local.id.toString() == localId || _normalizar(local.id.toString()) == _normalizar(localId)) {
+          if (local.id.toString() == localId ||
+              _normalizar(local.id.toString()) == _normalizar(localId)) {
             localDestino = local;
             break;
           }
         }
       }
 
-      final linkavel = localDestino != null;
-      final destino = localDestino?.nome ??
-          (nomeSalvo.isNotEmpty ? nomeSalvo : 'Destino não encontrado');
+      final destino = nomeSalvo.isNotEmpty
+          ? nomeSalvo
+          : (localDestino?.nome ?? 'Destino não encontrado');
 
-      return Card(
-        margin: const EdgeInsets.only(top: 8),
-        elevation: 0,
-        color: _card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: _borda),
-        ),
-        child: ListTile(
-          title: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: 'Légua $leguas - Saída para '),
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.baseline,
-                  baseline: TextBaseline.alphabetic,
-                  child: InkWell(
-                    onTap: linkavel
-                        ? () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => LocalScreen(
-                                  local: localDestino!,
-                                ),
-                              ),
-                            );
-                          }
-                        : null,
-                    child: Text(
-                      destino,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: linkavel ? _azul : _texto,
-                        decoration: linkavel
-                            ? TextDecoration.underline
-                            : TextDecoration.none,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Légua $leguas - Légua $leguaEntrada da $destino',
+                style: const TextStyle(color: _texto),
+              ),
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+            if (localDestino != null)
+              IconButton(
+                tooltip: 'Abrir local',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.arrow_forward, color: _azul),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => LocalScreen(local: localDestino!),
+                    ),
+                  );
+                },
+              ),
+          ],
         ),
       );
     }
@@ -1302,7 +1295,7 @@ class _LocalScreenState extends State<LocalScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 12, bottom: 2),
               child: Text(
-                direcao,
+                '$direcao:',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,

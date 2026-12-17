@@ -206,6 +206,13 @@ class Progressao {
       armadura: criatura.armadura,
       defesaEspecial: criatura.defesaEspecial,
       poderDeFogo: criatura.poderDeFogo,
+      forcaPlanilha: criatura.forcaPlanilha,
+      habilidadePlanilha: criatura.habilidadePlanilha,
+      resistenciaPlanilha: criatura.resistenciaPlanilha,
+      armaduraPlanilha: criatura.armaduraPlanilha,
+      defesaEspecialPlanilha: criatura.defesaEspecialPlanilha,
+      poderDeFogoPlanilha: criatura.poderDeFogoPlanilha,
+      valoresPlanilhaFixos: criatura.valoresPlanilhaFixos,
       bonusForca: bonusForca ?? criatura.bonusForca,
       bonusHabilidade: bonusHabilidade ?? criatura.bonusHabilidade,
       bonusResistencia: bonusResistencia ?? criatura.bonusResistencia,
@@ -220,6 +227,9 @@ class Progressao {
       pv: pv ?? criatura.pv,
       pe: pe ?? criatura.pe,
       localizacao: criatura.localizacao,
+      itemComum: criatura.itemComum,
+      itemEquipado: criatura.itemEquipado,
+      itemRaro: criatura.itemRaro,
     );
   }
 }

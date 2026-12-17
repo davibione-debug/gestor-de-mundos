@@ -117,7 +117,9 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
   void initState() {
     super.initState();
 
-    _criatura = widget.criatura;
+    _criatura = widget.origem == OrigemCriatura.treinador
+        ? Progressao.aplicarProgressaoNivel(widget.criatura)
+        : widget.criatura;
     _sortearItensPadrao();
     _batalhaId = widget.batalhaId;
 
@@ -1126,40 +1128,32 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
     final raro = _itemRaroSorteado;
     if (comum == null && raro == null) return const SizedBox.shrink();
 
-    return Card(
-      color: const Color(0xFFFDFAF4),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(color: Color(0xFF263F50), width: 2),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'ITEM EQUIPADO',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'ITEM EQUIPADO',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          if (comum != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _itemCard(
+                titulo: '',
+                item: comum,
+                destaque: false,
+              ),
             ),
-            const SizedBox(height: 12),
-            if (comum != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _itemCard(
-                  titulo: '',
-                  item: comum,
-                  destaque: false,
-                ),
-              ),
-            if (raro != null)
-              _itemCard(
-                titulo: 'Item Raro (1/6)',
-                item: raro,
-                destaque: true,
-              ),
-          ],
-        ),
+          if (raro != null)
+            _itemCard(
+              titulo: 'Item Raro (1/6)',
+              item: raro,
+              destaque: true,
+            ),
+        ],
       ),
     );
   }
@@ -1268,21 +1262,17 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
       future: _localizacoesFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator()),
-            ),
+          return const Padding(
+            padding: EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Center(child: CircularProgressIndicator()),
           );
         }
 
         if (snapshot.hasError) {
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Não foi possível carregar as localizações: ${snapshot.error}',
-              ),
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Text(
+              'Não foi possível carregar as localizações: ${snapshot.error}',
             ),
           );
         }
@@ -1295,66 +1285,64 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
           'Ponto de Interesse',
         ];
 
-        return Card(
-          color: const Color(0xFFFDFAF4),
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(17),
-            side: const BorderSide(color: Color(0xFF263F50), width: 2),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Localização',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Localização',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(height: 12),
-                if (referencias.isEmpty)
-                  const Text('-')
-                else
-                  for (final tipo in ordemTipos)
-                    if (referencias.any((r) => r.tipo == tipo))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              '$tipo: ',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
+              ),
+              const SizedBox(height: 12),
+              if (referencias.isEmpty)
+                const SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    '-',
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              else
+                for (final tipo in ordemTipos)
+                  if (referencias.any((r) => r.tipo == tipo))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            '$tipo: ',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
                             ),
-                            for (var i = 0, indice = 0;
-                                i < referencias.length;
-                                i++)
-                              if (referencias[i].tipo == tipo) ...[
-                                if (indice++ > 0) const Text(', '),
-                                InkWell(
-                                  onTap: () => _abrirReferencia(referencias[i]),
-                                  child: Text(
-                                    referencias[i].localNome != null
-                                        ? '${referencias[i].nome} (${referencias[i].localNome})'
-                                        : referencias[i].nome,
-                                    style: TextStyle(
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
-                                      decoration: TextDecoration.underline,
-                                    ),
+                          ),
+                          for (var i = 0, indice = 0;
+                              i < referencias.length;
+                              i++)
+                            if (referencias[i].tipo == tipo) ...[
+                              if (indice++ > 0) const Text(', '),
+                              InkWell(
+                                onTap: () => _abrirReferencia(referencias[i]),
+                                child: Text(
+                                  referencias[i].localNome != null
+                                      ? '${referencias[i].nome} (${referencias[i].localNome})'
+                                      : referencias[i].nome,
+                                  style: TextStyle(
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                    decoration: TextDecoration.underline,
                                   ),
                                 ),
-                              ],
-                          ],
-                        ),
+                              ),
+                            ],
+                        ],
                       ),
-              ],
-            ),
+                    ),
+            ],
           ),
         );
       },
@@ -1426,16 +1414,21 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
               onNivelChanged: widget.nivelAlteravel && !batalhaAberta
                   ? _alterarNivel
                   : null,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              child: _secaoItens(),
-            ),
-            if (!batalhaAberta)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 13),
-                child: _secaoLocalizacao(),
+              conteudoAdicional: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _secaoItens(),
+                  if (!batalhaAberta) ...[
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xFF263F50),
+                    ),
+                    _secaoLocalizacao(),
+                  ],
+                ],
               ),
+            ),
             if (batalha != null) _painelBatalha(batalha),
           ],
         ),

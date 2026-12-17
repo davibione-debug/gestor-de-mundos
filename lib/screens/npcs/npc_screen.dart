@@ -675,7 +675,8 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
         ficha.moves,
       ),
       pontosMoveProgressao: criatura.pontosMoveProgressao,
-      poderes: List.from(ficha.poderes),
+      poderes: List.from(
+          ficha.poderes.isNotEmpty ? ficha.poderes : criatura.poderes),
       poderesExtras: ficha.poderesExtras,
       pv: ficha.pv,
       pe: ficha.pe,

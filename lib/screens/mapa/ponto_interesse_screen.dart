@@ -1,4 +1,7 @@
+import '../../models/evento.dart';
 import 'package:flutter/material.dart';
+
+import 'evento_edit_screen.dart';
 import 'dart:math';
 
 import '../../models/ponto_interesse.dart';
@@ -77,7 +80,8 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
     final encontrados = <Local>[];
     final idAlvo = _pontoAtual.id.toString();
     for (final local in locais) {
-      final achouNoModel = local.pontosInteresse.any((p) => p.id.toString() == idAlvo);
+      final achouNoModel =
+          local.pontosInteresse.any((p) => p.id.toString() == idAlvo);
       bool achouNoMap = false;
       if (!achouNoModel) {
         final mapa = local.toMap();
@@ -85,11 +89,13 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
         if (pontos is List) {
           achouNoMap = pontos.any((p) {
             if (p is! Map) return false;
-            return p['id']?.toString() == idAlvo || p['cadastroBaseId']?.toString() == idAlvo;
+            return p['id']?.toString() == idAlvo ||
+                p['cadastroBaseId']?.toString() == idAlvo;
           });
         }
       }
-      if ((achouNoModel || achouNoMap) && !encontrados.any((l) => l.id == local.id)) {
+      if ((achouNoModel || achouNoMap) &&
+          !encontrados.any((l) => l.id == local.id)) {
         encontrados.add(local);
       }
     }
@@ -173,6 +179,45 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
     }
 
     Navigator.pop(context, true);
+  }
+
+  Future<void> _editarEvento(Evento evento) async {
+    final resultado = await Navigator.push<Evento>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EventoEditScreen(
+          evento: evento,
+        ),
+      ),
+    );
+
+    if (resultado == null) {
+      return;
+    }
+
+    await _repository.salvarEventoDoPonto(
+      widget.localId,
+      _pontoAtual.id,
+      resultado,
+    );
+
+    final locais = await _repository.carregar();
+
+    final local = locais.firstWhere(
+      (item) => item.id == widget.localId,
+    );
+
+    final ponto = local.pontosInteresse.firstWhere(
+      (item) => item.id == _pontoAtual.id,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _pontoAtual = ponto;
+    });
   }
 
   Future<void> _excluirEvento(
@@ -667,11 +712,18 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
               if (i > 0) const Text(', '),
               InkWell(
                 onTap: () {
-                  Navigator.push(context, MaterialPageRoute<void>(builder: (_) => LocalScreen(local: _locaisDoPonto[i])));
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                          builder: (_) =>
+                              LocalScreen(local: _locaisDoPonto[i])));
                 },
                 child: Text(
                   _locaisDoPonto[i].nome,
-                  style: const TextStyle(color: Colors.blue, decoration: TextDecoration.underline, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                      color: Colors.blue,
+                      decoration: TextDecoration.underline,
+                      fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -1011,6 +1063,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
               ),
             ),
             child: ListTile(
+              onTap: () => _editarEvento(evento),
               leading: const Icon(
                 Icons.warning_amber_rounded,
                 color: _laranja,

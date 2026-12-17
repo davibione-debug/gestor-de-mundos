@@ -562,10 +562,13 @@ class Local {
         final nome = mapa['nome']?.toString() ?? '';
         final direcao = mapa['direcao']?.toString() ?? '';
         final leguas = _int(mapa['leguas']);
+        final leguaEntrada =
+            mapa['leguaEntrada'] == null ? 1 : _int(mapa['leguaEntrada']);
 
         resultado.add({
           'direcao': direcao,
           'leguas': leguas,
+          'leguaEntrada': leguaEntrada,
           'localId': (localId == null || localId.isEmpty) ? null : localId,
           'nome': nome,
         });
@@ -575,6 +578,7 @@ class Local {
         resultado.add({
           'direcao': '',
           'leguas': 0,
+          'leguaEntrada': 1,
           'localId': null,
           'nome': texto,
         });
@@ -583,6 +587,7 @@ class Local {
 
     return resultado;
   }
+
   static List<String> _listaStrings(
     dynamic valor,
   ) {

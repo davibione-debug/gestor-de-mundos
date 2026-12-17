@@ -185,16 +185,47 @@ class _MapaScreenState extends State<MapaScreen> {
   }
 
   List<_EventoMapa> get _eventos {
-    return _eventosBase
-        .map(
+    final resultado = <_EventoMapa>[];
+
+    resultado.addAll(
+      _eventosBase.map(
+        (evento) => _EventoMapa(
+          evento: evento,
+          cadastroBase: true,
+        ),
+      ),
+    );
+
+    for (final local in _locais) {
+      resultado.addAll(
+        local.eventos.map(
           (evento) => _EventoMapa(
             evento: evento,
-            local: null,
-            ponto: null,
-            cadastroBase: true,
+            local: local,
           ),
-        )
-        .toList();
+        ),
+      );
+
+      for (final ponto in local.pontosInteresse) {
+        resultado.addAll(
+          ponto.eventos.map(
+            (evento) => _EventoMapa(
+              evento: evento,
+              local: local,
+              ponto: ponto,
+            ),
+          ),
+        );
+      }
+    }
+
+    resultado.sort(
+      (a, b) => a.evento.nome.toLowerCase().compareTo(
+            b.evento.nome.toLowerCase(),
+          ),
+    );
+
+    return resultado;
   }
 
   List<_EventoMapa> get _eventosFiltrados {
@@ -1040,14 +1071,18 @@ class _MapaScreenState extends State<MapaScreen> {
         ],
       ),
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => EventoScreen(
-              evento: item.evento,
+        if (item.cadastroBase) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => EventoScreen(
+                evento: item.evento,
+              ),
             ),
-          ),
-        );
+          );
+        } else {
+          _editarEvento(item);
+        }
       },
     );
   }

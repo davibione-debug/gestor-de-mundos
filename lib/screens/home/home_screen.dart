@@ -354,6 +354,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       PTColors.primary,
                       const Color(0xFFD8F0F0),
                       size: 76,
+                      iconColor: const Color(0xFF172F3D),
                     ),
                     const SizedBox(width: 17),
                     Expanded(

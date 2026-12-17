@@ -12,6 +12,7 @@ class CriaturaCard extends StatelessWidget {
   final bool batalhaAberta;
   final VoidCallback? onBatalha;
   final bool batalhaNoFinal;
+  final Widget? conteudoAdicional;
 
   const CriaturaCard({
     super.key,
@@ -22,6 +23,7 @@ class CriaturaCard extends StatelessWidget {
     this.batalhaAberta = false,
     this.onBatalha,
     this.batalhaNoFinal = false,
+    this.conteudoAdicional,
   });
 
   Widget _tituloSecao(String titulo, Color cor) {
@@ -319,7 +321,7 @@ class CriaturaCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Pontos para Vantagens ${criatura.pontosMoveIniciais}',
+          'Pontos para Vantagens: ${criatura.pontosMoveIniciais}',
           style: const TextStyle(
             color: PTColors.text,
             fontSize: 15,
@@ -648,6 +650,14 @@ class CriaturaCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (conteudoAdicional != null) ...[
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: Color(0xFF263F50),
+              ),
+              conteudoAdicional!,
+            ],
           ],
         ),
       ),

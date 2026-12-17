@@ -128,7 +128,9 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
                 ? direcao
                 : 'Norte',
             leguas: item['leguas']?.toString() ?? '',
+            leguaEntrada: item['leguaEntrada']?.toString() ?? '1',
             localId: item['localId']?.toString(),
+            nome: item['nome']?.toString() ?? '',
           ),
         );
       }
@@ -337,80 +339,90 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
   Widget _buildLinhaConexao(int indice) {
     final conexao = _conexoesEdicao[indice];
 
-    final idsDisponiveis = _locaisConexao.map((local) => local.id).toSet();
-    final localSelecionado =
-        idsDisponiveis.contains(conexao.localId) ? conexao.localId : null;
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: DropdownButtonFormField<String>(
-                  initialValue: conexao.direcao,
-                  decoration: const InputDecoration(
-                    labelText: 'Direção',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: const ['Norte', 'Sul', 'Leste', 'Oeste']
-                      .map(
-                        (direcao) => DropdownMenuItem<String>(
-                          value: direcao,
-                          child: Text(direcao),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (valor) {
-                    if (valor == null) return;
-                    setState(() => conexao.direcao = valor);
-                  },
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 2,
-                child: TextFormField(
-                  controller: conexao.leguasController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Léguas',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Remover conexão',
-                onPressed: () => _removerConexao(indice),
-                icon: const Icon(Icons.delete_outline),
-              ),
-            ],
+          DropdownButtonFormField<String>(
+            value: conexao.direcao,
+            decoration: const InputDecoration(labelText: 'Direção'),
+            items: const ['Norte', 'Sul', 'Leste', 'Oeste']
+                .map((direcao) => DropdownMenuItem(
+                      value: direcao,
+                      child: Text(direcao),
+                    ))
+                .toList(),
+            onChanged: (valor) {
+              if (valor != null) {
+                setState(() => conexao.direcao = valor);
+              }
+            },
+          ),
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: conexao.leguasController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Légua de saída',
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: conexao.nomeController,
+            decoration: const InputDecoration(
+              labelText: 'Nome do destino',
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: conexao.leguaEntradaController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Légua de entrada no destino',
+            ),
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            initialValue: localSelecionado,
-            isExpanded: true,
+            value: _locaisConexao.any((local) => local.id == conexao.localId)
+                ? conexao.localId
+                : '',
             decoration: const InputDecoration(
-              labelText: 'Local de destino',
-              border: OutlineInputBorder(),
+              labelText: 'Local cadastrado (opcional)',
             ),
-            hint: const Text('Selecione um Local'),
-            items: _locaisConexao
-                .map(
-                  (local) => DropdownMenuItem<String>(
-                    value: local.id,
-                    child: Text(
-                      local.nome,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                )
-                .toList(),
+            items: [
+              const DropdownMenuItem<String>(
+                value: '',
+                child: Text('Nenhum vínculo'),
+              ),
+              ..._locaisConexao.map(
+                (local) => DropdownMenuItem<String>(
+                  value: local.id,
+                  child: Text(local.nome),
+                ),
+              ),
+            ],
             onChanged: (valor) {
-              setState(() => conexao.localId = valor);
+              setState(() {
+                conexao.localId =
+                    (valor == null || valor.isEmpty) ? null : valor;
+                if (conexao.nomeController.text.trim().isEmpty &&
+                    conexao.localId != null) {
+                  final local = _locaisConexao.firstWhere(
+                    (item) => item.id == conexao.localId,
+                  );
+                  conexao.nomeController.text = local.nome;
+                }
+              });
             },
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              tooltip: 'Remover conexão',
+              onPressed: () => _removerConexao(indice),
+              icon: const Icon(Icons.delete_outline),
+            ),
           ),
         ],
       ),
@@ -451,19 +463,16 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
     mapa['descricao'] = _descricaoController.text.trim();
     mapa['leguas'] = int.tryParse(_leguasController.text.trim()) ?? 0;
     mapa['terreno'] = _terrenoController.text.trim();
-    final nomesPorId = <String, String>{
-      for (final l in _locaisConexao) l.id: l.nome,
-    };
     mapa['conexoes'] = <dynamic>[
       ..._localAtual.conexoes.whereType<String>(),
       ..._conexoesEdicao.map(
         (conexao) => <String, dynamic>{
           'direcao': conexao.direcao,
           'leguas': int.tryParse(conexao.leguasController.text.trim()) ?? 0,
+          'leguaEntrada':
+              int.tryParse(conexao.leguaEntradaController.text.trim()) ?? 1,
           'localId': conexao.localId,
-          'nome': conexao.localId == null
-              ? ''
-              : (nomesPorId[conexao.localId] ?? ''),
+          'nome': conexao.nomeController.text.trim(),
         },
       ),
     ];
@@ -3458,14 +3467,22 @@ class _ConexaoLocalEdicao {
   _ConexaoLocalEdicao({
     this.direcao = 'Norte',
     String leguas = '',
+    String leguaEntrada = '1',
     this.localId,
-  }) : leguasController = TextEditingController(text: leguas);
+    String nome = '',
+  })  : leguasController = TextEditingController(text: leguas),
+        leguaEntradaController = TextEditingController(text: leguaEntrada),
+        nomeController = TextEditingController(text: nome);
 
   String direcao;
   final TextEditingController leguasController;
+  final TextEditingController leguaEntradaController;
+  final TextEditingController nomeController;
   String? localId;
 
   void dispose() {
     leguasController.dispose();
+    leguaEntradaController.dispose();
+    nomeController.dispose();
   }
 }
