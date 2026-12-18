@@ -651,11 +651,6 @@ class CriaturaCard extends StatelessWidget {
               ),
             ),
             if (conteudoAdicional != null) ...[
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: Color(0xFF263F50),
-              ),
               conteudoAdicional!,
             ],
           ],

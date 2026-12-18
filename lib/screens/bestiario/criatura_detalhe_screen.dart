@@ -322,8 +322,6 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
       return;
     }
 
-    final nivelAnterior = _criatura.nivel;
-
     final base = widget.criatura.comNivel(1);
     final fichaBase = base.comNivel(nivel);
 
@@ -343,7 +341,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
 
     Future.microtask(
       () => _sortearItensPadrao(
-        forcarNovoSorteio: nivelAnterior == 1 && nivel >= 2,
+        forcarNovoSorteio: true,
       ),
     );
   }
@@ -1142,7 +1140,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: _itemCard(
-                titulo: '',
+                titulo: 'Item Comum (5/6)',
                 item: comum,
                 destaque: false,
               ),

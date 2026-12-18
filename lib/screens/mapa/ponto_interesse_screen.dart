@@ -6,6 +6,7 @@ import 'dart:math';
 
 import '../../models/ponto_interesse.dart';
 import '../../repositories/locais_repository.dart';
+import '../../repositories/cadastros_repository.dart';
 import '../../models/local.dart';
 import '../../models/npc.dart';
 import '../../models/criatura.dart';
@@ -48,6 +49,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
   static const Color _textoSecundario = Color(0xFF66625B);
 
   final LocaisRepository _repository = LocaisRepository();
+  final CadastrosRepository _cadastrosRepository = CadastrosRepository();
 
   final Random _random = Random();
   String _nomeCriatura = 'Criatura';
@@ -134,6 +136,17 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
     return resultado == true;
   }
 
+  Future<void> _salvarPontoNaOrigem(PontoInteresse ponto) async {
+    if (widget.localId.isEmpty) {
+      await _cadastrosRepository.salvarPonto(ponto);
+    } else {
+      await _repository.salvarPontoInteresse(
+        widget.localId,
+        ponto,
+      );
+    }
+  }
+
   Future<void> _editarPonto() async {
     final resultado = await Navigator.push<PontoInteresse>(
       context,
@@ -146,10 +159,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
 
     if (resultado == null || !mounted) return;
 
-    await _repository.salvarPontoInteresse(
-      widget.localId,
-      resultado,
-    );
+    await _salvarPontoNaOrigem(resultado);
 
     if (!mounted) return;
 
@@ -165,18 +175,18 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
           'O ponto "${_pontoAtual.nome}" será removido deste Local.\n\nA planilha não será alterada.',
     );
 
-    if (!confirmar || !mounted) {
-      return;
+    if (!confirmar || !mounted) return;
+
+    if (widget.localId.isEmpty) {
+      await _cadastrosRepository.removerPonto(_pontoAtual.id);
+    } else {
+      await _repository.removerPontoInteresse(
+        widget.localId,
+        _pontoAtual.id,
+      );
     }
 
-    await _repository.removerPontoInteresse(
-      widget.localId,
-      _pontoAtual.id,
-    );
-
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
 
     Navigator.pop(context, true);
   }
@@ -191,32 +201,24 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
       ),
     );
 
-    if (resultado == null) {
-      return;
+    if (resultado == null || !mounted) return;
+
+    final eventos = _pontoAtual.eventos.map((item) {
+      return item.id == resultado.id ? resultado : item;
+    }).toList();
+
+    if (!eventos.any((item) => item.id == resultado.id)) {
+      eventos.add(resultado);
     }
 
-    await _repository.salvarEventoDoPonto(
-      widget.localId,
-      _pontoAtual.id,
-      resultado,
-    );
+    final atualizado = _pontoAtual.copyWith(eventos: eventos);
 
-    final locais = await _repository.carregar();
+    await _salvarPontoNaOrigem(atualizado);
 
-    final local = locais.firstWhere(
-      (item) => item.id == widget.localId,
-    );
-
-    final ponto = local.pontosInteresse.firstWhere(
-      (item) => item.id == _pontoAtual.id,
-    );
-
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
 
     setState(() {
-      _pontoAtual = ponto;
+      _pontoAtual = atualizado;
     });
   }
 
@@ -230,46 +232,19 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
           'O evento "$eventoNome" será removido deste ponto de interesse.\n\nA planilha não será alterada.',
     );
 
-    if (!confirmar || !mounted) {
-      return;
-    }
+    if (!confirmar || !mounted) return;
 
-    await _repository.removerEventoDoPonto(
-      widget.localId,
-      _pontoAtual.id,
-      eventoId,
-    );
+    final eventos =
+        _pontoAtual.eventos.where((evento) => evento.id != eventoId).toList();
 
-    final locais = await _repository.carregar();
+    final atualizado = _pontoAtual.copyWith(eventos: eventos);
 
-    PontoInteresse? atualizado;
+    await _salvarPontoNaOrigem(atualizado);
 
-    for (final local in locais) {
-      if (local.id != widget.localId) {
-        continue;
-      }
-
-      for (final ponto in local.pontosInteresse) {
-        if (ponto.id == _pontoAtual.id) {
-          atualizado = ponto;
-          break;
-        }
-      }
-
-      break;
-    }
-
-    if (!mounted) {
-      return;
-    }
-
-    if (atualizado == null) {
-      Navigator.pop(context, true);
-      return;
-    }
+    if (!mounted) return;
 
     setState(() {
-      _pontoAtual = atualizado!;
+      _pontoAtual = atualizado;
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -864,69 +839,73 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
 
   Future<void> _persistirCriaturaAtualizada(Criatura nova) async {
     try {
-      final repo = LocaisRepository();
-      final locais = await repo.carregar();
-
-      for (final local in locais) {
-        for (final ponto in local.pontosInteresse) {
-          if (ponto.id != _pontoAtual.id) continue;
-
-          final grupos = [
-            ponto.encontrosCriaturas.diurno,
-            ponto.encontrosCriaturas.noturno,
-            ponto.encontrosCriaturas.pesca,
-            ponto.encontrosCriaturas.surfe,
-          ];
-
-          Encontro? encontrado;
-          for (final g in grupos) {
-            for (final e in g) {
-              if (e.criatura.id == nova.id) {
-                encontrado = e;
-                break;
-              }
-            }
-            if (encontrado != null) break;
-          }
-
-          if (encontrado == null) continue;
-
-          final novoEncontro = Encontro(
-            criatura: nova,
-            condicao: encontrado.condicao,
-            raro: encontrado.raro,
-            periodo: encontrado.periodo,
-            leguaMin: encontrado.leguaMin,
-            leguaMax: encontrado.leguaMax,
-            nivelFixo: encontrado.nivelFixo,
-            fichaFixada: encontrado.fichaFixada,
-          );
-
-          List<Encontro> substitui(List<Encontro> lista) => lista
-              .map((e) => e.criatura.id == nova.id ? novoEncontro : e)
+      final pontos = widget.localId.isEmpty
+          ? await _cadastrosRepository.carregarPontos()
+          : (await _repository.carregar())
+              .expand((local) => local.pontosInteresse)
               .toList();
 
-          final grupoAtualizado = Grupo(
-            id: ponto.encontrosCriaturas.id,
-            nome: ponto.encontrosCriaturas.nome,
-            diurno: substitui(ponto.encontrosCriaturas.diurno),
-            noturno: substitui(ponto.encontrosCriaturas.noturno),
-            pesca: substitui(ponto.encontrosCriaturas.pesca),
-            surfe: substitui(ponto.encontrosCriaturas.surfe),
-          );
+      for (final ponto in pontos) {
+        if (ponto.id != _pontoAtual.id) continue;
 
-          final pontoAtualizado = ponto.copyWith(
-            encontrosCriaturas: grupoAtualizado,
-          );
+        final grupos = [
+          ponto.encontrosCriaturas.diurno,
+          ponto.encontrosCriaturas.noturno,
+          ponto.encontrosCriaturas.pesca,
+          ponto.encontrosCriaturas.surfe,
+        ];
 
-          await repo.salvarPontoInteresse(local.id, pontoAtualizado);
+        Encontro? encontrado;
 
-          if (!mounted) return;
-          setState(() {
-            _pontoAtual = pontoAtualizado;
-          });
-          return;
+        for (final grupo in grupos) {
+          for (final encontro in grupo) {
+            if (encontro.criatura.id == nova.id) {
+              encontrado = encontro;
+              break;
+            }
+          }
+          if (encontrado != null) break;
         }
+
+        if (encontrado == null) return;
+
+        final novoEncontro = Encontro(
+          criatura: nova,
+          condicao: encontrado.condicao,
+          raro: encontrado.raro,
+          periodo: encontrado.periodo,
+          leguaMin: encontrado.leguaMin,
+          leguaMax: encontrado.leguaMax,
+          nivelFixo: encontrado.nivelFixo,
+          fichaFixada: encontrado.fichaFixada,
+        );
+
+        List<Encontro> substitui(List<Encontro> lista) => lista
+            .map((e) => e.criatura.id == nova.id ? novoEncontro : e)
+            .toList();
+
+        final grupoAtualizado = Grupo(
+          id: ponto.encontrosCriaturas.id,
+          nome: ponto.encontrosCriaturas.nome,
+          diurno: substitui(ponto.encontrosCriaturas.diurno),
+          noturno: substitui(ponto.encontrosCriaturas.noturno),
+          pesca: substitui(ponto.encontrosCriaturas.pesca),
+          surfe: substitui(ponto.encontrosCriaturas.surfe),
+        );
+
+        final pontoAtualizado = ponto.copyWith(
+          encontrosCriaturas: grupoAtualizado,
+        );
+
+        await _salvarPontoNaOrigem(pontoAtualizado);
+
+        if (!mounted) return;
+
+        setState(() {
+          _pontoAtual = pontoAtualizado;
+        });
+
+        return;
       }
     } catch (e) {
       if (!mounted) return;

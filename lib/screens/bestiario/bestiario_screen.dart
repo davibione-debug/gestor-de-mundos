@@ -22,6 +22,7 @@ class _PokedexScreenState extends State<PokedexScreen> {
 
   bool _carregando = true;
   String _nomeMenu = 'Bestiário';
+  String _nomeCriatura = 'Criatura';
   String _pesquisa = '';
 
   @override
@@ -44,7 +45,9 @@ class _PokedexScreenState extends State<PokedexScreen> {
     if (!mounted) return;
     setState(() {
       final nome = prefs.getString('menu_bestiario')?.trim() ?? '';
+      final nomeCriatura = prefs.getString('nome_criatura')?.trim() ?? '';
       _nomeMenu = nome.isEmpty ? 'Bestiário' : nome;
+      _nomeCriatura = nomeCriatura.isEmpty ? 'Criatura' : nomeCriatura;
     });
   }
 
@@ -409,7 +412,7 @@ class _PokedexScreenState extends State<PokedexScreen> {
             controller: _pesquisaController,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Digite o nome do Criatura...',
+              hintText: 'Digite o nome do ${_nomeCriatura.toLowerCase()}...',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _pesquisaController.text.isNotEmpty
                   ? IconButton(

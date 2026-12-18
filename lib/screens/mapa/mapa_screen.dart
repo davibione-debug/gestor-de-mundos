@@ -185,39 +185,14 @@ class _MapaScreenState extends State<MapaScreen> {
   }
 
   List<_EventoMapa> get _eventos {
-    final resultado = <_EventoMapa>[];
-
-    resultado.addAll(
-      _eventosBase.map(
-        (evento) => _EventoMapa(
-          evento: evento,
-          cadastroBase: true,
-        ),
-      ),
-    );
-
-    for (final local in _locais) {
-      resultado.addAll(
-        local.eventos.map(
+    final resultado = _eventosBase
+        .map(
           (evento) => _EventoMapa(
             evento: evento,
-            local: local,
+            cadastroBase: true,
           ),
-        ),
-      );
-
-      for (final ponto in local.pontosInteresse) {
-        resultado.addAll(
-          ponto.eventos.map(
-            (evento) => _EventoMapa(
-              evento: evento,
-              local: local,
-              ponto: ponto,
-            ),
-          ),
-        );
-      }
-    }
+        )
+        .toList();
 
     resultado.sort(
       (a, b) => a.evento.nome.toLowerCase().compareTo(
