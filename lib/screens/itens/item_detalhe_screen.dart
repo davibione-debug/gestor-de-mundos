@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/evento.dart';
@@ -746,14 +746,6 @@ class _ItemDetalheScreenState extends State<ItemDetalheScreen> {
                 texto: _item.efeito,
                 icone: Icons.auto_awesome_outlined,
               ),
-          ],
-          if (_item.localizacao.trim().isNotEmpty) ...[
-            const SizedBox(height: 18),
-            _campo(
-              'Localização (texto do item)',
-              _item.localizacao,
-              icone: Icons.location_on_outlined,
-            ),
           ],
           const SizedBox(height: 18),
           _secaoLocalizacao(),

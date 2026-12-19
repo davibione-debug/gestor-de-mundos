@@ -1149,7 +1149,7 @@ class _EventoScreenState extends ConsumerState<EventoScreen> {
                   ),
                 ],
                 if (localizacoes.isNotEmpty) ...[
-                  _secaoTitulo('LOCALIZAÇÃO', Icons.place_outlined),
+                  _secaoTitulo('Localização', Icons.place_outlined),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),

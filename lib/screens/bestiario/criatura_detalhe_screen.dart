@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1132,7 +1132,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'ITEM EQUIPADO',
+            'Item Equipado',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
@@ -1283,64 +1283,74 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
           'Ponto de Interesse',
         ];
 
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Localização',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (referencias.isEmpty)
-                const SizedBox(
-                  width: double.infinity,
+        return SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Align(
+                  alignment: Alignment.centerLeft,
                   child: Text(
-                    '-',
-                    textAlign: TextAlign.center,
+                    'Localização',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                )
-              else
-                for (final tipo in ordemTipos)
-                  if (referencias.any((r) => r.tipo == tipo))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            '$tipo: ',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          for (var i = 0, indice = 0;
-                              i < referencias.length;
-                              i++)
-                            if (referencias[i].tipo == tipo) ...[
-                              if (indice++ > 0) const Text(', '),
-                              InkWell(
-                                onTap: () => _abrirReferencia(referencias[i]),
-                                child: Text(
-                                  referencias[i].localNome != null
-                                      ? '${referencias[i].nome} (${referencias[i].localNome})'
-                                      : referencias[i].nome,
-                                  style: TextStyle(
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
-                                    decoration: TextDecoration.underline,
-                                  ),
+                ),
+                const SizedBox(height: 12),
+                if (referencias.isEmpty)
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('-'),
+                  )
+                else
+                  for (final tipo in ordemTipos)
+                    if (referencias.any((r) => r.tipo == tipo))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.start,
+                            runAlignment: WrapAlignment.start,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                '$tipo: ',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
+                              for (var i = 0, indice = 0;
+                                  i < referencias.length;
+                                  i++)
+                                if (referencias[i].tipo == tipo) ...[
+                                  if (indice++ > 0) const Text(', '),
+                                  InkWell(
+                                    onTap: () =>
+                                        _abrirReferencia(referencias[i]),
+                                    child: Text(
+                                      referencias[i].localNome != null
+                                          ? '${referencias[i].nome} (${referencias[i].localNome})'
+                                          : referencias[i].nome,
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                             ],
-                        ],
+                          ),
+                        ),
                       ),
-                    ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -1416,14 +1426,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _secaoItens(),
-                  if (!batalhaAberta) ...[
-                    const Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: Color(0xFF263F50),
-                    ),
-                    _secaoLocalizacao(),
-                  ],
+                  if (!batalhaAberta) _secaoLocalizacao(),
                 ],
               ),
             ),

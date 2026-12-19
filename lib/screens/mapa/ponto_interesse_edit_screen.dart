@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../models/criatura.dart';
 import '../../models/encontro.dart';
@@ -15,6 +15,7 @@ import '../../models/npc.dart';
 import '../../models/ponto_interesse.dart';
 import '../../repositories/itens_repository.dart';
 import '../../repositories/cadastros_repository.dart';
+import '../../repositories/locais_repository.dart';
 import '../bestiario/criatura_editar_screen.dart';
 import '../npcs/npc_edit_screen.dart';
 import '../itens/item_editar_screen.dart';
@@ -22,10 +23,12 @@ import 'evento_edit_screen.dart';
 
 class PontoInteresseEditScreen extends StatefulWidget {
   final PontoInteresse ponto;
+  final String localId;
 
   const PontoInteresseEditScreen({
     super.key,
     required this.ponto,
+    this.localId = '',
   });
 
   @override
@@ -676,14 +679,14 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
     if (e.periodo != null) partes.add(e.periodo!.texto);
     if (e.nivelFixo != null) partes.add('Nível ${e.nivelFixo}');
     if (e.condicao.trim().isNotEmpty) partes.add(e.condicao.trim());
-    return partes.isEmpty ? 'Sem restrições' : partes.join(' • ');
+    return partes.isEmpty ? 'Sem restrições' : partes.join(' â€¢ ');
   }
 
   String _resumoNPC(EncontroNPC e) {
     final partes = <String>[];
     if (e.raro) partes.add('Raro');
     if (e.periodo != null) partes.add(e.periodo!.texto);
-    return partes.isEmpty ? 'Sem restrições' : partes.join(' • ');
+    return partes.isEmpty ? 'Sem restrições' : partes.join(' â€¢ ');
   }
 
   Future<void> _criarCriatura() async {
@@ -898,10 +901,45 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
     );
 
     if (resultado == null || !mounted) return;
+    await CadastrosRepository().salvarEvento(resultado);
+  }
 
-    setState(() {
-      _eventos.add(resultado);
-    });
+  Future<void> _persistirPontoAtual() async {
+    final ponto = PontoInteresse(
+      id: widget.ponto.id.isNotEmpty
+          ? widget.ponto.id
+          : DateTime.now().microsecondsSinceEpoch.toString(),
+      nome: _nome.text.trim(),
+      descricao: _descricao.text.trim(),
+      efeitos: _efeitos.text.trim(),
+      cadastroBaseId: widget.ponto.cadastroBaseId,
+      localizacao: widget.ponto.localizacao,
+      localizacaoTipo: widget.ponto.localizacaoTipo,
+      localizacaoId: widget.ponto.localizacaoId,
+      leguas: widget.ponto.leguas,
+      nivelMinCriatura: int.tryParse(_nivelMin.text.trim()) ?? 0,
+      nivelMaxCriatura: int.tryParse(_nivelMax.text.trim()) ?? 0,
+      eventos: List<Evento>.from(_eventos),
+      npcs: List<NPC>.from(_personagens),
+      aliados: const [],
+      inimigos: const [],
+      criaturas: const [],
+      nivelCriatura: '',
+      itens: List<Item>.from(_itens),
+      encontros: const [],
+      dadoEncontros: _dadoEncontros.text.trim(),
+      dadoEventos: _dadoEventos.text.trim(),
+      encontrosCriaturas: _encontrosCriaturas,
+      encontrosAliados: _encontrosAliados,
+      encontrosInimigos: _encontrosInimigos,
+    );
+
+    final localId = widget.localId;
+    if (localId.trim().isEmpty) {
+      await CadastrosRepository().salvarPonto(ponto);
+    } else {
+      await LocaisRepository().salvarPontoInteresse(localId, ponto);
+    }
   }
 
   Widget _campoTexto({
@@ -1111,7 +1149,7 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
               if (item.efeito.isNotEmpty) item.efeito,
               if (item.localizacao.trim().isNotEmpty)
                 'Localização: ${item.localizacao.trim()}',
-            ].join(' – '),
+            ].join(' • '),
             icone: Icons.inventory_2_outlined,
             cor: _amarelo,
             onTap: () => _editarItem(item: item),
@@ -2130,3 +2168,4 @@ class _ItemQuantidadeDialogState extends State<_ItemQuantidadeDialog> {
     );
   }
 }
+

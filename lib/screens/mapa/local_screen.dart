@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 
 import 'package:flutter/material.dart';
 import '../../models/item.dart';
@@ -1210,27 +1210,9 @@ class _LocalScreenState extends State<LocalScreen> {
       return const SizedBox.shrink();
     }
 
-    const direcoes = ['Norte', 'Sul', 'Leste', 'Oeste'];
-    final agrupadas = <String, List<dynamic>>{};
-
-    for (final conexao in localAtual.conexoes) {
-      if (conexao is! Map) continue;
-
-      final direcaoOriginal = (conexao['direcao'] ?? '').toString().trim();
-      var direcao = direcaoOriginal;
-
-      for (final cardinal in direcoes) {
-        if (cardinal.toLowerCase() == direcaoOriginal.toLowerCase()) {
-          direcao = cardinal;
-          break;
-        }
-      }
-
-      if (direcao.isEmpty) direcao = 'Outras';
-      agrupadas.putIfAbsent(direcao, () => <dynamic>[]).add(conexao);
-    }
-
     Widget linhaConexao(dynamic conexao) {
+      if (conexao is! Map) return const SizedBox.shrink();
+
       final leguas = (conexao['leguas'] ?? 0).toString().padLeft(2, '0');
       final leguaEntrada =
           (conexao['leguaEntrada'] ?? 1).toString().padLeft(2, '0');
@@ -1258,7 +1240,7 @@ class _LocalScreenState extends State<LocalScreen> {
           children: [
             Expanded(
               child: Text(
-                'Légua $leguas - Légua $leguaEntrada da $destino',
+                'Légua $leguas => Légua $leguaEntrada de $destino',
                 style: const TextStyle(color: _texto),
               ),
             ),
@@ -1281,30 +1263,11 @@ class _LocalScreenState extends State<LocalScreen> {
       );
     }
 
-    final ordemDirecoes = <String>[
-      ...direcoes,
-      ...agrupadas.keys.where((direcao) => !direcoes.contains(direcao)),
-    ];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _tituloSecao('Conexões', Icons.alt_route),
-        for (final direcao in ordemDirecoes)
-          if (agrupadas.containsKey(direcao)) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 2),
-              child: Text(
-                '$direcao:',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: _azul,
-                ),
-              ),
-            ),
-            for (final conexao in agrupadas[direcao]!) linhaConexao(conexao),
-          ],
+        for (final conexao in localAtual.conexoes) linhaConexao(conexao),
       ],
     );
   }

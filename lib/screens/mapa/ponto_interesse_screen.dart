@@ -1,7 +1,8 @@
-import '../../models/evento.dart';
+﻿import '../../models/evento.dart';
 import 'package:flutter/material.dart';
 
 import 'evento_edit_screen.dart';
+import 'evento_screen.dart';
 import 'dart:math';
 
 import '../../models/ponto_interesse.dart';
@@ -153,6 +154,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
       MaterialPageRoute(
         builder: (_) => PontoInteresseEditScreen(
           ponto: _pontoAtual,
+          localId: widget.localId,
         ),
       ),
     );
@@ -189,6 +191,15 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
     if (!mounted) return;
 
     Navigator.pop(context, true);
+  }
+
+  Future<void> _abrirEvento(Evento evento) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => EventoScreen(evento: evento),
+      ),
+    );
   }
 
   Future<void> _editarEvento(Evento evento) async {
@@ -1042,11 +1053,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
               ),
             ),
             child: ListTile(
-              onTap: () => _editarEvento(evento),
-              leading: const Icon(
-                Icons.warning_amber_rounded,
-                color: _laranja,
-              ),
+              onTap: () => _abrirEvento(evento),
               title: Text(
                 evento.nome,
                 style: const TextStyle(
@@ -1060,17 +1067,6 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
-              trailing: IconButton(
-                tooltip: 'Excluir evento',
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: _vermelho,
-                ),
-                onPressed: () => _excluirEvento(
-                  evento.id,
-                  evento.nome,
-                ),
-              ),
             ),
           ),
         ),
@@ -1103,8 +1099,6 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
                 [
                   if (item.efeito.trim().isNotEmpty) 'Efeito: ${item.efeito}',
                   'Quantidade: ${item.quantidade}',
-                  if (item.localizacao.trim().isNotEmpty)
-                    'Localização: ${item.localizacao}',
                 ].join(' • '),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
