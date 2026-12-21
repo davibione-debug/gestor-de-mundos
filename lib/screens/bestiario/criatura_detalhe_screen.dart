@@ -1,4 +1,5 @@
-﻿import 'dart:math';
+import '../../theme/app_colors.dart';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import '../../models/criatura.dart';
 import '../../models/item.dart';
 import '../../widgets/criatura_card.dart';
 import '../../repositories/criaturas_repository.dart';
+import '../../repositories/itens_repository.dart';
 import '../../repositories/locais_repository.dart';
 import '../../repositories/cadastros_repository.dart';
 import '../../repositories/npcs_repository.dart';
@@ -47,6 +49,8 @@ class _ReferenciaLocalizacao {
     return '$tipo:$nome';
   }
 }
+
+const Object _semItemSelecionado = Object();
 
 enum OrigemCriatura {
   bestiario,
@@ -113,6 +117,18 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
   Item? _itemRaroSorteado;
   bool _sorteioItensRealizado = false;
 
+  Item? get _itemAtivo {
+    if (widget.origem == OrigemCriatura.treinador) {
+      return _criatura.itemEquipado;
+    }
+
+    if (_criatura.nivel == 1) {
+      return null;
+    }
+
+    return _itemComumSorteado ?? _itemRaroSorteado;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -138,9 +154,12 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
     }
 
     final criaturaComStats = _criatura.comStatsCalculados();
+    final itemEquipado = _itemAtivo;
+
     final id = ref.read(batalhasProvider.notifier).abrir(
           criaturaComStats,
           origem: widget.origem.name,
+          itemEquipado: itemEquipado,
         );
 
     if (id == null) {
@@ -381,7 +400,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
       children: [
         Expanded(
           child: Text(
-            'PV: ${batalha.pv}/${batalha.criatura.pv}',
+            'PV: ${batalha.pv}/${batalha.pvMaximo}',
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -1121,7 +1140,126 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
     setState(() {});
   }
 
-  Widget _secaoItens() {
+  Widget _tituloSecaoFicha(String titulo) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 5,
+          height: 19,
+          decoration: BoxDecoration(
+            color: PTColors.electric,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          titulo,
+          style: const TextStyle(
+            color: PTColors.text,
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _alterarItemEquipado(Batalhacriatura batalha) async {
+    final itens = await ItensRepository().carregar();
+
+    if (!mounted) return;
+
+    final resultado = await showDialog<Object>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Alterar item equipado'),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: 350,
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.remove_circle_outline),
+                  title: const Text('Sem item'),
+                  onTap: () {
+                    Navigator.pop(context, _semItemSelecionado);
+                  },
+                ),
+                const Divider(),
+                ...itens.map(
+                  (item) => ListTile(
+                    leading: const Icon(Icons.inventory_2_outlined),
+                    title: Text(item.nome),
+                    subtitle: Text(
+                      item.tipo.isEmpty ? item.efeito : item.tipo,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onTap: () {
+                      Navigator.pop(context, item);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancelar'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted) return;
+
+    if (resultado is Item || identical(resultado, _semItemSelecionado)) {
+      ref.read(batalhasProvider.notifier).alterarItemEquipado(
+            batalha.id,
+            resultado is Item ? resultado : null,
+          );
+    }
+  }
+
+  Widget _secaoItens({Batalhacriatura? batalha}) {
+    if (batalha != null) {
+      final item = batalha.itemEquipado;
+
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Item Equipado',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            if (item == null)
+              const Text('Nenhum item equipado.')
+            else
+              _itemCard(
+                titulo: '',
+                item: item,
+                destaque: true,
+              ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => _alterarItemEquipado(batalha),
+              icon: const Icon(Icons.swap_horiz),
+              label: const Text('Alterar item'),
+            ),
+          ],
+        ),
+      );
+    }
+
     final comum = _itemComumSorteado;
     final raro = _itemRaroSorteado;
     if (comum == null && raro == null) return const SizedBox.shrink();
@@ -1131,10 +1269,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Item Equipado',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
+          _tituloSecaoFicha('Item Equipado'),
           const SizedBox(height: 12),
           if (comum != null)
             Padding(
@@ -1290,16 +1425,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Localização',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                _tituloSecaoFicha('Localização'),
                 const SizedBox(height: 12),
                 if (referencias.isEmpty)
                   const Align(
@@ -1416,6 +1542,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
           children: [
             CriaturaCard(
               criatura: criaturaExibido,
+              itemEquipado: batalha != null ? batalha.itemEquipado : _itemAtivo,
               batalhaAberta: batalhaAberta,
               onBatalha: _abrirBatalha,
               nivelAlteravel: widget.nivelAlteravel && !batalhaAberta,
@@ -1425,7 +1552,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
               conteudoAdicional: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _secaoItens(),
+                  _secaoItens(batalha: batalha),
                   if (!batalhaAberta) _secaoLocalizacao(),
                 ],
               ),

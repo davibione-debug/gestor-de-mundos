@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../models/criatura.dart';
 import '../../models/encontro.dart';
@@ -679,14 +679,14 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
     if (e.periodo != null) partes.add(e.periodo!.texto);
     if (e.nivelFixo != null) partes.add('Nível ${e.nivelFixo}');
     if (e.condicao.trim().isNotEmpty) partes.add(e.condicao.trim());
-    return partes.isEmpty ? 'Sem restrições' : partes.join(' â€¢ ');
+    return partes.isEmpty ? 'Sem restrições' : partes.join(' * ');
   }
 
   String _resumoNPC(EncontroNPC e) {
     final partes = <String>[];
     if (e.raro) partes.add('Raro');
     if (e.periodo != null) partes.add(e.periodo!.texto);
-    return partes.isEmpty ? 'Sem restrições' : partes.join(' â€¢ ');
+    return partes.isEmpty ? 'Sem restrições' : partes.join(' * ');
   }
 
   Future<void> _criarCriatura() async {
@@ -1031,10 +1031,7 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
       elevation: 0,
       color: const Color(0xFFF8F7F3),
       child: ListTile(
-        leading: Icon(
-          icone,
-          color: cor,
-        ),
+        leading: icone == Icons.remove ? null : Icon(icone, color: cor),
         title: Text(
           titulo,
           style: const TextStyle(
@@ -1150,7 +1147,7 @@ class _PontoInteresseEditScreenState extends State<PontoInteresseEditScreen> {
               if (item.localizacao.trim().isNotEmpty)
                 'Localização: ${item.localizacao.trim()}',
             ].join(' • '),
-            icone: Icons.inventory_2_outlined,
+            icone: Icons.remove,
             cor: _amarelo,
             onTap: () => _editarItem(item: item),
             onDelete: () => _excluirItem(item),
@@ -2168,4 +2165,3 @@ class _ItemQuantidadeDialogState extends State<_ItemQuantidadeDialog> {
     );
   }
 }
-

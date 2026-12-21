@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../models/criatura.dart';
+import '../models/item.dart';
+import '../geradores/bonus_itens.dart';
 import '../models/reacao.dart';
 import '../theme/app_colors.dart';
 
 class CriaturaCard extends StatelessWidget {
   final Criatura criatura;
+  final Item? itemEquipado;
   final VoidCallback? onDelete;
   final bool nivelAlteravel;
   final ValueChanged<int>? onNivelChanged;
@@ -17,6 +20,7 @@ class CriaturaCard extends StatelessWidget {
   const CriaturaCard({
     super.key,
     required this.criatura,
+    this.itemEquipado,
     this.onDelete,
     this.nivelAlteravel = false,
     this.onNivelChanged,
@@ -88,6 +92,12 @@ class CriaturaCard extends StatelessWidget {
   }
 
   Widget _atributo(String titulo, String valor, Color cor) {
+    final bonusItem = BonusItens.bonusCaracteristica(
+      itemEquipado,
+      titulo,
+    );
+    final textoBonus = bonusItem > 0 ? '+$bonusItem' : '$bonusItem';
+
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(
@@ -123,12 +133,30 @@ class CriaturaCard extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              valor.isEmpty ? '—' : valor,
-              style: const TextStyle(
-                color: PTColors.text,
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
+            Flexible(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: valor.isEmpty ? '—' : valor,
+                      style: const TextStyle(
+                        color: PTColors.text,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    if (bonusItem != 0)
+                      TextSpan(
+                        text: ' ($textoBonus)',
+                        style: const TextStyle(
+                          color: Colors.blue,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                  ],
+                ),
+                textAlign: TextAlign.right,
               ),
             ),
           ],
@@ -250,6 +278,35 @@ class CriaturaCard extends StatelessWidget {
   }
 
   Widget _poderesLinha() {
+    final spans = <InlineSpan>[];
+
+    for (final poder in criatura.poderes) {
+      if (spans.isNotEmpty) {
+        spans.add(const TextSpan(text: ' • '));
+      }
+
+      spans.add(TextSpan(text: poder.texto));
+
+      final bonusItem = BonusItens.bonusPoder(
+        itemEquipado,
+        poder.tipo,
+      );
+
+      if (bonusItem != 0) {
+        final textoBonus = bonusItem > 0 ? '+$bonusItem' : '$bonusItem';
+
+        spans.add(
+          TextSpan(
+            text: ' ($textoBonus)',
+            style: const TextStyle(
+              color: Colors.blue,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        );
+      }
+    }
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -268,8 +325,8 @@ class CriaturaCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 )
-              : Text(
-                  criatura.poderes.map((poder) => poder.texto).join(' • '),
+              : Text.rich(
+                  TextSpan(children: spans),
                   style: const TextStyle(
                     color: PTColors.text,
                     fontSize: 16,
@@ -320,13 +377,9 @@ class CriaturaCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        _tituloSecao(
           'Pontos para Vantagens: ${criatura.pontosMoveIniciais}',
-          style: const TextStyle(
-            color: PTColors.text,
-            fontSize: 15,
-            fontWeight: FontWeight.w900,
-          ),
+          PTColors.electric,
         ),
         const SizedBox(height: 5),
         if (moves.isEmpty)
@@ -366,13 +419,23 @@ class CriaturaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pvCalculado = (criatura.resistencia + criatura.bonusResistencia) * 5;
+    final bonusResistenciaItem =
+        BonusItens.bonusCaracteristica(itemEquipado, 'Resistência');
+
+    final pvCalculado = (criatura.resistencia +
+            criatura.bonusResistencia +
+            bonusResistenciaItem) *
+        5;
+
     final peCalculado = criatura.poderes.fold(0, (soma, p) {
       final ehTipoUnico = criatura.tipos.length == 1;
       final mesmoTipo = ehTipoUnico &&
           criatura.tipos.first.trim().toLowerCase() ==
               p.tipo.trim().toLowerCase();
-      final valorPoder = p.valorBase + p.bonus;
+
+      final bonusItem = BonusItens.bonusPoder(itemEquipado, p.tipo);
+      final valorPoder = p.valorBase + p.bonus + bonusItem;
+
       return soma + (mesmoTipo ? valorPoder * 2 : valorPoder);
     });
     final tipos = criatura.tipos

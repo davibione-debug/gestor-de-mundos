@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/criatura.dart';
+import '../models/item.dart';
+import '../geradores/bonus_itens.dart';
 
 class StatusBatalha {
   String nome;
@@ -15,6 +17,7 @@ class StatusBatalha {
 class Batalhacriatura {
   final int id;
   final Criatura criatura;
+  Item? itemEquipado;
   final String origem;
 
   int pv;
@@ -31,6 +34,7 @@ class Batalhacriatura {
     this.origem = 'bestiario',
     required this.pv,
     required this.pe,
+    this.itemEquipado,
     required this.moves,
     required this.custosMoves,
     required this.status,
@@ -48,8 +52,17 @@ class Batalhacriatura {
     );
   }
 
+  int get pvMaximo {
+    final resistencia = criatura.resistencia +
+        criatura.bonusResistencia +
+        BonusItens.bonusCaracteristica(itemEquipado, 'Resistência');
+
+    return resistencia * 5;
+  }
+
   int peMaximo(dynamic poder) {
-    final valor = poder.valorTotal;
+    final valor =
+        poder.valorTotal + BonusItens.bonusPoder(itemEquipado, poder.tipo);
 
     final tipoUnico = criatura.tipos.length == 1 &&
         criatura.tipos.first.trim().toLowerCase() ==
@@ -87,17 +100,49 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
     return null;
   }
 
+  void alterarItemEquipado(int id, Item? item) {
+    final batalha = porId(id);
+
+    if (batalha == null) {
+      return;
+    }
+
+    batalha.itemEquipado = item;
+
+    batalha.pv = batalha.pv.clamp(0, batalha.pvMaximo);
+
+    for (var i = 0;
+        i < batalha.pe.length && i < batalha.criatura.poderes.length;
+        i++) {
+      batalha.pe[i] = batalha.pe[i].clamp(
+        0,
+        batalha.peMaximo(batalha.criatura.poderes[i]),
+      );
+    }
+
+    state = [...state];
+  }
+
   int? abrir(
     Criatura criatura, {
     String origem = 'bestiario',
+    Item? itemEquipado,
   }) {
     final batalha = Batalhacriatura(
       id: _proximoId++,
       criatura: criatura,
       origem: origem,
-      pv: criatura.pv,
+      itemEquipado: itemEquipado,
+      pv: (criatura.resistencia +
+              criatura.bonusResistencia +
+              BonusItens.bonusCaracteristica(
+                itemEquipado,
+                'Resistência',
+              )) *
+          5,
       pe: criatura.poderes.map((poder) {
-        final valor = poder.valorTotal;
+        final valor =
+            poder.valorTotal + BonusItens.bonusPoder(itemEquipado, poder.tipo);
 
         final tipoUnico = criatura.tipos.length == 1 &&
             criatura.tipos.first.trim().toLowerCase() ==
@@ -173,7 +218,7 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
       return;
     }
 
-    batalha.pv = (batalha.pv + valor).clamp(0, batalha.criatura.pv);
+    batalha.pv = (batalha.pv + valor).clamp(0, batalha.pvMaximo);
 
     state = [...state];
   }

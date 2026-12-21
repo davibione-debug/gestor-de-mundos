@@ -1,4 +1,4 @@
-﻿import 'dart:math';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import '../../models/item.dart';
@@ -1740,11 +1740,29 @@ class _LocalScreenState extends State<LocalScreen> {
       return const SizedBox.shrink();
     }
 
+    final itensOrdenados = List<Item>.from(_local.itens);
+
+    itensOrdenados.sort((a, b) {
+      final leguaA = int.tryParse(a.localizacao.trim());
+      final leguaB = int.tryParse(b.localizacao.trim());
+
+      if (leguaA != null && leguaB != null) {
+        return leguaA.compareTo(leguaB);
+      }
+
+      if (leguaA != null) return -1;
+      if (leguaB != null) return 1;
+
+      return a.localizacao.trim().toLowerCase().compareTo(
+            b.localizacao.trim().toLowerCase(),
+          );
+    });
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _tituloSecao('Itens', Icons.inventory_2_outlined),
-        ..._local.itens.map(
+        ...itensOrdenados.map(
           (item) => Card(
             margin: const EdgeInsets.only(top: 10),
             elevation: 0,
@@ -1755,7 +1773,7 @@ class _LocalScreenState extends State<LocalScreen> {
             ),
             child: ListTile(
               title: Text(
-                '${item.nome} x${item.quantidade} = Légua ${item.localizacao.trim().isEmpty ? '—' : item.localizacao.trim()}',
+                'Légua ${item.localizacao.trim().isEmpty ? '—' : item.localizacao.trim()} - ${item.nome} x${item.quantidade}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                 ),
