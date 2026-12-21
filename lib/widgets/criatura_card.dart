@@ -92,18 +92,30 @@ class CriaturaCard extends StatelessWidget {
   }
 
   Widget _atributo(String titulo, String valor, Color cor) {
-    final bonusItem = BonusItens.bonusCaracteristica(
-      itemEquipado,
-      titulo,
-    );
-    final textoBonus = bonusItem > 0 ? '+$bonusItem' : '$bonusItem';
+    final bonusItem = BonusItens.bonusCaracteristica(itemEquipado, titulo);
+
+    final valores = <String, List<int>>{
+      'Força': [criatura.forca, criatura.bonusForca],
+      'Habilidade': [criatura.habilidade, criatura.bonusHabilidade],
+      'Resistência': [criatura.resistencia, criatura.bonusResistencia],
+      'Armadura': [criatura.armadura, criatura.bonusArmadura],
+      'Defesa Especial': [
+        criatura.defesaEspecial,
+        criatura.bonusDefesaEspecial,
+      ],
+      'Poder de Fogo': [
+        criatura.poderDeFogo,
+        criatura.bonusPoderDeFogo,
+      ],
+    };
+
+    final dados = valores[titulo];
+    final bonusTotal = (dados?[1] ?? 0) + bonusItem;
+    final textoBonus = bonusTotal >= 0 ? '+$bonusTotal' : '$bonusTotal';
 
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 9,
-          vertical: 7,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
         decoration: BoxDecoration(
           color: PTColors.softSurface,
           borderRadius: BorderRadius.circular(12),
@@ -138,14 +150,18 @@ class CriaturaCard extends StatelessWidget {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: valor.isEmpty ? '—' : valor,
+                      text: bonusItem != 0 && dados != null
+                          ? '${dados[0]}'
+                          : valor.isEmpty
+                              ? '—'
+                              : valor,
                       style: const TextStyle(
                         color: PTColors.text,
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    if (bonusItem != 0)
+                    if (bonusItem != 0 && dados != null)
                       TextSpan(
                         text: ' ($textoBonus)',
                         style: const TextStyle(
@@ -278,62 +294,79 @@ class CriaturaCard extends StatelessWidget {
   }
 
   Widget _poderesLinha() {
-    final spans = <InlineSpan>[];
-
-    for (final poder in criatura.poderes) {
-      if (spans.isNotEmpty) {
-        spans.add(const TextSpan(text: ' • '));
-      }
-
-      spans.add(TextSpan(text: poder.texto));
-
-      final bonusItem = BonusItens.bonusPoder(
-        itemEquipado,
-        poder.tipo,
-      );
-
-      if (bonusItem != 0) {
-        final textoBonus = bonusItem > 0 ? '+$bonusItem' : '$bonusItem';
-
-        spans.add(
-          TextSpan(
-            text: ' ($textoBonus)',
-            style: const TextStyle(
-              color: Colors.blue,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        );
-      }
-    }
-
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _tituloSecao(
-          'Poderes:',
-          PTColors.electric,
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: criatura.poderes.isEmpty
-              ? const Text(
-                  '—',
-                  style: TextStyle(
-                    color: PTColors.subtitle,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+        _tituloSecao('Poderes:', PTColors.electric),
+        if (criatura.poderes.isEmpty)
+          const Text(
+            '—',
+            style: TextStyle(
+              color: PTColors.subtitle,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          )
+        else
+          for (final poder in criatura.poderes)
+            Builder(
+              builder: (context) {
+                final bonusItem = BonusItens.bonusPoder(
+                  itemEquipado,
+                  poder.tipo,
+                );
+
+                final bonusTotal = poder.bonus + bonusItem;
+                final textoBonus =
+                    bonusTotal >= 0 ? '+$bonusTotal' : '$bonusTotal';
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          poder.tipo,
+                          style: const TextStyle(
+                            color: PTColors.text,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: bonusItem != 0
+                                  ? '${poder.valorBase}'
+                                  : poder.original
+                                      ? '${poder.valorBase}'
+                                      : '${poder.valorTotal}',
+                            ),
+                            if (bonusItem != 0)
+                              TextSpan(
+                                text: ' ($textoBonus)',
+                                style: const TextStyle(
+                                  color: Colors.blue,
+                                ),
+                              )
+                            else if (poder.original && poder.bonus > 0)
+                              TextSpan(text: ' (+${poder.bonus})'),
+                          ],
+                        ),
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(
+                          color: PTColors.text,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
                   ),
-                )
-              : Text.rich(
-                  TextSpan(children: spans),
-                  style: const TextStyle(
-                    color: PTColors.text,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-        ),
+                );
+              },
+            ),
       ],
     );
   }

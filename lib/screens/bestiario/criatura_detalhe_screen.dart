@@ -1245,9 +1245,9 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
               const Text('Nenhum item equipado.')
             else
               _itemCard(
-                titulo: '',
                 item: item,
-                destaque: true,
+                raro: _itemRaroSorteado != null &&
+                    item.nome == _itemRaroSorteado!.nome,
               ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -1262,7 +1262,10 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
 
     final comum = _itemComumSorteado;
     final raro = _itemRaroSorteado;
-    if (comum == null && raro == null) return const SizedBox.shrink();
+
+    if (comum == null && raro == null) {
+      return const SizedBox.shrink();
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -1275,16 +1278,14 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: _itemCard(
-                titulo: 'Item Comum (5/6)',
                 item: comum,
-                destaque: false,
+                raro: false,
               ),
             ),
           if (raro != null)
             _itemCard(
-              titulo: 'Item Raro (1/6)',
               item: raro,
-              destaque: true,
+              raro: true,
             ),
         ],
       ),
@@ -1292,97 +1293,51 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
   }
 
   Widget _itemCard({
-    required String titulo,
     required Item item,
-    required bool destaque,
+    required bool raro,
   }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: destaque
+        color: raro
             ? Colors.amber.withValues(alpha: 0.1)
             : const Color(0xFFF8F7F3),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: destaque ? Colors.amber.shade700 : const Color(0xFFD8D3C7),
+          color: raro ? Colors.amber.shade700 : const Color(0xFFD8D3C7),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (titulo.isNotEmpty) ...[
-            if (titulo.isNotEmpty) ...[
-              Text(
-                titulo,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color:
-                      destaque ? Colors.amber.shade900 : Colors.grey.shade700,
-                  letterSpacing: 0.5,
+          InkWell(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ItemDetalheScreen(item: item),
                 ),
+              );
+            },
+            child: Text(
+              '${item.nome} (${raro ? 'R' : 'C'})',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+                color: widget.origem == OrigemCriatura.treinador
+                    ? Theme.of(context).colorScheme.primary
+                    : null,
+                decoration: widget.origem == OrigemCriatura.treinador
+                    ? TextDecoration.underline
+                    : TextDecoration.none,
               ),
-              const SizedBox(height: 6),
-            ],
-          ],
-          Row(
-            children: [
-              Icon(
-                Icons.inventory_2_outlined,
-                color:
-                    destaque ? Colors.amber.shade800 : Colors.orange.shade800,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ItemDetalheScreen(item: item),
-                      ),
-                    );
-                  },
-                  child: Text(
-                    item.nome,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                      color: widget.origem == OrigemCriatura.treinador
-                          ? Theme.of(context).colorScheme.primary
-                          : null,
-                      decoration: widget.origem == OrigemCriatura.treinador
-                          ? TextDecoration.underline
-                          : TextDecoration.none,
-                    ),
-                  ),
-                ),
-              ),
-              if (item.tipo.trim().isNotEmpty)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    item.tipo,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.orange.shade900,
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
           const SizedBox(height: 6),
           Text(
             item.efeito.trim().isEmpty
                 ? 'Efeito não cadastrado.'
-                : 'Efeito: ${item.efeito}',
+                : item.efeito.trim(),
             style: const TextStyle(fontSize: 13, height: 1.3),
           ),
         ],
