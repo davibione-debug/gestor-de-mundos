@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/app_colors.dart';
+
 import '../../models/evento.dart';
 import '../../models/local.dart';
 import '../../models/ponto_interesse.dart';
@@ -354,11 +356,37 @@ class _MapaScreenState extends State<MapaScreen> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: PTColors.background,
       appBar: AppBar(
-        title: const Text('Mapa'),
+        backgroundColor: const Color(0xFF172B3B),
+        foregroundColor: PTColors.white,
+        title: const Text(
+          'Mapa',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.3,
+          ),
+        ),
         actions: [],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(5),
+          child: Container(
+            height: 5,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFF397B9B),
+                  Color(0xFFB43B50),
+                  Color(0xFF397B9B),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: _corCategoria,
@@ -367,7 +395,16 @@ class _MapaScreenState extends State<MapaScreen> {
         icon: const Icon(Icons.add),
         label: Text(_textoAdicionar),
       ),
-      body: _buildBody(),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _GridPainter(),
+            ),
+          ),
+          _buildBody(),
+        ],
+      ),
     );
   }
 
@@ -430,24 +467,18 @@ class _MapaScreenState extends State<MapaScreen> {
   ) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(
-        desktop ? 28 : 20,
-      ),
+      padding: EdgeInsets.all(desktop ? 24 : 18),
       decoration: BoxDecoration(
-        color: _corCategoria,
-        borderRadius: BorderRadius.circular(24),
+        color: const Color(0xFFDCEEF0),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: _corCategoria == const Color(0xFF1976D2)
-              ? const Color(0xFF0D4F96)
-              : _corCategoria.withValues(
-                  alpha: 0.75,
-                ),
-          width: 3,
+          color: const Color(0xFF263F50),
+          width: 2.5,
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x33000000),
-            offset: Offset(0, 6),
+            color: PTColors.shadow,
+            offset: Offset(0, 5),
             blurRadius: 0,
           ),
         ],
@@ -455,23 +486,23 @@ class _MapaScreenState extends State<MapaScreen> {
       child: Row(
         children: [
           Container(
-            width: desktop ? 82 : 68,
-            height: desktop ? 82 : 68,
+            width: desktop ? 72 : 60,
+            height: desktop ? 72 : 60,
             decoration: BoxDecoration(
               color: const Color(0xFFFFD600),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(15),
               border: Border.all(
                 color: const Color(0xFFB88600),
-                width: 3,
+                width: 2.5,
               ),
             ),
             child: Icon(
               _iconeCategoria,
               color: const Color(0xFF172F3D),
-              size: 42,
+              size: desktop ? 36 : 30,
             ),
           ),
-          const SizedBox(width: 18),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,14 +519,14 @@ class _MapaScreenState extends State<MapaScreen> {
                   child: const Text(
                     'EXPLORAÇÃO',
                     style: TextStyle(
-                      color: const Color(0xFF172F3D),
+                      color: Color(0xFF172F3D),
                       fontSize: 10,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1,
                     ),
                   ),
                 ),
-                const SizedBox(height: 9),
+                const SizedBox(height: 8),
                 Text(
                   _categoria == _CategoriaMapa.locais
                       ? 'MAPA DA AVENTURA'
@@ -512,7 +543,7 @@ class _MapaScreenState extends State<MapaScreen> {
                 Text(
                   _descricaoQuantidade,
                   style: const TextStyle(
-                    color: const Color(0xFF344C58),
+                    color: Color(0xFF344C58),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -532,14 +563,14 @@ class _MapaScreenState extends State<MapaScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFD8DDE6),
+          color: const Color(0xFF263F50),
           width: 2,
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x10000000),
-            blurRadius: 7,
+            color: PTColors.shadow,
             offset: Offset(0, 3),
+            blurRadius: 0,
           ),
         ],
       ),
@@ -581,7 +612,6 @@ class _MapaScreenState extends State<MapaScreen> {
     final selecionado = _categoria == categoria;
 
     Color cor;
-
     switch (categoria) {
       case _CategoriaMapa.locais:
         cor = const Color(0xFF1976D2);
@@ -608,13 +638,13 @@ class _MapaScreenState extends State<MapaScreen> {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 10,
-            vertical: 12,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           decoration: BoxDecoration(
-            color: selecionado ? cor : Colors.transparent,
+            color: selecionado ? cor : const Color(0xFFFDFAF4),
             borderRadius: BorderRadius.circular(12),
+            border: selecionado
+                ? Border.all(color: const Color(0xFF172F3D), width: 1.5)
+                : null,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -632,9 +662,9 @@ class _MapaScreenState extends State<MapaScreen> {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: selecionado ? Colors.white : const Color(0xFF343A40),
+                    color: selecionado ? Colors.white : const Color(0xFF172F3D),
                     fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
@@ -1192,33 +1222,129 @@ class _MapaScreenState extends State<MapaScreen> {
   }) {
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            color: const Color(0xFFFDFAF4),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: color.withValues(
-                alpha: 0.35,
-              ),
+              color: const Color(0xFF263F50),
               width: 2,
             ),
-            boxShadow: [
+            boxShadow: const [
               BoxShadow(
-                color: Colors.black.withValues(
-                  alpha: 0.07,
-                ),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
+                color: PTColors.shadow,
+                offset: Offset(0, 4),
+                blurRadius: 0,
               ),
             ],
           ),
-          child: child,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                height: 30,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF263F50),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(15),
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: 0,
+                      left: 34,
+                      right: 34,
+                      child: Container(
+                        height: 4,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFB43B50),
+                          borderRadius: BorderRadius.vertical(
+                            bottom: Radius.circular(4),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 10,
+                      top: 12,
+                      child: Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 10,
+                      top: 12,
+                      child: Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                          color: const Color(0xFF172F3D),
+                          width: 2,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: PTColors.shadow,
+                            offset: Offset(0, 2),
+                            blurRadius: 0,
+                          ),
+                        ],
+                      ),
+                      child: Container(
+                        margin: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFDFAF4),
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(
+                            color: PTColors.white.withValues(alpha: 0.65),
+                            width: 1.2,
+                          ),
+                        ),
+                        child: Icon(
+                          icon,
+                          color: const Color(0xFF172F3D),
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: child),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1505,4 +1631,36 @@ class _MapaScreenState extends State<MapaScreen> {
       ),
     );
   }
+}
+
+class _GridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = PTColors.border.withValues(alpha: 0.22)
+      ..strokeWidth = 0.7;
+
+    const spacing = 25.0;
+
+    for (double x = 0; x <= size.width; x += spacing) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+
+    for (double y = 0; y <= size.height; y += spacing) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+
+    final markerPaint = Paint()
+      ..color = PTColors.border.withValues(alpha: 0.5)
+      ..strokeWidth = 1.2;
+
+    for (double x = spacing * 2; x < size.width; x += spacing * 5) {
+      for (double y = spacing * 2; y < size.height; y += spacing * 5) {
+        canvas.drawCircle(Offset(x, y), 1.5, markerPaint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GridPainter oldDelegate) => false;
 }

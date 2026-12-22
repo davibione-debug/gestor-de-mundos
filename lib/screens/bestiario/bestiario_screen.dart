@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/criatura.dart';
 import '../../repositories/criaturas_repository.dart';
+import '../../theme/app_colors.dart';
 import 'criatura_detalhe_screen.dart';
 import 'criatura_editar_screen.dart';
 
@@ -54,31 +55,20 @@ class _PokedexScreenState extends State<PokedexScreen> {
   Future<void> _carregar() async {
     try {
       final criaturas = await _repository.carregar();
-
       _ordenarCriaturas(criaturas);
-
-      if (!mounted) {
-        return;
-      }
-
+      if (!mounted) return;
       setState(() {
         _criaturas = criaturas;
         _carregando = false;
       });
     } catch (e) {
-      if (!mounted) {
-        return;
-      }
-
+      if (!mounted) return;
       setState(() {
         _carregando = false;
       });
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Erro ao carregar Criatura: $e',
-          ),
+          content: Text('Erro ao carregar Criatura: $e'),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -89,22 +79,12 @@ class _PokedexScreenState extends State<PokedexScreen> {
     criaturas.sort((a, b) {
       final numeroA = a.numero;
       final numeroB = b.numero;
-
       if (numeroA != null && numeroB != null) {
         return numeroA.compareTo(numeroB);
       }
-
-      if (numeroA != null) {
-        return -1;
-      }
-
-      if (numeroB != null) {
-        return 1;
-      }
-
-      return a.nome.toLowerCase().compareTo(
-            b.nome.toLowerCase(),
-          );
+      if (numeroA != null) return -1;
+      if (numeroB != null) return 1;
+      return a.nome.toLowerCase().compareTo(b.nome.toLowerCase());
     });
   }
 
@@ -133,7 +113,6 @@ class _PokedexScreenState extends State<PokedexScreen> {
       pe: 0,
       localizacao: '',
     );
-
     final resultado = await Navigator.push<Criatura>(
       context,
       MaterialPageRoute(
@@ -143,34 +122,25 @@ class _PokedexScreenState extends State<PokedexScreen> {
         ),
       ),
     );
-
     if (resultado != null && mounted) {
       await _carregar();
     }
   }
 
-  Future<Criatura?> _editarCriatura(
-    Criatura criatura,
-  ) async {
+  Future<Criatura?> _editarCriatura(Criatura criatura) async {
     final resultado = await Navigator.push<Criatura>(
       context,
       MaterialPageRoute(
-        builder: (_) => CriaturaEditarScreen(
-          criatura: criatura,
-        ),
+        builder: (_) => CriaturaEditarScreen(criatura: criatura),
       ),
     );
-
     if (resultado != null && mounted) {
       await _carregar();
     }
-
     return resultado;
   }
 
-  Future<bool> _confirmarExclusao(
-    Criatura criatura,
-  ) async {
+  Future<bool> _confirmarExclusao(Criatura criatura) async {
     final resultado = await showDialog<bool>(
       context: context,
       builder: (context) {
@@ -196,37 +166,19 @@ class _PokedexScreenState extends State<PokedexScreen> {
         );
       },
     );
-
     return resultado == true;
   }
 
-  Future<void> _excluirCriatura(
-    Criatura criatura,
-  ) async {
+  Future<void> _excluirCriatura(Criatura criatura) async {
     final confirmar = await _confirmarExclusao(criatura);
-
-    if (!confirmar || !mounted) {
-      return;
-    }
-
+    if (!confirmar || !mounted) return;
     await _repository.remover(criatura.id);
-
-    if (!mounted) {
-      return;
-    }
-
+    if (!mounted) return;
     setState(() {
-      _criaturas.removeWhere(
-        (item) => item.id == criatura.id,
-      );
+      _criaturas.removeWhere((item) => item.id == criatura.id);
     });
-
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Criatura ${criatura.nome} excluído.',
-        ),
-      ),
+      SnackBar(content: Text('Criatura ${criatura.nome} excluído.')),
     );
   }
 
@@ -242,15 +194,11 @@ class _PokedexScreenState extends State<PokedexScreen> {
         : _criaturas.where((criatura) {
             return criatura.nome.toLowerCase().contains(_pesquisa);
           }).toList();
-
     _ordenarCriaturas(filtrados);
-
     return filtrados;
   }
 
-  Future<void> _abrirCriatura(
-    Criatura criatura,
-  ) async {
+  Future<void> _abrirCriatura(Criatura criatura) async {
     final resultado = await Navigator.push<dynamic>(
       context,
       MaterialPageRoute(
@@ -262,12 +210,12 @@ class _PokedexScreenState extends State<PokedexScreen> {
         ),
       ),
     );
-
     if ((resultado == true || resultado is Criatura) && mounted) {
       await _carregar();
     }
   }
 
+  @override
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
@@ -275,34 +223,26 @@ class _PokedexScreenState extends State<PokedexScreen> {
 
     if (_carregando) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(_nomeMenu),
-          leading: IconButton(
-            tooltip: 'Voltar',
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ),
-        body: const Center(
-          child: CircularProgressIndicator(),
+        backgroundColor: PTColors.background,
+        appBar: _buildAppBar(),
+        body: Stack(
+          children: [
+            Positioned.fill(child: CustomPaint(painter: _GridPainter())),
+            const Center(child: CircularProgressIndicator()),
+          ],
         ),
       );
     }
 
     if (_criaturas.isEmpty) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(_nomeMenu),
-          leading: IconButton(
-            tooltip: 'Voltar',
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ),
-        body: const Center(
-          child: Text(
-            'Nenhum cadastro.',
-          ),
+        backgroundColor: PTColors.background,
+        appBar: _buildAppBar(),
+        body: Stack(
+          children: [
+            Positioned.fill(child: CustomPaint(painter: _GridPainter())),
+            const Center(child: Text('Nenhum cadastro.')),
+          ],
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _adicionarCriatura,
@@ -315,55 +255,30 @@ class _PokedexScreenState extends State<PokedexScreen> {
     final criaturasFiltrados = _criaturasFiltrados;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_nomeMenu),
-        leading: IconButton(
-          tooltip: 'Voltar',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Atualizar',
-            onPressed: _carregar,
-            icon: const Icon(Icons.refresh),
+      backgroundColor: PTColors.background,
+      appBar: _buildAppBar(),
+      body: Stack(
+        children: [
+          Positioned.fill(child: CustomPaint(painter: _GridPainter())),
+          RefreshIndicator(
+            onRefresh: _carregar,
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+              itemCount: criaturasFiltrados.length + 1,
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return _buildPesquisa(tema, cores, criaturasFiltrados.length);
+                }
+                final criatura = criaturasFiltrados[index - 1];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _buildCriaturaResumo(criatura, tema, cores),
+                );
+              },
+            ),
           ),
         ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: _carregar,
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            16,
-            16,
-            16,
-            100,
-          ),
-          itemCount: criaturasFiltrados.length + 1,
-          itemBuilder: (context, index) {
-            if (index == 0) {
-              return _buildPesquisa(
-                tema,
-                cores,
-                criaturasFiltrados.length,
-              );
-            }
-
-            final criatura = criaturasFiltrados[index - 1];
-
-            return Padding(
-              padding: const EdgeInsets.only(
-                bottom: 8,
-              ),
-              child: _buildCriaturaResumo(
-                criatura,
-                tema,
-                cores,
-              ),
-            );
-          },
-        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _adicionarCriatura,
@@ -373,11 +288,49 @@ class _PokedexScreenState extends State<PokedexScreen> {
     );
   }
 
-  Widget _buildPesquisa(
-    ThemeData tema,
-    ColorScheme cores,
-    int quantidade,
-  ) {
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      backgroundColor: const Color(0xFF172B3B),
+      foregroundColor: PTColors.white,
+      title: Text(
+        _nomeMenu,
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 0.3,
+        ),
+      ),
+      leading: IconButton(
+        tooltip: 'Voltar',
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+      actions: [
+        IconButton(
+          tooltip: 'Atualizar',
+          onPressed: _carregar,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(5),
+        child: Container(
+          height: 5,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Color(0xFF397B9B),
+                Color(0xFFB43B50),
+                Color(0xFF397B9B),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPesquisa(ThemeData tema, ColorScheme cores, int quantidade) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
@@ -385,11 +338,7 @@ class _PokedexScreenState extends State<PokedexScreen> {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.search,
-                size: 20,
-                color: cores.primary,
-              ),
+              Icon(Icons.search, size: 20, color: cores.primary),
               const SizedBox(width: 8),
               Text(
                 'Pesquisar',
@@ -420,9 +369,7 @@ class _PokedexScreenState extends State<PokedexScreen> {
                       onPressed: () {
                         _pesquisaController.clear();
                       },
-                      icon: const Icon(
-                        Icons.clear,
-                      ),
+                      icon: const Icon(Icons.clear),
                     )
                   : null,
               border: OutlineInputBorder(
@@ -459,8 +406,7 @@ class _PokedexScreenState extends State<PokedexScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Não há Criatura com o nome '
-                    '"$_pesquisa".',
+                    'Não há Criatura com o nome "$_pesquisa".',
                     textAlign: TextAlign.center,
                     style: tema.textTheme.bodySmall?.copyWith(
                       color: cores.onSurfaceVariant,
@@ -484,59 +430,141 @@ class _PokedexScreenState extends State<PokedexScreen> {
         ? null
         : '#${criatura.numero!.toString().padLeft(3, '0')}';
 
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
+    return Material(
+      color: Colors.transparent,
       child: InkWell(
+        borderRadius: BorderRadius.circular(17),
         onTap: () => _abrirCriatura(criatura),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 12,
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8F3E8),
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(
+              color: const Color(0xFF263F50),
+              width: 2,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: PTColors.shadow,
+                offset: Offset(0, 4),
+                blurRadius: 0,
+              ),
+            ],
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
+              Container(
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF263F50),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(15),
+                  ),
+                ),
+                child: Center(
+                  child: Container(
+                    width: 48,
+                    height: 4,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFB43B50),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(4),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    if (numeroTexto != null) ...[
-                      Text(
-                        numeroTexto,
-                        style: tema.textTheme.titleSmall?.copyWith(
-                          color: cores.onSurfaceVariant,
-                          fontWeight: FontWeight.w900,
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: PTColors.grass,
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                          color: const Color(0xFF172F3D),
+                          width: 2,
                         ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: PTColors.shadow,
+                            offset: Offset(0, 2),
+                            blurRadius: 0,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                    ],
-                    Flexible(
-                      fit: FlexFit.loose,
-                      child: Text(
-                        criatura.nome,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tema.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w900,
+                      child: Container(
+                        margin: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFDFAF4),
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(
+                            color: PTColors.white.withValues(alpha: 0.65),
+                            width: 1.2,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.pets,
+                          color: Color(0xFF172F3D),
+                          size: 20,
                         ),
                       ),
                     ),
-                    if (criatura.tipos.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      for (final tipo in criatura.tipos) ...[
-                        const SizedBox(width: 4),
-                        _buildTipoChip(tipo, cores),
-                      ],
-                    ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              if (numeroTexto != null) ...[
+                                Text(
+                                  numeroTexto,
+                                  style: tema.textTheme.titleSmall?.copyWith(
+                                    color: const Color(0xFF66625B),
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                              ],
+                              Flexible(
+                                fit: FlexFit.loose,
+                                child: Text(
+                                  criatura.nome,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tema.textTheme.titleMedium?.copyWith(
+                                    color: const Color(0xFF172F3D),
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (criatura.tipos.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 4,
+                              runSpacing: 4,
+                              children: [
+                                for (final tipo in criatura.tipos)
+                                  _buildTipoChip(tipo, cores),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Color(0xFF263F50),
+                      size: 18,
+                    ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 24,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: const Icon(Icons.chevron_right),
                 ),
               ),
             ],
@@ -546,15 +574,9 @@ class _PokedexScreenState extends State<PokedexScreen> {
     );
   }
 
-  Widget _buildTipoChip(
-    String tipo,
-    ColorScheme cores,
-  ) {
+  Widget _buildTipoChip(String tipo, ColorScheme cores) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 3,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: cores.secondaryContainer,
         borderRadius: BorderRadius.circular(20),
@@ -569,4 +591,36 @@ class _PokedexScreenState extends State<PokedexScreen> {
       ),
     );
   }
+}
+
+class _GridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = PTColors.border.withValues(alpha: 0.22)
+      ..strokeWidth = 0.7;
+
+    const spacing = 25.0;
+
+    for (double x = 0; x <= size.width; x += spacing) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+
+    for (double y = 0; y <= size.height; y += spacing) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+
+    final markerPaint = Paint()
+      ..color = PTColors.border.withValues(alpha: 0.5)
+      ..strokeWidth = 1.2;
+
+    for (double x = spacing * 2; x < size.width; x += spacing * 5) {
+      for (double y = spacing * 2; y < size.height; y += spacing * 5) {
+        canvas.drawCircle(Offset(x, y), 1.5, markerPaint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GridPainter oldDelegate) => false;
 }

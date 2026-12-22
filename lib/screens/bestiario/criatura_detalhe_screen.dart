@@ -1170,48 +1170,81 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
 
     if (!mounted) return;
 
+    String busca = '';
+
     final resultado = await showDialog<Object>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('Alterar item equipado'),
-          content: SizedBox(
-            width: double.maxFinite,
-            height: 350,
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.remove_circle_outline),
-                  title: const Text('Sem item'),
-                  onTap: () {
-                    Navigator.pop(context, _semItemSelecionado);
-                  },
-                ),
-                const Divider(),
-                ...itens.map(
-                  (item) => ListTile(
-                    leading: const Icon(Icons.inventory_2_outlined),
-                    title: Text(item.nome),
-                    subtitle: Text(
-                      item.tipo.isEmpty ? item.efeito : item.tipo,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+        return StatefulBuilder(
+          builder: (context, atualizarDialogo) {
+            final termo = busca.trim().toLowerCase();
+
+            final encontrados = itens
+                .where(
+                  (item) => item.nome.toLowerCase().contains(termo),
+                )
+                .take(2)
+                .toList();
+
+            return AlertDialog(
+              title: const Text('Alterar item equipado'),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      autofocus: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Buscar pelo nome',
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (valor) {
+                        atualizarDialogo(() {
+                          busca = valor;
+                        });
+                      },
                     ),
-                    onTap: () {
-                      Navigator.pop(context, item);
-                    },
-                  ),
+                    const SizedBox(height: 8),
+                    ListTile(
+                      leading: const Icon(Icons.remove_circle_outline),
+                      title: const Text('Sem item'),
+                      onTap: () {
+                        Navigator.pop(context, _semItemSelecionado);
+                      },
+                    ),
+                    const Divider(),
+                    if (encontrados.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Text('Nenhum item encontrado.'),
+                      )
+                    else
+                      for (final item in encontrados)
+                        ListTile(
+                          leading: const Icon(Icons.inventory_2_outlined),
+                          title: Text(item.nome),
+                          subtitle: Text(
+                            item.tipo.isEmpty ? item.efeito : item.tipo,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          onTap: () {
+                            Navigator.pop(context, item);
+                          },
+                        ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancelar'),
                 ),
               ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar'),
-            ),
-          ],
+            );
+          },
         );
       },
     );

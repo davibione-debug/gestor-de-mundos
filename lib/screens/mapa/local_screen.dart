@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+
+import '../../theme/app_colors.dart';
 import '../../models/item.dart';
 import '../../repositories/itens_repository.dart';
 import '../itens/item_detalhe_screen.dart';
@@ -1229,19 +1231,50 @@ class _LocalScreenState extends State<LocalScreen> {
           }
         }
       }
+      if (localDestino == null && nomeSalvo.isNotEmpty) {
+        for (final local in _locaisConexaoCache) {
+          if (_normalizar(local.nome) == _normalizar(nomeSalvo)) {
+            localDestino = local;
+            break;
+          }
+        }
+      }
 
       final destino = nomeSalvo.isNotEmpty
           ? nomeSalvo
           : (localDestino?.nome ?? 'Destino não encontrado');
 
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
+      final texto = (int.tryParse(leguaEntrada) ?? 0) == 0
+          ? 'Légua $leguas => $destino'
+          : 'Légua $leguas => Légua $leguaEntrada de $destino';
+
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: _cardSuave,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: _amarelo.withAlpha(70),
+          ),
+        ),
         child: Row(
           children: [
+            const Icon(
+              Icons.alt_route,
+              size: 18,
+              color: _amarelo,
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Légua $leguas => Légua $leguaEntrada de $destino',
-                style: const TextStyle(color: _texto),
+                texto,
+                style: const TextStyle(
+                  color: _texto,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             if (localDestino != null)
@@ -1263,12 +1296,67 @@ class _LocalScreenState extends State<LocalScreen> {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _tituloSecao('Conexões', Icons.alt_route),
-        for (final conexao in localAtual.conexoes) linhaConexao(conexao),
-      ],
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: _card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _borda),
+        boxShadow: const [
+          BoxShadow(
+            blurRadius: 7,
+            offset: Offset(0, 3),
+            color: Color(0x12000000),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: _amarelo.withAlpha(25),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: _amarelo.withAlpha(110),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.alt_route,
+                  size: 21,
+                  color: _amarelo,
+                ),
+              ),
+              const SizedBox(width: 11),
+              const Expanded(
+                child: Text(
+                  'Conexões',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: _amarelo,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Container(
+                width: 7,
+                height: 27,
+                decoration: BoxDecoration(
+                  color: _amarelo,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+            ],
+          ),
+          for (final conexao in localAtual.conexoes) linhaConexao(conexao),
+        ],
+      ),
     );
   }
 
@@ -1820,7 +1908,9 @@ class _LocalScreenState extends State<LocalScreen> {
             ),
             child: ListTile(
               title: Text(
-                'L\u00E9gua ${ponto.leguas}: ${ponto.nome}',
+                ponto.leguas > 0
+                    ? 'Légua ${ponto.leguas}: ${ponto.nome}'
+                    : ponto.nome,
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                 ),
@@ -1943,6 +2033,23 @@ class _LocalScreenState extends State<LocalScreen> {
       ),
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: const Color(0xFF172B3B),
+          foregroundColor: Colors.white,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(5),
+            child: Container(
+              height: 5,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFF397B9B),
+                    Color(0xFFB43B50),
+                    Color(0xFF397B9B),
+                  ],
+                ),
+              ),
+            ),
+          ),
           title: Text(
             local.nome,
             style: const TextStyle(

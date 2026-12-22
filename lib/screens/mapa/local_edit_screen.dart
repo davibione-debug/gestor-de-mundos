@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../npcs/npc_edit_screen.dart';
@@ -287,6 +287,7 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
     conexao.dispose();
     setState(() {});
   }
+
   Future<void> _editarConexao(int indice) async {
     final conexao = _conexoesEdicao[indice];
     final leguas = TextEditingController(text: conexao.leguasController.text);
@@ -369,8 +370,7 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
                       conexao.leguaEntradaController.text =
                           leguaEntrada.text.trim();
                       conexao.nomeController.text = nome.text.trim();
-                      conexao.localId =
-                          achado.isEmpty ? null : achado.first.id;
+                      conexao.localId = achado.isEmpty ? null : achado.first.id;
                     });
                     Navigator.pop(dialogContext);
                   },
@@ -455,7 +455,9 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
           title: Text(
-            'Légua $leguaSaida => Légua $leguaEntrada de $destino',
+            (int.tryParse(leguaEntrada) ?? 0) == 0
+                ? 'Légua $leguaSaida => $destino'
+                : 'Légua $leguaSaida => Légua $leguaEntrada de $destino',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           trailing: IconButton(
@@ -511,11 +513,9 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
               _locaisConexao.any((local) => local.id == conexao.localId))
           .map(
             (conexao) => <String, dynamic>{
-              'leguas':
-                  int.tryParse(conexao.leguasController.text.trim()) ?? 0,
-              'leguaEntrada': int.tryParse(
-                      conexao.leguaEntradaController.text.trim()) ??
-                  1,
+              'leguas': int.tryParse(conexao.leguasController.text.trim()) ?? 0,
+              'leguaEntrada':
+                  int.tryParse(conexao.leguaEntradaController.text.trim()) ?? 1,
               'localId': conexao.localId,
               'nome': conexao.nomeController.text.trim(),
             },
@@ -3529,4 +3529,3 @@ class _ConexaoLocalEdicao {
     nomeController.dispose();
   }
 }
-

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../theme/app_colors.dart';
@@ -428,7 +428,7 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(17),
         onTap: () => _abrirTela(tela),
         child: Container(
-          height: 244,
+          height: 183,
           decoration: BoxDecoration(
             color: fundo,
             borderRadius: BorderRadius.circular(17),

@@ -1,6 +1,8 @@
 import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Border, BorderStyle;
+import 'package:flutter/painting.dart' as fp;
+import '../../theme/app_colors.dart';
 import 'personalizar_screen.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -221,8 +223,6 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
         }
       }
       if (nomeLocal.isEmpty) continue;
-
-      // Procura o Local pelo nome na lista de locais carregados
       String? localIdFinal;
       for (final l in locais.values) {
         if (_normalizar(l.nome) == _normalizar(nomeLocal)) {
@@ -230,25 +230,15 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
           break;
         }
       }
-
-      // Se não encontrou pelo nome, tenta pelo ID interno
       if (localIdFinal == null) {
         final idFallback = _idInterno('LOCAL', nomeLocal);
-        if (locais.containsKey(idFallback)) {
-          localIdFinal = idFallback;
-        }
+        if (locais.containsKey(idFallback)) localIdFinal = idFallback;
       }
-
-      // Se ainda não encontrou, usa o próprio nome como ID (fallback final)
-      if (localIdFinal == null) {
-        localIdFinal = nomeLocal; // Usa o nome como ID
-      }
-
+      if (localIdFinal == null) localIdFinal = nomeLocal;
       resultado.add(<String, dynamic>{
         'direcao': direcao,
         'leguas': leguas,
-        'localId': localIdFinal,
-        'nome': nomeLocal,
+        'localId': _idInterno('LOCAL', nomeLocal)
       });
     }
     return resultado;
@@ -343,34 +333,75 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Administração')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      backgroundColor: PTColors.background,
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF172B3B),
+        foregroundColor: PTColors.white,
+        title: const Text(
+          'Administração',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.3,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(5),
+          child: Container(
+            height: 5,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFF397B9B),
+                  Color(0xFFB43B50),
+                  Color(0xFF397B9B),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      body: Stack(
         children: [
-          _botao(
-              context,
-              Icons.color_lens,
-              'Personalizar Menus',
-              () => Navigator.push(
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _GridPainter(),
+            ),
+          ),
+          ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              _botao(
+                context,
+                Icons.color_lens,
+                'Personalizar Menus',
+                () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (_) => const PersonalizarScreen()))),
-          _botao(
-              context,
-              Icons.upload_file,
-              _importando ? 'Importando...' : 'Importar Dados',
-              _importando ? null : _importarDados),
-          _botao(context, Icons.download, 'Exportar Dados', _exportarDados),
-          _botao(context, Icons.unarchive, 'Importar Registros (.zip)',
-              _importarRegistros),
-          _botao(context, Icons.archive, 'Exportar Registros (.zip)',
-              _exportarRegistros),
-          const SizedBox(height: 20),
-          const Divider(),
-          const SizedBox(height: 20),
-          _botao(context, Icons.folder_open, 'Downloads', _abrirDownloads),
+                    builder: (_) => const PersonalizarScreen(),
+                  ),
+                ),
+              ),
+              _botao(
+                context,
+                Icons.upload_file,
+                _importando ? 'Importando...' : 'Importar Dados',
+                _importando ? null : _importarDados,
+              ),
+              _botao(context, Icons.download, 'Exportar Dados', _exportarDados),
+              _botao(context, Icons.unarchive, 'Importar Registros (.zip)',
+                  _importarRegistros),
+              _botao(context, Icons.archive, 'Exportar Registros (.zip)',
+                  _exportarRegistros),
+              const SizedBox(height: 20),
+              const Divider(),
+              const SizedBox(height: 20),
+              _botao(context, Icons.folder_open, 'Downloads', _abrirDownloads),
+            ],
+          ),
         ],
       ),
     );
@@ -380,10 +411,85 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
       VoidCallback? onPressed) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: SizedBox(
-        height: 60,
-        child: ElevatedButton.icon(
-            icon: Icon(icone), label: Text(texto), onPressed: onPressed),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(17),
+          onTap: onPressed,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFDCEEF0),
+              borderRadius: BorderRadius.circular(17),
+              border: fp.Border.all(
+                color: const Color(0xFF263F50),
+                width: 2,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: PTColors.shadow,
+                  offset: Offset(0, 4),
+                  blurRadius: 0,
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF397B9B),
+                    borderRadius: BorderRadius.circular(12),
+                    border: fp.Border.all(
+                      color: const Color(0xFF172F3D),
+                      width: 2,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: PTColors.shadow,
+                        offset: Offset(0, 2),
+                        blurRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: Container(
+                    margin: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFDFAF4),
+                      borderRadius: BorderRadius.circular(8),
+                      border: fp.Border.all(
+                        color: PTColors.white.withValues(alpha: 0.65),
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Icon(
+                      icone,
+                      color: const Color(0xFF172F3D),
+                      size: 22,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    texto,
+                    style: const TextStyle(
+                      color: Color(0xFF172F3D),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: Color(0xFF263F50),
+                  size: 18,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1109,7 +1215,8 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
               ),
               pontosInteresse: pontos,
               eventos: eventos,
-              conexoes: _converterConexoes(_celula(linha, cab, 'Conexões'), locais),
+              conexoes:
+                  _converterConexoes(_celula(linha, cab, 'Conexões'), locais),
               itens: _itensDoLocal(_celula(linha, cab, 'Item'), itens),
             );
             locais[local.id] = local;
@@ -1492,23 +1599,9 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
                   : i.nome)
               .join(', ')),
           TextCellValue(l.conexoes
-              .map((c) {
-                if (c is! Map) return '';
-                final idDestino = c['localId']?.toString() ?? '';
-                String nomeDestino = '';
-                
-                // Busca o nome real do Local na lista
-                for (final l2 in locais) {
-                  if (l2.id == idDestino) {
-                    nomeDestino = l2.nome;
-                    break;
-                  }
-                }
-                
-                if (nomeDestino.isEmpty) nomeDestino = idDestino;
-
-                return '$nomeDestino (${c['direcao']}, Légua ${c['leguas']})';
-              })
+              .map((c) => c is Map
+                  ? '${c['localId']} (${c['direcao']}, Légua ${c['leguas']})'
+                  : '')
               .join(', '))
         ]);
       }
@@ -1954,4 +2047,31 @@ class _RestricaoLocal {
     this.leguaMax,
     this.nivelFixo,
   });
+}
+
+class _GridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = PTColors.border.withValues(alpha: 0.22)
+      ..strokeWidth = 0.7;
+    const spacing = 25.0;
+    for (double x = 0; x <= size.width; x += spacing) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (double y = 0; y <= size.height; y += spacing) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+    final markerPaint = Paint()
+      ..color = PTColors.border.withValues(alpha: 0.5)
+      ..strokeWidth = 1.2;
+    for (double x = spacing * 2; x < size.width; x += spacing * 5) {
+      for (double y = spacing * 2; y < size.height; y += spacing * 5) {
+        canvas.drawCircle(Offset(x, y), 1.5, markerPaint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GridPainter oldDelegate) => false;
 }

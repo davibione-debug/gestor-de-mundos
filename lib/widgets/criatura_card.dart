@@ -145,7 +145,7 @@ class CriaturaCard extends StatelessWidget {
                 ),
               ),
             ),
-            Flexible(
+            Expanded(
               child: Text.rich(
                 TextSpan(
                   children: [
@@ -294,80 +294,117 @@ class CriaturaCard extends StatelessWidget {
   }
 
   Widget _poderesLinha() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _tituloSecao('Poderes:', PTColors.electric),
-        if (criatura.poderes.isEmpty)
-          const Text(
-            '—',
-            style: TextStyle(
-              color: PTColors.subtitle,
+    final partes = <InlineSpan>[];
+
+    if (criatura.poderes.isEmpty) {
+      partes.add(
+        const TextSpan(
+          text: '—',
+          style: TextStyle(
+            color: PTColors.subtitle,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+    } else {
+      for (var i = 0; i < criatura.poderes.length; i++) {
+        final poder = criatura.poderes[i];
+        final bonusItem = BonusItens.bonusPoder(
+          itemEquipado,
+          poder.tipo,
+        );
+        final bonusTotal = poder.bonus + bonusItem;
+        final textoBonus = bonusTotal >= 0 ? '+$bonusTotal' : '$bonusTotal';
+
+        final valorTexto = bonusItem != 0
+            ? '${poder.valorBase}'
+            : poder.original
+                ? '${poder.valorBase}'
+                : '${poder.valorTotal}';
+
+        if (i > 0) {
+          partes.add(
+            const TextSpan(
+              text: ', ',
+              style: TextStyle(
+                color: PTColors.text,
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          );
+        }
+
+        partes.add(
+          TextSpan(
+            text: '${poder.tipo} $valorTexto',
+            style: const TextStyle(
+              color: PTColors.text,
               fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w900,
             ),
-          )
-        else
-          for (final poder in criatura.poderes)
-            Builder(
-              builder: (context) {
-                final bonusItem = BonusItens.bonusPoder(
-                  itemEquipado,
-                  poder.tipo,
-                );
+          ),
+        );
 
-                final bonusTotal = poder.bonus + bonusItem;
-                final textoBonus =
-                    bonusTotal >= 0 ? '+$bonusTotal' : '$bonusTotal';
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          poder.tipo,
-                          style: const TextStyle(
-                            color: PTColors.text,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: bonusItem != 0
-                                  ? '${poder.valorBase}'
-                                  : poder.original
-                                      ? '${poder.valorBase}'
-                                      : '${poder.valorTotal}',
-                            ),
-                            if (bonusItem != 0)
-                              TextSpan(
-                                text: ' ($textoBonus)',
-                                style: const TextStyle(
-                                  color: Colors.blue,
-                                ),
-                              )
-                            else if (poder.original && poder.bonus > 0)
-                              TextSpan(text: ' (+${poder.bonus})'),
-                          ],
-                        ),
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(
-                          color: PTColors.text,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
+        if (bonusItem != 0) {
+          partes.add(
+            TextSpan(
+              text: ' ($textoBonus)',
+              style: const TextStyle(
+                color: Colors.blue,
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+              ),
             ),
-      ],
+          );
+        } else if (poder.original && poder.bonus > 0) {
+          partes.add(
+            TextSpan(
+              text: ' (+${poder.bonus})',
+              style: const TextStyle(
+                color: PTColors.text,
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          );
+        }
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        runSpacing: 4,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 5,
+                height: 19,
+                decoration: BoxDecoration(
+                  color: PTColors.electric,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                'Poderes:',
+                style: TextStyle(
+                  color: PTColors.text,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          Text.rich(TextSpan(children: partes)),
+        ],
+      ),
     );
   }
 
