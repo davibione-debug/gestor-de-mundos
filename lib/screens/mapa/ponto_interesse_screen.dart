@@ -1,4 +1,4 @@
-﻿import '../../models/evento.dart';
+import '../../models/evento.dart';
 import 'package:flutter/material.dart';
 
 import 'evento_edit_screen.dart';
@@ -1090,19 +1090,18 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
             color: const Color(0xFFF8F7F3),
             child: ListTile(
               title: Text(
-                item.nome,
+                ' x${item.quantidade}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              subtitle: Text(
-                [
-                  if (item.efeito.trim().isNotEmpty) 'Efeito: ${item.efeito}',
-                  'Quantidade: ${item.quantidade}',
-                ].join(' • '),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
+              subtitle: item.efeito.trim().isEmpty
+                  ? null
+                  : Text(
+                      item.efeito,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.push(

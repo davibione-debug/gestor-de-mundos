@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import '../../models/item.dart';
 import '../../repositories/itens_repository.dart';
 import '../itens/item_detalhe_screen.dart';
@@ -39,7 +38,7 @@ class _LocalScreenState extends State<LocalScreen> {
     return texto
         .trim()
         .toLowerCase()
-        .replaceAll(RegExp(r"[áàâãä]"), "a")
+        .replaceAll(RegExp(r"[á�? âãä]"), "a")
         .replaceAll(RegExp(r"[éèêë]"), "e")
         .replaceAll(RegExp(r"[íìîï]"), "i")
         .replaceAll(RegExp(r"[óòôõö]"), "o")
@@ -1261,12 +1260,6 @@ class _LocalScreenState extends State<LocalScreen> {
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.alt_route,
-              size: 18,
-              color: _amarelo,
-            ),
-            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 texto,
@@ -1386,14 +1379,15 @@ class _LocalScreenState extends State<LocalScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: _chipInfo(
-                  icon: Icons.straighten,
-                  titulo: 'LÉGUAS',
-                  valor: '${local.leguas}',
-                  cor: _vermelho,
+              if (local.leguas > 0)
+                Expanded(
+                  child: _chipInfo(
+                    icon: Icons.straighten,
+                    titulo: 'LÉGUAS',
+                    valor: '${local.leguas}',
+                    cor: _vermelho,
+                  ),
                 ),
-              ),
               if (local.nivelMinCriatura > 0 || local.nivelMaxCriatura > 0) ...[
                 const SizedBox(width: 10),
                 Expanded(

@@ -146,7 +146,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Não foi possível carregar o $_nomePersonagens: $e',
+            'NÃ£o foi possÃ­vel carregar o $_nomePersonagens: $e',
           ),
         ),
       );
@@ -205,8 +205,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
             TextField(
               controller: duracaoController,
               keyboardType: TextInputType.number,
-              decoration:
-                  const InputDecoration(labelText: 'Duração'),
+              decoration: const InputDecoration(labelText: 'DuraÃ§Ã£o'),
             ),
           ],
         ),
@@ -324,7 +323,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
           const SizedBox(width: 8),
           _botaoMedidor(
             icone: Icons.add,
-            tooltip: 'Aumentar duração',
+            tooltip: 'Aumentar duraÃ§Ã£o',
             cor: Colors.blue,
             onPressed: () => ref
                 .read(batalhasPersonagensProvider.notifier)
@@ -333,7 +332,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
           const SizedBox(width: 8),
           _botaoMedidor(
             icone: Icons.remove,
-            tooltip: 'Reduzir duração',
+            tooltip: 'Reduzir duraÃ§Ã£o',
             cor: Colors.red,
             onPressed: () => ref
                 .read(batalhasPersonagensProvider.notifier)
@@ -350,7 +349,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
         return personagem.captura;
       case 'Controle':
         return personagem.controle;
-      case 'Compreensão':
+      case 'CompreensÃ£o':
         return personagem.compreensao;
       case 'Tratamento':
         return personagem.tratamento;
@@ -429,15 +428,8 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
                 ),
               ],
             ),
-            if (batalha.status.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text('Nenhum status.',
-                    style: TextStyle(color: Colors.grey.shade700)),
-              )
-            else
-              for (var i = 0; i < batalha.status.length; i++)
-                _linhaStatusPersonagem(batalha, i),
+            for (var i = 0; i < batalha.status.length; i++)
+              _linhaStatusPersonagem(batalha, i),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -535,7 +527,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
             'Excluir $_nomePersonagens?',
           ),
           content: Text(
-            'O $_nomePersonagens "${npc.nome}" será removido apenas do armazenamento local do aplicativo.\n\nA planilha não será alterada.',
+            'O $_nomePersonagens "${npc.nome}" serÃ¡ removido apenas do armazenamento local do aplicativo.\n\nA planilha nÃ£o serÃ¡ alterada.',
           ),
           actions: [
             TextButton(
@@ -588,29 +580,29 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
     return nome
         .trim()
         .toLowerCase()
-        .replaceAll('ÃƒÆ’Ã‚Â¡', 'a')
-        .replaceAll('ÃƒÆ’Ã‚Â ', 'a')
-        .replaceAll('ÃƒÆ’Ã‚Â£', 'a')
-        .replaceAll('ÃƒÆ’Ã‚Â¢', 'a')
-        .replaceAll('ÃƒÆ’Ã‚Â¤', 'a')
-        .replaceAll('ÃƒÆ’Ã‚Â©', 'e')
-        .replaceAll('ÃƒÆ’Ã‚Â¨', 'e')
-        .replaceAll('ÃƒÆ’Ã‚Âª', 'e')
-        .replaceAll('ÃƒÆ’Ã‚Â«', 'e')
-        .replaceAll('ÃƒÆ’Ã‚Â­', 'i')
-        .replaceAll('ÃƒÆ’Ã‚Â¬', 'i')
-        .replaceAll('ÃƒÆ’Ã‚Â®', 'i')
-        .replaceAll('ÃƒÆ’Ã‚Â¯', 'i')
-        .replaceAll('ÃƒÆ’Ã‚Â³', 'o')
-        .replaceAll('ÃƒÆ’Ã‚Â²', 'o')
-        .replaceAll('ÃƒÆ’Ã‚Âµ', 'o')
-        .replaceAll('ÃƒÆ’Ã‚Â´', 'o')
-        .replaceAll('ÃƒÆ’Ã‚Â¶', 'o')
-        .replaceAll('ÃƒÆ’Ã‚Âº', 'u')
-        .replaceAll('ÃƒÆ’Ã‚Â¹', 'u')
-        .replaceAll('ÃƒÆ’Ã‚Â»', 'u')
-        .replaceAll('ÃƒÆ’Ã‚Â¼', 'u')
-        .replaceAll('ÃƒÆ’Ã‚Â§', 'c')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡', 'a')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â ', 'a')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£', 'a')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢', 'a')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¤', 'a')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â©', 'e')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¨', 'e')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âª', 'e')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â«', 'e')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­', 'i')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¬', 'i')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â®', 'i')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¯', 'i')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³', 'o')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â²', 'o')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµ', 'o')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â´', 'o')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¶', 'o')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âº', 'u')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¹', 'u')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â»', 'u')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¼', 'u')
+        .replaceAll('ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§', 'c')
         .replaceAll(RegExp(r'[^a-z0-9]'), '');
   }
 
@@ -1214,7 +1206,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
       );
 
       if (indiceNPC == -1) {
-        throw StateError('Personagem não encontrado no cadastro.');
+        throw StateError('Personagem nÃ£o encontrado no cadastro.');
       }
 
       final cadastro = npcs[indiceNPC];
@@ -1255,8 +1247,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-                'Não foi possível atualizar o inventário: $e'),
+            content: Text('NÃ£o foi possÃ­vel atualizar o inventÃ¡rio: $e'),
           ),
         );
       }
@@ -1274,7 +1265,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
     }
 
     return _cabecalhoSecao(
-      'Inventário',
+      'InventÃ¡rio',
       _amarelo,
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1359,7 +1350,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
 
         const ordemTipos = ['Local', 'Evento', 'Ponto de Interesse'];
         return _cabecalhoSecao(
-          'Localização',
+          'LocalizaÃ§Ã£o',
           _azul,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1434,7 +1425,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
         ),
         body: Center(
           child: Text(
-            '$_nomePersonagens não encontrado.',
+            '$_nomePersonagens nÃ£o encontrado.',
             style: TextStyle(
               fontSize: 16,
             ),
@@ -1497,7 +1488,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
             child: _gradeAtributos(
               [
                 _linhaAtributo(
-                  'Força',
+                  'ForÃ§a',
                   npc.forca,
                   _vermelho,
                 ),
@@ -1507,12 +1498,12 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
                   _azul,
                 ),
                 _linhaAtributo(
-                  'Inteligência',
+                  'InteligÃªncia',
                   npc.inteligencia,
                   _roxo,
                 ),
                 _linhaAtributo(
-                  'Resistência',
+                  'ResistÃªncia',
                   npc.resistencia,
                   _verde,
                 ),
@@ -1555,7 +1546,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
                     _azul,
                   ),
                   _linhaAtributo(
-                    'Compreensão',
+                    'CompreensÃ£o',
                     npc.compreensao,
                     _roxo,
                   ),
@@ -1590,7 +1581,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _linhaAtributo(
-                      'Créditos',
+                      'CrÃ©ditos',
                       npc.creditos,
                       _amarelo,
                     ),
@@ -1658,7 +1649,7 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
                         ),
                       ),
                       child: Text(
-                        'O $_nomePersonagens "${npc.nome}" será removido apenas do armazenamento local do aplicativo.\n\nA planilha não será alterada.',
+                        'O $_nomePersonagens "${npc.nome}" serÃ¡ removido apenas do armazenamento local do aplicativo.\n\nA planilha nÃ£o serÃ¡ alterada.',
                         style: TextStyle(
                           color: _textoSecundario,
                           fontSize: 14,

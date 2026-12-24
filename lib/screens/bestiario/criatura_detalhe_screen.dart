@@ -680,21 +680,8 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
                 ),
               ],
             ),
-            if (batalha.status.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 8,
-                ),
-                child: Text(
-                  'Nenhum status.',
-                  style: TextStyle(
-                    color: Colors.grey.shade700,
-                  ),
-                ),
-              )
-            else
-              for (var i = 0; i < batalha.status.length; i++)
-                _linhaStatus(batalha, i),
+            for (var i = 0; i < batalha.status.length; i++)
+              _linhaStatus(batalha, i),
             const SizedBox(height: 14),
             Row(
               children: [

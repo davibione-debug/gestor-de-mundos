@@ -1599,9 +1599,36 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
                   : i.nome)
               .join(', ')),
           TextCellValue(l.conexoes
-              .map((c) => c is Map
-                  ? '${c['localId']} (${c['direcao']}, Légua ${c['leguas']})'
-                  : '')
+              .map((c) {
+                if (c is! Map) return c.toString().trim();
+
+                final idDestino = c['localId']?.toString() ?? '';
+                Local? destino;
+
+                for (final candidato in locais) {
+                  if (candidato.id == idDestino) {
+                    destino = candidato;
+                    break;
+                  }
+                }
+
+                final nomeDestino =
+                    destino?.nome ?? c['nome']?.toString() ?? '';
+
+                if (nomeDestino.trim().isEmpty) return '';
+
+                final leguaLocal = _int(c['leguas']);
+                final leguaDestino = destino?.leguas ?? 0;
+
+                final destinoFormatado = leguaDestino > 0
+                    ? 'Légua $leguaDestino da $nomeDestino'
+                    : nomeDestino;
+
+                return leguaLocal > 0
+                    ? 'Légua $leguaLocal - $destinoFormatado'
+                    : destinoFormatado;
+              })
+              .where((texto) => texto.isNotEmpty)
               .join(', '))
         ]);
       }

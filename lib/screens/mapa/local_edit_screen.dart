@@ -1342,10 +1342,6 @@ class _LocalEditScreenState extends State<LocalEditScreen> {
             elevation: 0,
             color: const Color(0xFFF8F7F3),
             child: ListTile(
-              leading: const Icon(
-                Icons.inventory_2_outlined,
-                color: _amarelo,
-              ),
               title: Text(
                 '${item.nome.isEmpty ? 'Item sem nome' : item.nome} x${item.quantidade}',
                 style: const TextStyle(
@@ -2448,7 +2444,6 @@ class _SelecionarItemDialogState extends State<_SelecionarItemDialog> {
                       return ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.inventory_2_outlined),
                         title: Text(
                           item.nome,
                           style: const TextStyle(fontWeight: FontWeight.w800),

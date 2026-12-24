@@ -138,6 +138,8 @@ class CriaturaCard extends StatelessWidget {
             Expanded(
               child: Text(
                 titulo,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: PTColors.text,
                   fontSize: 13,
@@ -145,35 +147,33 @@ class CriaturaCard extends StatelessWidget {
                 ),
               ),
             ),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: bonusItem != 0 && dados != null
+                        ? '${dados[0]}'
+                        : valor.isEmpty
+                            ? '—'
+                            : valor,
+                    style: const TextStyle(
+                      color: PTColors.text,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  if (bonusItem != 0 && dados != null)
                     TextSpan(
-                      text: bonusItem != 0 && dados != null
-                          ? '${dados[0]}'
-                          : valor.isEmpty
-                              ? '—'
-                              : valor,
+                      text: ' ($textoBonus)',
                       style: const TextStyle(
-                        color: PTColors.text,
+                        color: Colors.blue,
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    if (bonusItem != 0 && dados != null)
-                      TextSpan(
-                        text: ' ($textoBonus)',
-                        style: const TextStyle(
-                          color: Colors.blue,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                  ],
-                ),
-                textAlign: TextAlign.right,
+                ],
               ),
+              textAlign: TextAlign.right,
             ),
           ],
         ),

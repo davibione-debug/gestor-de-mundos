@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../theme/app_colors.dart';
@@ -538,7 +538,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 1.15,
                       ),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 3),
                     Text(
                       descricao,
                       maxLines: 3,

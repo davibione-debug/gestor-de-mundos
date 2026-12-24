@@ -171,7 +171,7 @@ class _MapaScreenState extends State<MapaScreen> {
   }
 
   List<Local> get _locaisFiltrados {
-    return _locais.where((local) {
+    final locais = _locais.where((local) {
       final texto = '${local.nome} '
               '${local.descricao} '
               '${local.regiaoId}'
@@ -184,6 +184,14 @@ class _MapaScreenState extends State<MapaScreen> {
 
       return pesquisa && regiao;
     }).toList();
+
+    locais.sort(
+      (a, b) => a.nome.trim().toLowerCase().compareTo(
+            b.nome.trim().toLowerCase(),
+          ),
+    );
+
+    return locais;
   }
 
   List<_EventoMapa> get _eventos {
@@ -901,7 +909,6 @@ class _MapaScreenState extends State<MapaScreen> {
 
     return _buildBaseCard(
       color: color,
-      icon: Icons.location_on_rounded,
       child: Row(
         children: [
           Expanded(
@@ -1033,7 +1040,6 @@ class _MapaScreenState extends State<MapaScreen> {
 
     return _buildBaseCard(
       color: color,
-      icon: Icons.warning_amber_rounded,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1142,7 +1148,6 @@ class _MapaScreenState extends State<MapaScreen> {
 
     return _buildBaseCard(
       color: color,
-      icon: Icons.place_outlined,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1216,7 +1221,6 @@ class _MapaScreenState extends State<MapaScreen> {
 
   Widget _buildBaseCard({
     required Color color,
-    required IconData icon,
     required Widget child,
     required VoidCallback onTap,
   }) {
@@ -1303,42 +1307,6 @@ class _MapaScreenState extends State<MapaScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(11),
-                        border: Border.all(
-                          color: const Color(0xFF172F3D),
-                          width: 2,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: PTColors.shadow,
-                            offset: Offset(0, 2),
-                            blurRadius: 0,
-                          ),
-                        ],
-                      ),
-                      child: Container(
-                        margin: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFDFAF4),
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(
-                            color: PTColors.white.withValues(alpha: 0.65),
-                            width: 1.2,
-                          ),
-                        ),
-                        child: Icon(
-                          icon,
-                          color: const Color(0xFF172F3D),
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
                     Expanded(child: child),
                   ],
                 ),
