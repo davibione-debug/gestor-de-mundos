@@ -1359,7 +1359,7 @@ class _LocalScreenState extends State<LocalScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDFAF4), // Fundo bege claro
+        color: const Color(0xFFFDFAF4),
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
           color: const Color(0xFF263F50),
@@ -1389,7 +1389,7 @@ class _LocalScreenState extends State<LocalScreen> {
                   ),
                 ),
               if (local.nivelMinCriatura > 0 || local.nivelMaxCriatura > 0) ...[
-                const SizedBox(width: 10),
+                if (local.leguas > 0) const SizedBox(width: 10),
                 Expanded(
                   child: _chipInfo(
                     icon: Icons.pets,
@@ -1408,6 +1408,7 @@ class _LocalScreenState extends State<LocalScreen> {
             titulo: 'TERRENO',
             valor: local.terreno,
             cor: _verde,
+            largura: double.infinity,
           ),
         ],
       ),

@@ -538,7 +538,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 1.15,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 1.5),
                     Text(
                       descricao,
                       maxLines: 3,

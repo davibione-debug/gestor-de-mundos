@@ -1090,7 +1090,7 @@ class _PontoInteresseScreenState extends State<PontoInteresseScreen> {
             color: const Color(0xFFF8F7F3),
             child: ListTile(
               title: Text(
-                ' x${item.quantidade}',
+                '${item.nome} x${item.quantidade}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                 ),

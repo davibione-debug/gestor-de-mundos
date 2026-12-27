@@ -138,8 +138,8 @@ class CriaturaCard extends StatelessWidget {
             Expanded(
               child: Text(
                 titulo,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+                overflow: TextOverflow.clip,
                 style: const TextStyle(
                   color: PTColors.text,
                   fontSize: 13,
