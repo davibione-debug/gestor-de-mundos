@@ -557,6 +557,24 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
         );
       }
 
+      debugPrint('=== DIAGNÓSTICO XLSX ===');
+      debugPrint('Tamanho do arquivo: ${bytes.length} bytes');
+      try {
+        final arquivoZip = ZipDecoder().decodeBytes(bytes);
+        debugPrint('ZIP reconhecido. Arquivos internos:');
+        for (final entrada in arquivoZip.files) {
+          debugPrint(' - ${entrada.name}');
+        }
+        debugPrint(
+            'Possui xl/workbook.xml: ${arquivoZip.findFile('xl/workbook.xml') != null}');
+        debugPrint(
+            'Possui mimetype: ${arquivoZip.findFile('mimetype') != null}');
+      } catch (e, stack) {
+        debugPrint('FALHA AO LER ZIP: $e');
+        debugPrint('$stack');
+        rethrow;
+      }
+      debugPrint('=== FIM DO DIAGNÓSTICO ===');
       final excel = Excel.decodeBytes(bytes);
       final prefsConfiguracao = await SharedPreferences.getInstance();
       final tabelaConfiguracao = excel.tables['Configuração'];
