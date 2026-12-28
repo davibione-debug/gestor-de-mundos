@@ -522,12 +522,40 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
     });
     try {
       final resultado = await FilePicker.pickFiles(
-          type: FileType.custom, allowedExtensions: ['xlsx']);
+        type: FileType.custom,
+        allowedExtensions: ['xlsx'],
+      );
+
       if (resultado.isEmpty) return;
+
       final arquivo = resultado.single;
       final bytes = await arquivo.readAsBytes();
-      if (bytes.isEmpty)
+
+      if (bytes.isEmpty) {
         throw Exception('Não foi possível ler o arquivo selecionado.');
+      }
+
+      if (bytes.length < 4 || bytes[0] != 0x50 || bytes[1] != 0x4B) {
+        throw Exception(
+          'O arquivo selecionado não contém uma estrutura XLSX válida. '
+          'Verifique se o arquivo é realmente uma planilha .xlsx.',
+        );
+      }
+
+      final assinatura = bytes
+          .take(4)
+          .map((b) => b.toRadixString(16).padLeft(2, '0'))
+          .join(' ')
+          .toUpperCase();
+
+      if (bytes.length < 4 || bytes[0] != 0x50 || bytes[1] != 0x4B) {
+        throw Exception(
+          'Arquivo inválido.\n'
+          'Tamanho: ${bytes.length} bytes\n'
+          'Assinatura: $assinatura\n'
+          'Esperado: arquivo XLSX iniciado por 50 4B.',
+        );
+      }
 
       final excel = Excel.decodeBytes(bytes);
       final prefsConfiguracao = await SharedPreferences.getInstance();
