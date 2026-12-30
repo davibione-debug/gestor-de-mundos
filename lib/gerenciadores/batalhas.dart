@@ -128,6 +128,28 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
     String origem = 'bestiario',
     Item? itemEquipado,
   }) {
+    final nomesVantagens = <String>[];
+    final custosVantagens = <int>[];
+
+    for (final move in criatura.moves) {
+      final custoEncontrado = RegExp(
+        r'\s+(\d+)\s*pts?\.?\s*$',
+        caseSensitive: false,
+      ).firstMatch(move);
+
+      if (custoEncontrado == null) {
+        nomesVantagens.add(move);
+        custosVantagens.add(0);
+      } else {
+        nomesVantagens.add(
+          move.substring(0, custoEncontrado.start).trim(),
+        );
+        custosVantagens.add(
+          int.parse(custoEncontrado.group(1)!),
+        );
+      }
+    }
+
     final batalha = Batalhacriatura(
       id: _proximoId++,
       criatura: criatura,
@@ -152,15 +174,14 @@ class BatalhasNotifier extends StateNotifier<List<Batalhacriatura>> {
       }).toList(),
       moves: List<String>.generate(
         4,
-        (indice) {
-          if (indice < criatura.moves.length) {
-            return criatura.moves[indice];
-          }
-
-          return '';
-        },
+        (indice) =>
+            indice < nomesVantagens.length ? nomesVantagens[indice] : '',
       ),
-      custosMoves: List<int>.filled(4, 0),
+      custosMoves: List<int>.generate(
+        4,
+        (indice) =>
+            indice < custosVantagens.length ? custosVantagens[indice] : 0,
+      ),
       status: [],
     );
 

@@ -531,7 +531,7 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
                     );
               },
               decoration: const InputDecoration(
-                labelText: 'Custo',
+                labelText: 'P',
                 border: OutlineInputBorder(),
                 counterText: '',
               ),

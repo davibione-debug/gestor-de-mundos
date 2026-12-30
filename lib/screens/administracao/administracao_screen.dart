@@ -177,70 +177,60 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
     return resultado;
   }
 
-  List<dynamic> _converterConexoes(String valor, Map<String, Local> locais) {
+  List<dynamic> _converterConexoes(
+    String valor,
+    Map<String, Local> locais,
+  ) {
     final resultado = <dynamic>[];
+
     for (final item in _lista(valor)) {
-      final texto = item.trim();
-      if (texto.isEmpty) continue;
-      String nomeLocal = texto;
-      String direcao = 'Norte';
-      int leguas = 0;
-      final abreParentese = texto.indexOf('(');
-      final fechaParentese = texto.lastIndexOf(')');
-      if (abreParentese >= 0 && fechaParentese > abreParentese) {
-        nomeLocal = texto.substring(0, abreParentese).trim();
-        final dentro =
-            texto.substring(abreParentese + 1, fechaParentese).trim();
-        final partes = <String>[];
-        final buf = StringBuffer();
-        int parenteses = 0;
-        for (var i = 0; i < dentro.length; i++) {
-          final ch = dentro[i];
-          if (ch == '(') parenteses++;
-          if (ch == ')') parenteses--;
-          if (ch == ',' && parenteses == 0) {
-            partes.add(buf.toString().trim());
-            buf.clear();
-            continue;
-          }
-          buf.write(ch);
-        }
-        if (buf.toString().trim().isNotEmpty) partes.add(buf.toString().trim());
-        for (final parte in partes) {
-          final dirEncontrada =
-              RegExp(r'^(norte|sul|leste|oeste)$', caseSensitive: false)
-                  .firstMatch(parte);
-          if (dirEncontrada != null) {
-            final d = dirEncontrada.group(1)!.toLowerCase();
-            direcao = d[0].toUpperCase() + d.substring(1);
-            continue;
-          }
-          final leguaEncontrada =
-              RegExp(r'l[eé]gua[s]?\s*(\d+)', caseSensitive: false)
-                  .firstMatch(parte);
-          if (leguaEncontrada != null)
-            leguas = int.tryParse(leguaEncontrada.group(1)!) ?? 0;
-        }
+      var texto = item.trim();
+      if (texto.isEmpty || texto == '-') continue;
+
+      int leguaSaida = 0;
+      int leguaEntrada = 0;
+
+      final origem = RegExp(
+        r'^L[eé]gua[s]?\s*(\d+)\s*[-–—]\s*',
+        caseSensitive: false,
+      ).firstMatch(texto);
+
+      if (origem != null) {
+        leguaSaida = int.tryParse(origem.group(1)!) ?? 0;
+        texto = texto.substring(origem.end).trim();
       }
-      if (nomeLocal.isEmpty) continue;
-      String? localIdFinal;
-      for (final l in locais.values) {
-        if (_normalizar(l.nome) == _normalizar(nomeLocal)) {
-          localIdFinal = l.id;
+
+      final destino = RegExp(
+        r'^L[eé]gua[s]?\s*(\d+)\s+d[aeo]\s+',
+        caseSensitive: false,
+      ).firstMatch(texto);
+
+      if (destino != null) {
+        leguaEntrada = int.tryParse(destino.group(1)!) ?? 0;
+        texto = texto.substring(destino.end).trim();
+      }
+
+      if (texto.isEmpty) continue;
+
+      Local? localDestino;
+
+      for (final local in locais.values) {
+        if (_normalizar(local.nome) == _normalizar(texto)) {
+          localDestino = local;
           break;
         }
       }
-      if (localIdFinal == null) {
-        final idFallback = _idInterno('LOCAL', nomeLocal);
-        if (locais.containsKey(idFallback)) localIdFinal = idFallback;
-      }
-      if (localIdFinal == null) localIdFinal = nomeLocal;
+
+      if (localDestino == null) continue;
+
       resultado.add(<String, dynamic>{
-        'direcao': direcao,
-        'leguas': leguas,
-        'localId': _idInterno('LOCAL', nomeLocal)
+        'leguas': leguaSaida,
+        'leguaEntrada': leguaEntrada,
+        'localId': localDestino.id,
+        'nome': localDestino.nome,
       });
     }
+
     return resultado;
   }
 
@@ -1172,6 +1162,8 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
         }
       }
 
+      final conexoesPendentes = <String, String>{};
+
       final abaLocais = _tabela(excel, 'Locais');
       if (abaLocais != null && abaLocais.rows.isNotEmpty) {
         final cab = _cabecalhos(abaLocais.rows.first);
@@ -1261,16 +1253,32 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
               ),
               pontosInteresse: pontos,
               eventos: eventos,
-              conexoes:
-                  _converterConexoes(_celula(linha, cab, 'Conexões'), locais),
+              conexoes: <dynamic>[],
               itens: _itensDoLocal(_celula(linha, cab, 'Item'), itens),
             );
             locais[local.id] = local;
+
+            conexoesPendentes[local.id] = _celula(linha, cab, 'Conexões');
             qtdLocal++;
           } catch (e) {
             erros.add('LOCAIS linha ${i + 1}: $e');
           }
         }
+      }
+
+      // Resolve as conexões somente após cadastrar todos os locais.
+      for (final entrada in conexoesPendentes.entries) {
+        final local = locais[entrada.key];
+        if (local == null) continue;
+
+        final mapa = local.toMap();
+
+        mapa['conexoes'] = _converterConexoes(
+          entrada.value,
+          locais,
+        );
+
+        locais[local.id] = Local.fromMap(mapa);
       }
 
       // Limpa e salva os dados corrigidos

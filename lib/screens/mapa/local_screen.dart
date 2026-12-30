@@ -1214,9 +1214,10 @@ class _LocalScreenState extends State<LocalScreen> {
     Widget linhaConexao(dynamic conexao) {
       if (conexao is! Map) return const SizedBox.shrink();
 
-      final leguas = (conexao['leguas'] ?? 0).toString().padLeft(2, '0');
+      final leguaOrigem =
+          int.tryParse((conexao['leguas'] ?? 0).toString()) ?? 0;
       final leguaEntrada =
-          (conexao['leguaEntrada'] ?? 1).toString().padLeft(2, '0');
+          int.tryParse((conexao['leguaEntrada'] ?? 1).toString()) ?? 1;
       final localId = conexao['localId']?.toString();
       final nomeSalvo = (conexao['nome'] ?? '').toString().trim();
 
@@ -1243,9 +1244,11 @@ class _LocalScreenState extends State<LocalScreen> {
           ? nomeSalvo
           : (localDestino?.nome ?? 'Destino não encontrado');
 
-      final texto = (int.tryParse(leguaEntrada) ?? 0) == 0
-          ? 'Légua $leguas => $destino'
-          : 'Légua $leguas => Légua $leguaEntrada de $destino';
+      final texto = leguaOrigem == 0
+          ? (leguaEntrada == 0 ? destino : 'Légua $leguaEntrada da $destino')
+          : (leguaEntrada == 0
+              ? 'Légua $leguaOrigem => $destino'
+              : 'Légua $leguaOrigem => Légua $leguaEntrada de $destino');
 
       return Container(
         width: double.infinity,
