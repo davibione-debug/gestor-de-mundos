@@ -1176,13 +1176,11 @@ class _NPCScreenState extends ConsumerState<NPCScreen> {
         vertical: 3,
       ),
       decoration: BoxDecoration(
-        color: _fundo,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         tipo,
-        style: const TextStyle(
-          color: _texto,
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
         ),

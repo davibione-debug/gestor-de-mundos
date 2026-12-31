@@ -6,7 +6,7 @@ import '../models/poder.dart';
 class Progressao {
   static final Random random = Random();
 
-  static const List<String> tipos = [
+  static List<String> _tiposEPoderes = [
     "Normal",
     "Fogo",
     "Água",
@@ -26,6 +26,17 @@ class Progressao {
     "Metal",
     "Fada",
   ];
+
+  static List<String> get tiposEPoderes => List.unmodifiable(_tiposEPoderes);
+  static List<String> get tipos => tiposEPoderes;
+
+  static void configurarTiposEPoderes(List<String> nomes) {
+    final vistos = <String>{};
+    _tiposEPoderes = nomes
+        .map((n) => n.trim())
+        .where((n) => n.isNotEmpty && vistos.add(n.toLowerCase()))
+        .toList();
+  }
 
   static Criatura aplicarProgressaoNivel(
     Criatura criatura,
@@ -122,7 +133,8 @@ class Progressao {
   static Criatura aumentarPoder(
     Criatura criatura,
   ) {
-    final tipoSorteado = tipos[random.nextInt(tipos.length)];
+    if (_tiposEPoderes.isEmpty) return criatura;
+    final tipoSorteado = _tiposEPoderes[random.nextInt(_tiposEPoderes.length)];
 
     final novosPoderes = List<Poder>.from(
       criatura.poderes,

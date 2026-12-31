@@ -656,6 +656,7 @@ class _PoderDialog extends StatefulWidget {
 
 class _PoderDialogState extends State<_PoderDialog> {
   late final TextEditingController _tipo;
+  final FocusNode _tipoFocus = FocusNode();
   late final TextEditingController _valorBase;
   late final TextEditingController _bonus;
 
@@ -672,6 +673,7 @@ class _PoderDialogState extends State<_PoderDialog> {
   @override
   void dispose() {
     _tipo.dispose();
+    _tipoFocus.dispose();
     _valorBase.dispose();
     _bonus.dispose();
     super.dispose();
@@ -687,11 +689,46 @@ class _PoderDialogState extends State<_PoderDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: _tipo,
-              decoration: const InputDecoration(
-                labelText: 'Tipo do Poder',
-                border: OutlineInputBorder(),
+            RawAutocomplete<String>(
+              textEditingController: _tipo,
+              focusNode: _tipoFocus,
+              optionsBuilder: (valor) {
+                final busca = valor.text.trim().toLowerCase();
+                if (busca.isEmpty) return const Iterable<String>.empty();
+                return TipoCriatura.todos
+                    .where((nome) => nome.toLowerCase().contains(busca));
+              },
+              onSelected: (nome) => _tipo.text = nome,
+              fieldViewBuilder: (context, controller, focus, onSubmit) =>
+                  TextField(
+                controller: controller,
+                focusNode: focus,
+                onSubmitted: (_) => onSubmit(),
+                decoration: const InputDecoration(
+                  labelText: 'Tipo do Poder',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              optionsViewBuilder: (context, selecionar, opcoes) => Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  elevation: 4,
+                  child: ConstrainedBox(
+                    constraints:
+                        const BoxConstraints(maxHeight: 180, maxWidth: 300),
+                    child: ListView(
+                      padding: EdgeInsets.zero,
+                      shrinkWrap: true,
+                      children: opcoes
+                          .map((nome) => ListTile(
+                                dense: true,
+                                title: Text(nome),
+                                onTap: () => selecionar(nome),
+                              ))
+                          .toList(),
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 10),

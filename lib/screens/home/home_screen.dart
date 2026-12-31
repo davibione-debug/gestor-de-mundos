@@ -1,3 +1,4 @@
+import '../../geradores/progressao.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,6 +35,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _carregarConfiguracao() async {
     final prefs = await SharedPreferences.getInstance();
+    if (prefs.containsKey('tipos_e_poderes')) {
+      Progressao.configurarTiposEPoderes(
+          prefs.getStringList('tipos_e_poderes') ?? []);
+    }
     if (!mounted) return;
 
     setState(() {

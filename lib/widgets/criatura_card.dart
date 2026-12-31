@@ -336,16 +336,21 @@ class CriaturaCard extends StatelessWidget {
           );
         }
 
-        partes.add(
-          TextSpan(
-            text: '${poder.tipo} $valorTexto',
-            style: const TextStyle(
-              color: PTColors.text,
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-            ),
+        partes.add(TextSpan(
+          text: poder.tipo,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
           ),
-        );
+        ));
+        partes.add(TextSpan(
+          text: ' $valorTexto',
+          style: const TextStyle(
+            color: PTColors.text,
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+          ),
+        ));
 
         if (bonusItem != 0) {
           partes.add(
@@ -602,11 +607,16 @@ class CriaturaCard extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(
-                                [
-                                  tipos.isEmpty ? '—' : tipos.join(' / '),
-                                  if (criatura.lendario) 'Lendário',
-                                ].join(' '),
+                              child: Text.rich(
+                                TextSpan(children: [
+                                  if (tipos.isEmpty) const TextSpan(text: '—'),
+                                  for (var i = 0; i < tipos.length; i++) ...[
+                                    if (i > 0) const TextSpan(text: ' / '),
+                                    TextSpan(text: tipos[i]),
+                                  ],
+                                  if (criatura.lendario)
+                                    const TextSpan(text: ' Lendário'),
+                                ]),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(

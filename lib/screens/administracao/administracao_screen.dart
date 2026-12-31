@@ -1,3 +1,5 @@
+import 'tipos_e_poderes_screen.dart';
+import '../../geradores/progressao.dart';
 import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Border, BorderStyle;
@@ -377,6 +379,17 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
               ),
               _botao(
                 context,
+                Icons.palette,
+                'Tipos e Poderes',
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const TiposEPoderesScreen(),
+                  ),
+                ),
+              ),
+              _botao(
+                context,
                 Icons.upload_file,
                 _importando ? 'Importando...' : 'Importar Dados',
                 _importando ? null : _importarDados,
@@ -640,6 +653,17 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
       if (abaConfiguracao != null && abaConfiguracao.rows.isNotEmpty) {
         final cabConfig = _cabecalhos(abaConfiguracao.rows.first);
         final prefs = await SharedPreferences.getInstance();
+        if (cabConfig.containsKey(_normalizar('Tipos e Poderes'))) {
+          final nomes = <String>[];
+          final vistos = <String>{};
+          for (final linha in abaConfiguracao.rows.skip(1)) {
+            final nome = _celula(linha, cabConfig, 'Tipos e Poderes').trim();
+            if (nome.isNotEmpty && vistos.add(nome.toLowerCase()))
+              nomes.add(nome);
+          }
+          await prefs.setStringList('tipos_e_poderes', nomes);
+          Progressao.configurarTiposEPoderes(nomes);
+        }
         for (final linhaConfig in abaConfiguracao.rows.skip(1)) {
           if (linhaConfig.isEmpty) continue;
           final chave = _normalizar(_celula(linhaConfig, cabConfig, 'Chave'));
@@ -1385,7 +1409,11 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
 
       // 1. CONFIGURAÇÃO
       final configSheet = excel['Configuração'];
-      configSheet.appendRow([TextCellValue('Chave'), TextCellValue('Valor')]);
+      configSheet.appendRow([
+        TextCellValue('Chave'),
+        TextCellValue('Valor'),
+        TextCellValue('Tipos e Poderes')
+      ]);
       final configuracoes = <String, String>{
         'AppTitulo': prefs.getString('app_titulo') ?? 'Painel do Mestre',
         'AppSubtitulo':
@@ -1400,8 +1428,20 @@ class _AdministracaoScreenState extends State<AdministracaoScreen> {
         'NomePersonagem': prefs.getString('nome_personagem') ?? 'Personagem',
         'NomeCriatura': prefs.getString('nome_criatura') ?? 'Criatura',
       };
-      configuracoes.forEach((k, v) =>
-          configSheet.appendRow([TextCellValue(k), TextCellValue(v)]));
+      final linhasConfig = configuracoes.entries.toList();
+      final nomes =
+          prefs.getStringList('tipos_e_poderes') ?? Progressao.tiposEPoderes;
+      final totalLinhas = linhasConfig.length > nomes.length
+          ? linhasConfig.length
+          : nomes.length;
+      for (var i = 0; i < totalLinhas; i++) {
+        final entrada = i < linhasConfig.length ? linhasConfig[i] : null;
+        configSheet.appendRow([
+          TextCellValue(entrada?.key ?? ''),
+          TextCellValue(entrada?.value ?? ''),
+          TextCellValue(i < nomes.length ? nomes[i] : ''),
+        ]);
+      }
 
       // 2. ITENS
       final itensSheet = excel['Itens'];

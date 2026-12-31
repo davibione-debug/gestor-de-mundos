@@ -1359,8 +1359,7 @@ class _FichaCriaturaDialogState extends State<_FichaCriaturaDialog> {
                           flex: 3,
                           child: Text(
                               '${poder.tipo} (Base: ${poder.valorBase})',
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w800)),
+                              style: const TextStyle(fontWeight: FontWeight.w800)),
                         ),
                         const SizedBox(width: 8),
                         Expanded(

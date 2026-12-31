@@ -578,13 +578,11 @@ class _PokedexScreenState extends State<PokedexScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: cores.secondaryContainer,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         tipo,
         style: TextStyle(
-          color: cores.onSecondaryContainer,
           fontSize: 11,
           fontWeight: FontWeight.w700,
         ),

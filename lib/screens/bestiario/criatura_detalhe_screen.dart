@@ -440,13 +440,13 @@ class _CriaturaDetalheScreenState extends ConsumerState<CriaturaDetalheScreen> {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              'PE ${poder.tipo}: '
-              '${batalha.pe[indice]}/$maximo',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Text.rich(
+              TextSpan(children: [
+                const TextSpan(text: 'PE '),
+                TextSpan(text: poder.tipo),
+                TextSpan(text: ': ${batalha.pe[indice]}/$maximo'),
+              ]),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
           _botaoBatalha(
